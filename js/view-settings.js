@@ -65,13 +65,15 @@ function renderSettings(el) {
           ${mod("Takwim, CME & cuti umum", !!CONFIG.TAKWIM.SHEET_ID)}
           ${mod("Senarai staf", !!S.staf, S.staf ? `${S.staf.filter(s => s.aktif).length} staf aktif` : `Tab "${esc(CONFIG.TAKWIM.TAB_STAF)}" tiada dalam Google Sheet takwim`)}
           ${mod("Cuti staf", !!S.cuti && !S.cutiErr, !cutiOn() ? "" : S.cutiErr ? "Sambungan gagal — paparan guna data terakhir" : S.cuti ? `${S.cuti.length} rekod` : "")}
-          ${mod("Jadual tugasan", !!CONFIG.TUGASAN.SHEET_ID)}
+          ${mod("Tugasan khas", !!S.khas, S.khas ? `${S.khas.length} rekod${khasApiOn() ? "" : " · panel admin belum disediakan"}` : `Tab "${esc(CONFIG.TUGASAN_KHAS.TAB)}" belum wujud`)}
+          ${mod("Jadual kawasan klinikal", !!CONFIG.TUGASAN.SHEET_ID, "KIV")}
         </ul>
         <div class="btn-row">
           <button type="button" class="btn" data-act="refresh">${ICO.refresh}Muat semula data</button>
           <a class="btn" href="https://docs.google.com/spreadsheets/d/${CONFIG.TAKWIM.SHEET_ID}/edit" target="_blank" rel="noopener">${ICO.ext}Buka Google Sheet</a>
           <button type="button" class="btn btn-ghost" data-act="clear-cache">Kosongkan data simpanan</button>
         </div>
+        <p class="adm-link"><a href="#/admin">Panel admin (tugasan khas)</a></p>
       </div>
     </section>
   </div>`;

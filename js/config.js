@@ -13,7 +13,10 @@ const CONFIG = {
   },
   // Kosongkan SHEET_ID = modul tidak aktif (tiada ralat dipaparkan)
   CUTI_STAF: { SHEET_ID: "", TAB: "", SEMBUNYI_JENIS: ["Cuti Sakit", "Cuti Kecemasan"] },
-  TUGASAN:   { SHEET_ID: "", TAB: "" },
+  TUGASAN:   { SHEET_ID: "", TAB: "" },   // jadual kawasan klinikal (KIV)
+  // Tugasan khas: tab dalam sheet takwim + URL web app Apps Script (apps-script/Code.gs)
+  // Kosongkan API_URL = staf masih nampak tugasan, tetapi panel admin tidak aktif.
+  TUGASAN_KHAS: { TAB: "Tugasan Khas", API_URL: "" },
   KAWASAN: ["Wad Paediatrik & O&G", "WHU", "CDC", "CDRC"],
   AMBANG_CUTI_PERATUS: 30,
   REFRESH_MIN: 3

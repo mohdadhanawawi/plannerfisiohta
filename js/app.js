@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false,
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null,
   year: null, month: null, sel: null, day: null,
   calView: null, route: null, off: new Set()
 };
@@ -13,7 +13,8 @@ const ROUTES = {
   "hari-ini": { render: el => renderToday(el),    title: "Hari Ini" },
   "kalendar": { render: el => renderCalendar(el), title: "Kalendar" },
   "unit":     { render: el => renderUnit(el),     title: "Unit" },
-  "tetapan":  { render: el => renderSettings(el), title: "Tetapan" }
+  "tetapan":  { render: el => renderSettings(el), title: "Tetapan" },
+  "admin":    { render: el => renderAdmin(el),    title: "Admin" }
 };
 // Hari Ini menjadi paparan utama sebaik staf memilih nama
 const defaultRoute = () => store.get("staf") ? "hari-ini" : "kalendar";
@@ -28,8 +29,9 @@ function onRoute() {
   const nr = r || defaultRoute();
   const changed = nr !== S.route;
   S.route = nr;
+  if (changed) ADM.keep = false;
   $$("[data-route]").forEach(a => {
-    const on = a.dataset.route === nr;
+    const on = a.dataset.route === (nr === "admin" ? "tetapan" : nr);
     a.classList.toggle("is-on", on);
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   });
@@ -85,13 +87,15 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
   S.me = resolveMe();
   S.cuti = cutiOn() && Array.isArray(data.cuti) ? data.cuti : null;
   indexCuti();
+  S.khas = Array.isArray(data.khas) ? data.khas : null;
+  indexKhas();
   if (S.year === null) {
     const yrs = S.events.map(e => yOf(e.date));
     S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();
@@ -113,7 +117,7 @@ function resolveMe() {
   return S.staf.find(s => s.key === k) || null;
 }
 function maybeAskName() {
-  if (!S.online || S.me || !S.staf || !S.staf.some(s => s.aktif)) return;
+  if (!S.online || S.me || S.route === "admin" || !S.staf || !S.staf.some(s => s.aktif)) return;
   if (store.get("staf") || store.get("staf-skip") || S.pickerDismissed || sheetKind()) return;
   openPicker(true);
 }
@@ -165,6 +169,9 @@ const ACT = {
   "print":      () => window.print(),
   "refresh":    () => load(),
   "pick-open":  () => openPicker(false),
+  "open-khas":  el => openKhas(el.dataset.id),
+  "adm-del":    el => deleteKhas(el.dataset.id),
+  "adm-logout": () => { admPin.set(""); ADM.keep = false; render(); },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
   "pick-clear": () => clearStaf(),

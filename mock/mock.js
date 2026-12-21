@@ -9,6 +9,10 @@
              &scenario=nostaf       → tab Staf tiada
              &scenario=nocuti       → modul cuti staf tidak aktif
              &scenario=cutifail     → sheet cuti gagal dibaca
+             &scenario=nokhas       → tab Tugasan Khas belum wujud
+             &scenario=noadmin      → API Apps Script belum disediakan
+             &scenario=apifail      → API Apps Script gagal
+   PIN admin demo: 1234
    ===================================================================== */
 (function () {
   const Q = new URLSearchParams(location.search);
@@ -130,6 +134,40 @@
   ];
   if (SC !== "nocuti") { CONFIG.CUTI_STAF.SHEET_ID = "DEMO-CUTI"; CONFIG.CUTI_STAF.TAB = "Cuti Staf 2027"; }
 
+  // Tab "Tugasan Khas" (biasanya ditulis oleh Apps Script)
+  const KHAS = [
+    ["ID","Tarikh","Tarikh Tamat","Masa","Tajuk","Tempat","Staf","Lampiran","Nama Fail","Catatan","Dicipta Oleh","Dicipta Pada"],
+    ["K001","17/02/2027","","10.00 - 12.00 tgh","Mesyuarat Jawatankuasa Kualiti HTA","Bilik Mesyuarat Utama, Aras 3","Pn Siti Hajar, En Adha","mock/jemputan-contoh.pdf","Jemputan JK Kualiti.pdf","Bawa laporan KPI suku tahun ke-4","En Adha",""],
+    ["K002","18/02/2027","19/02/2027","8.00 pagi - 5.00 ptg","Bengkel Audit Klinikal Fisioterapi","Institut Pengurusan Kesihatan, Setia Alam","Cik Irdina, En Muen","","","","En Adha",""],
+    ["K003","24/02/2027","","2.30 ptg","Wakil unit: Mesyuarat Kluster Rehabilitasi","HKL, Bilik Seminar Rehab","Pn Siti Hajar","mock/jemputan-contoh.pdf","Memo Kluster.pdf","","En Adha",""],
+    ["K004","10/03/2027","","9.00 pagi","Lawatan Penilaian Akreditasi","Unit Fisioterapi","pn. siti hajar; Cik Haziqah; Cik Tiada Nama","","","Sedia fail SOP","En Adha",""]
+  ];
+  let pinFails = 0;
+  window.MOCK_API = function (action, payload) {
+    return new Promise((ok, no) => setTimeout(() => {
+      if (SC === "apifail") return no(new Error("Tak dapat sambung ke pelayan. Semak internet atau URL Apps Script."));
+      if (pinFails >= 5) return no(new Error("Terlalu banyak cubaan PIN. Cuba lagi selepas 10 minit."));
+      if (payload.pin !== "1234") { pinFails++; return no(new Error("PIN tidak sah.")); }
+      pinFails = 0;
+      if (action === "ping") return ok({ ok: true });
+      if (action === "create") {
+        const d = payload.data, f = payload.file, dm = x => x ? x.split("-").reverse().join("/") : "";
+        const id = "K" + Date.now();
+        let url = "";
+        if (f) url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime }));
+        KHAS.push([id, dm(d.tarikh), dm(d.tamat), d.masa, d.tajuk, d.tempat, d.staf.join(", "), url, f ? f.name : "", d.catatan, d.oleh, ""]);
+        return ok({ ok: true, id, lampiran: url, fail: f ? f.name : "" });
+      }
+      if (action === "delete") {
+        const i = KHAS.findIndex(r => r[0] === payload.id);
+        if (i < 1) return no(new Error("Rekod tidak dijumpai (mungkin sudah dipadam)."));
+        KHAS.splice(i, 1); return ok({ ok: true });
+      }
+      no(new Error("Tindakan tidak sah."));
+    }, 500));
+  };
+  if (SC !== "noadmin") CONFIG.TUGASAN_KHAS.API_URL = "demo";
+
   const DMY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
   function cell(v) {
     if (v === null || v === undefined || v === "") return null;
@@ -151,6 +189,7 @@
   SHEETS["Takwim 2027"] = SC === "empty" ? [TAKWIM[0]] : SC === "badcols" ? [["Bil","Date","Day","Bulan","Masa","Activity","Kategori","Catatan"], ...TAKWIM.slice(1)] : TAKWIM;
   if (SC !== "notab") { SHEETS["CME 2027"] = CME; SHEETS["Cuti Umum WP KL 2027"] = CUTI; }
   if (SC !== "notab" && SC !== "nostaf") SHEETS["Staf"] = STAF;
+  if (SC !== "notab" && SC !== "nokhas") SHEETS["Tugasan Khas"] = KHAS;
 
   window.MOCK_GVIZ = function (sheetId, sheet, range) {
     return new Promise((resolve, reject) => {

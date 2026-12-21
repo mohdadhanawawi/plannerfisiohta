@@ -123,18 +123,20 @@ function matchStaf(name, source) {
 async function fetchTakwim() {
   const C = CONFIG.TAKWIM;
   const soft = tab => err => { warn(tab, `tak dapat dibaca (${err.message})`); return null; };
-  const [tk, cme, cuti, stf] = await Promise.all([
+  const [tk, cme, cuti, stf, khs] = await Promise.all([
     gviz(C.SHEET_ID, C.TAB),
     gviz(C.SHEET_ID, C.TAB_CME, C.CME_RANGE).catch(soft(C.TAB_CME)),
     gviz(C.SHEET_ID, C.TAB_CUTI_UMUM).catch(soft(C.TAB_CUTI_UMUM)),
-    C.TAB_STAF ? gviz(C.SHEET_ID, C.TAB_STAF).catch(soft(C.TAB_STAF)) : null
+    C.TAB_STAF ? gviz(C.SHEET_ID, C.TAB_STAF).catch(soft(C.TAB_STAF)) : null,
+    CONFIG.TUGASAN_KHAS && CONFIG.TUGASAN_KHAS.TAB ? gviz(C.SHEET_ID, CONFIG.TUGASAN_KHAS.TAB).catch(soft(CONFIG.TUGASAN_KHAS.TAB)) : null
   ]);
   // Nota: gviz memulangkan tab PERTAMA jika nama tab tiada — semakan header mengesan kes ini
-  const safe = (fn, res, tab, fb) => { if (!res) return fb; try { return fn(res); } catch (e) { warn(tab, e.message); return fb; } };
+  const safe = (fn, res, tab, fb) => { if (!res) return fb; try { return fn(res); } catch (e) { if (tab !== CONFIG.TUGASAN_KHAS.TAB) warn(tab, e.message); return fb; } };
   const staf = safe(parseStaf, stf, C.TAB_STAF, null);
   return {
     events: parseTakwim(tk, safe(parseCme, cme, C.TAB_CME, {})),
     hols: safe(parseHols, cuti, C.TAB_CUTI_UMUM, []),
-    staf                                   // null = tab Staf tiada / tak dapat dibaca
+    staf,                                  // null = tab Staf tiada / tak dapat dibaca
+    khas: safe(parseKhas, khs, CONFIG.TUGASAN_KHAS.TAB, null) // null = tab Tugasan Khas belum wujud
   };
 }

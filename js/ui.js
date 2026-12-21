@@ -64,6 +64,48 @@ function upcomingHTML(n) {
   }).join("")}</ul>`;
 }
 
+/* ---------- Tugasan khas ---------- */
+function khasItemHTML(k, opt = {}) {
+  const t = todayStr(), others = (k.staf || []).filter(x => !(S.me && x.key === S.me.key));
+  const d = parseYmd(k.mula);
+  return `<button type="button" class="item item-khas${k.tamat < t ? " is-past" : ""}" data-act="open-khas" data-id="${esc(k.id)}">
+    ${opt.noDate ? "" : `<span class="it-date"><b>${d.getDate()}</b><span>${HARI3[d.getDay()]}</span></span>`}
+    <span class="it-body">
+      <span class="it-meta"><span class="khas-tag">${ICO.task}Tugasan khas</span>${k.masa ? `<span class="it-time">${ICO.clock}${esc(k.masa)}</span>` : ""}${k.mula !== k.tamat ? `<span class="it-time">${esc(fmtShort(k.mula))} – ${esc(fmtShort(k.tamat))}</span>` : ""}</span>
+      <span class="it-title">${esc(k.tajuk)}</span>
+      ${k.tempat ? `<span class="it-note it-place">${ICO.pin}${esc(k.tempat)}</span>` : ""}
+      ${opt.all ? `<span class="it-note">${esc((k.staf || []).map(x => x.nama).join(", "))}</span>` : others.length && isMine(k) ? `<span class="it-note">Bersama ${esc(others.map(x => x.nama).join(", "))}</span>` : ""}
+      ${k.lampiran ? `<span class="att-tag">${ICO.clip}Lampiran</span>` : ""}
+    </span>
+  </button>`;
+}
+
+function openKhas(id) {
+  const k = (S.khas || []).find(x => x.id === id); if (!k) return;
+  const row = (ic, l, v) => `<div class="sh-row">${ic}<div><div class="sh-lbl">${l}</div><div class="sh-val">${v}</div></div></div>`;
+  const when = k.mula === k.tamat ? fmtLong(k.mula) : `${fmtLong(k.mula)} hingga ${fmtLong(k.tamat)}`;
+  const mine = isMine(k);
+  const ev = { aktiviti: k.tajuk, date: k.mula, masa: k.masa, catatan: [k.tempat ? "Tempat: " + k.tempat : "", k.catatan, k.lampiran ? "Lampiran: " + k.lampiran : ""].filter(Boolean).join("\n") };
+  $("#sheet").innerHTML = `
+    <div class="sh-head">
+      <span class="khas-tag">${ICO.task}Tugasan khas${mine ? " · anda terlibat" : ""}</span>
+      <button type="button" class="btn btn-icon btn-ghost" data-act="close" aria-label="Tutup">${ICO.close}</button>
+    </div>
+    <h2 class="sh-title" id="shTitle">${esc(k.tajuk)}</h2>
+    ${row(ICO.cal, "Tarikh", `${when} <span class="muted">· ${relDay(k.mula)}</span>`)}
+    ${k.masa ? row(ICO.clock, "Masa", esc(k.masa)) : ""}
+    ${k.tempat ? row(ICO.pin, "Tempat", esc(k.tempat)) : ""}
+    ${row(ICO.users, `Staf terlibat (${(k.staf || k.names).length})`, esc((k.staf || []).map(x => x.nama).join(", ") || k.names.join(", ")))}
+    ${k.catatan ? row(ICO.note, "Catatan", esc(k.catatan)) : ""}
+    ${k.lampiran ? row(ICO.clip, "Lampiran", `<a href="${esc(k.lampiran)}" target="_blank" rel="noopener">${esc(k.fail || "Buka lampiran")}</a>`) : ""}
+    <div class="sh-actions">
+      ${k.lampiran ? `<a class="btn" href="${esc(k.lampiran)}" target="_blank" rel="noopener">${ICO.ext}Buka lampiran</a>` : `<button type="button" class="btn" data-act="close">Tutup</button>`}
+      <a class="btn btn-primary" href="${gcalLink(ev)}" target="_blank" rel="noopener">Tambah ke Google Calendar</a>
+    </div>
+    ${S.route === "admin" && khasApiOn() && admPin.get() ? `<div class="sh-admin"><button type="button" class="btn btn-ghost btn-sm txt-red" data-act="adm-del" data-id="${esc(k.id)}">Padam tugasan ini</button></div>` : ""}`;
+  showSheet("event");
+}
+
 /* ---------- Cuti staf ---------- */
 function leaveListHTML(list, opt = {}) {
   if (!list.length) return `<p class="muted${opt.pad ? " pad" : ""}">${opt.empty || "Tiada staf bercuti."}</p>`;

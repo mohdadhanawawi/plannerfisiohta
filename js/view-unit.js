@@ -36,8 +36,14 @@ function renderUnit(el) {
         <div class="area-grid">
           ${CONFIG.KAWASAN.map(k => `<div class="area"><h3>${esc(k)}</h3><p class="muted">—</p></div>`).join("")}
         </div>
-        <div class="card-f muted">Jadual tugasan belum dihubungkan.</div>
+        <div class="card-f muted">Jadual kawasan klinikal belum dihubungkan.</div>
       </section>
+      ${(() => {
+        if (!S.khas) return "";
+        const kh = khasOnDay(t);
+        return `<section class="card"><div class="card-h"><h2>Tugasan khas hari ini</h2><span class="card-c">${kh.length || ""}</span></div>
+          <div class="card-b">${kh.length ? `<div class="list">${kh.map(k => khasItemHTML(k, { noDate: true, all: true })).join("")}</div>` : `<p class="muted">Tiada tugasan khas hari ini.</p>`}</div></section>`;
+      })()}
     </div>
     <aside class="col-side">
       ${unitLeaveCardHTML(t)}
