@@ -1,0 +1,26 @@
+/* Cetak: A4 landscape, kalendar bulanan */
+@page { size: A4 landscape; margin: 10mm; }
+
+html, body { background: #fff !important; font-size: 10.5pt; }
+.appbar, .bnav, .demo-bar, .banner, .foot, .skip, .ov,
+.cal-top, .cal-side, .daypanel, .page-head .ph-actions { display: none !important; }
+.main { padding: 0 !important; min-height: 0; }
+.wrap { max-width: none; padding: 0; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+
+.print-head { display: flex !important; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid #123a5e; padding-bottom: 4mm; margin-bottom: 4mm; }
+.print-head b { font-size: 13pt; color: #123a5e; }
+.print-head span { font-size: 15pt; font-weight: 600; }
+
+.cal-layout { display: block !important; }
+.cal { border: 1px solid #b8bfc7; border-radius: 0; }
+.dow div { padding: 2mm; font-size: 9pt; }
+.dw-l { display: inline !important; } .dw-s { display: none !important; }
+.day { min-height: 27mm; padding: 1.5mm; page-break-inside: avoid; border-color: #cfd4da !important; }
+.dn { font-size: 9.5pt; width: auto; height: auto; display: block; border-radius: 0; }
+.day.is-today .dn { background: none; color: inherit; text-decoration: underline; }
+.day.is-past .dn, .day.is-past .ev { opacity: 1; color: inherit; }
+.ev, .ev-x, .hol-tag { display: block !important; white-space: normal; font-size: 8pt; line-height: 1.25; }
+.ev-more, .dots { display: none !important; }
+.item { break-inside: avoid; border: 1px solid #cfd4da; }
+.item.is-past { opacity: 1; }
