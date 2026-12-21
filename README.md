@@ -1,0 +1,239 @@
+# Planner Unit Fisioterapi HTA
+
+Planner web untuk Unit Fisioterapi, Hospital Tunku Azizah. Planner ni papar takwim unit, CME, cuti umum WP Kuala Lumpur, cuti staf dan tugasan khas.
+
+Semua data dibaca terus daripada Google Sheet. Bila sheet dikemas kini, planner turut berubah dalam masa lebih kurang 3 minit, tanpa perlu deploy semula.
+
+- **Kod:** HTML, CSS dan JavaScript biasa sahaja. Tiada build step dan tiada install.
+- **Staf:** buka di phone guna browser biasa. Tak perlu log masuk Google.
+- **Pasang sebagai app:** boleh pasang di skrin utama phone (PWA).
+
+---
+
+## 1. Deploy
+
+### Netlify (paling mudah)
+1. Log masuk ke https://app.netlify.com.
+2. Pergi ke **Sites**, kemudian heret (drag and drop) **seluruh folder projek** ke kotak "Deploy manually".
+3. Untuk kemas kini kod, heret folder yang sama ke **Deploys** dalam site tersebut.
+
+### GitHub Pages
+1. Pergi ke repo `plannerfisiohta`, kemudian **Settings → Pages**.
+2. Untuk Source, pilih **Deploy from a branch**. Untuk Branch, pilih `main` / `(root)`.
+3. Planner akan keluar di `https://mohdadhanawawi.github.io/plannerfisiohta/`.
+
+> Folder `_dev/` (skrip ujian) dan `mock/` (data demo) tak mengganggu planner sebenar. Kalau nak, dua folder ni boleh dibuang dari folder yang di-deploy.
+
+### Buka terus dari folder
+Klik dua kali `index.html` dan planner akan jalan. Cuma PWA (pasang di skrin utama dan buka tanpa internet) hanya berfungsi bila planner di-deploy ke `https://`.
+
+---
+
+## 2. Tetapan (`js/config.js`)
+
+Hanya fail ni yang perlu disentuh.
+
+| Tetapan | Maksud |
+|---|---|
+| `TAKWIM.SHEET_ID` | ID Google Sheet takwim, iaitu bahagian antara `/d/` dan `/edit` dalam URL sheet |
+| `TAKWIM.TAB`, `TAB_CME`, `TAB_CUTI_UMUM`, `TAB_STAF` | Nama tab. Mesti **sama tepat** dengan nama tab dalam sheet |
+| `TAKWIM.CME_RANGE` | `A4:H`, sebab header tab CME berada di baris 4 |
+| `CUTI_STAF.SHEET_ID` / `TAB` | Sheet cuti staf (sheet berasingan). Biar kosong `""` kalau belum ada |
+| `CUTI_STAF.SEMBUNYI_JENIS` | Jenis cuti yang dipaparkan sebagai "Cuti" sahaja |
+| `TUGASAN_KHAS.API_URL` | URL web app Apps Script. Rujuk `apps-script/PASANG.md` |
+| `TUGASAN` | Jadual kawasan klinikal. **KIV**, biar kosong dulu |
+| `AMBANG_CUTI_PERATUS` | Peratus staf bercuti (default 30) yang mencetuskan amaran bila hari tu ada CME atau mesyuarat |
+| `REFRESH_MIN` | Selang masa (minit) planner semak data baharu |
+
+### Tahun baharu
+1. Dalam Google Sheet, cipta tab baharu, contohnya `Takwim 2028`, `CME 2028` dan `Cuti Umum WP KL 2028`.
+2. Tukar nama tab dalam `config.js` kepada nama baharu tu.
+3. Deploy semula. Ini satu-satunya masa deploy semula diperlukan.
+
+---
+
+## 3. Perkongsian Google Sheet
+
+Setiap sheet yang dibaca oleh planner mesti dikongsi dengan tetapan **Share → General access → Anyone with the link → Viewer**.
+
+Planner baca sheet tanpa log masuk. Kalau sheet dikunci, planner akan papar "Tiada sambungan".
+
+> **⚠ Privasi.** "Anyone with the link" bermakna sesiapa yang ada link boleh baca **seluruh sheet**, termasuk lajur yang planner tak paparkan.
+> - **Jangan tulis sebab cuti** (contohnya sakit apa, urusan apa) dalam sheet cuti. Planner tak baca lajur Catatan, tapi data tu tetap terdedah dalam sheet.
+> - Jangan masukkan nombor IC, nombor telefon peribadi atau maklumat pesakit dalam mana-mana sheet yang dikongsi.
+
+---
+
+## 4. Struktur setiap tab
+
+Header mesti berada di **baris 1**, kecuali tab CME. Nama lajur tak sensitif huruf besar atau kecil, dan susunan lajur tak penting. Planner cari lajur ikut nama header.
+
+Tarikh boleh dalam format tarikh Google Sheet atau teks `dd/mm/yyyy`.
+
+### `Takwim 2027`
+| Lajur | Wajib | Nota |
+|---|---|---|
+| Tarikh | ✓ | |
+| Aktiviti | ✓ | |
+| Kategori | | Kategori ditentukan ikut perkataan dalam lajur ni: *CME*, *Mesyuarat*, *Kursus/Latihan/Bengkel*, *Sambutan/Sosial/Majlis*, *Kluster*. Selain tu dikira Lain-lain |
+| Masa | | Contoh `9 - 11 pagi`. Kalau masa belum ditetapkan, tulis `TBC` |
+| Catatan | | Catatan seperti "Minggu ke-7" diabaikan secara automatik |
+
+### `CME 2027` (header di **baris 4**)
+| Lajur | Wajib |
+|---|---|
+| Tarikh | ✓ |
+| Tajuk CME | ✓ |
+| Nama Penceramah | |
+
+Maklumat CME dicantum dengan aktiviti CME dalam Takwim yang sama tarikh.
+
+### `Cuti Umum WP KL 2027`
+| Lajur | Wajib | Nota |
+|---|---|---|
+| Tarikh | ✓ | |
+| Cuti | ✓ | Kalau tarikh belum muktamad, tambah `(belum disahkan)` di hujung nama cuti. Planner akan papar cuti tu dengan garis putus-putus |
+
+### `Staf`
+| Lajur | Wajib | Nota |
+|---|---|---|
+| Nama Ringkas | ✓ | Contohnya `Pn Siti Hajar`. Nama ni yang dipadankan dengan sheet cuti dan tugasan khas |
+| Nama Penuh | | |
+| Jawatan | | |
+| Aktif | | Isi `Tidak` untuk staf yang dah bertukar atau bersara. Kalau kosong, staf dikira aktif |
+
+Padanan nama abaikan gelaran (Pn, Puan, Cik, En, Encik, Dr, Hj, Hjh, Datin…), titik dan huruf besar atau kecil. Contohnya, "Pn. Siti Hajar" dan "siti hajar" dikira orang yang sama.
+
+Nama yang tak dapat dipadankan tetap dipaparkan, dan amaran keluar dalam console browser (F12).
+
+### Sheet cuti staf (sheet berasingan, diisi oleh admin atau kerani)
+| Lajur | Wajib | Nota |
+|---|---|---|
+| Nama Staf | ✓ | Ikut Nama Ringkas dalam tab Staf |
+| Tarikh Mula | ✓ | |
+| Tarikh Tamat | | Biar kosong untuk cuti sehari |
+| Jenis Cuti | | Contohnya Cuti Rehat, Cuti Sakit, Kursus, Tugas Luar. Untuk cuti separuh hari, tulis `Separuh Hari (Pagi)` atau `(Petang)` |
+| Sesi | | Pilihan sahaja: Pagi atau Petang |
+| Catatan | | **Planner tak baca lajur ni langsung**. Tapi tetap jangan tulis sebab cuti di sini (rujuk §3) |
+
+- **Hari dikira:** hanya hari bekerja. Sabtu, Ahad dan cuti umum tak dikira.
+- **Kursus:** jenis yang mengandungi perkataan *kursus*, *tugas luar* atau *bengkel* dipaparkan sebagai "berkursus".
+- **Jenis tersembunyi:** jenis dalam `SEMBUNYI_JENIS` (default: Cuti Sakit dan Cuti Kecemasan) dipaparkan sebagai "Cuti" sahaja.
+
+**Cara sambung sheet cuti:**
+1. Kongsi sheet cuti dengan tetapan Anyone with the link → Viewer.
+2. Salin ID sheet ke `CUTI_STAF.SHEET_ID`.
+3. Isi nama tab dalam `CUTI_STAF.TAB`.
+4. Deploy semula.
+
+### `Tugasan Khas`
+Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
+
+---
+
+## 5. Tugasan khas dan panel admin
+
+Persediaan backend dibuat sekali sahaja. Ikut `apps-script/PASANG.md`.
+
+**Apa yang admin buat**
+- Isi tugasan: tajuk, tarikh, masa, tempat dan staf terlibat.
+- Muat naik jemputan dalam format PDF, JPG atau PNG, maksimum 10 MB.
+- Fail lampiran disimpan dalam folder Drive "Planner Fisioterapi HTA - Lampiran".
+
+**PIN admin**
+- PIN disimpan dalam Script Properties, bukan dalam kod planner.
+- Selepas 5 PIN salah, panel admin dikunci selama 10 minit.
+
+**Apa yang staf nampak:** tugasan masing-masing di Hari Ini dan Kalendar, termasuk butang **Buka lampiran** dan **Tambah ke Google Calendar**.
+
+> **⚠ Lampiran.** Sesiapa yang ada pautan boleh buka fail lampiran.
+> - **Jangan muat naik** dokumen bertaraf TERHAD, SULIT atau lebih tinggi.
+> - **Jangan muat naik** dokumen yang mengandungi maklumat pesakit.
+> - Untuk dokumen terperingkat, tulis rujukan surat dalam Catatan sahaja.
+
+---
+
+## 6. Paparan
+
+| Tab | Isi |
+|---|---|
+| **Hari Ini** | Status cuti sendiri, tugasan saya, aktiviti unit, ringkasan *Minggu ini* (Isnin hingga Jumaat), tugasan akan datang |
+| **Kalendar** | Grid bulanan atau senarai, penapis kategori, bilangan staf bercuti setiap hari, amaran ≥30% bercuti pada hari CME atau mesyuarat, cetak A4 |
+| **Unit** | Untuk Ketua Unit: statistik hari (aktif, anggaran hadir, bercuti, berkursus), aktiviti, tugasan khas, jadual *Minggu ini di unit*, senarai yang bercuti |
+| **Tetapan** | Nama saya, paparan lalai, kategori, status sumber data, panel admin |
+
+**Kali pertama buka:** planner minta staf pilih nama. Nama tu disimpan dalam browser staf sahaja, dan boleh ditukar dalam Tetapan.
+
+**Kawalan:**
+- **Phone:** swipe kiri atau kanan untuk tukar bulan atau hari.
+- **Desktop:** guna kekunci ← dan →.
+
+**Cetak:** dalam Kalendar, klik ikon pencetak. Planner akan cetak paparan bulan dalam format A4 landskap.
+
+**Tanpa internet:** planner papar data terakhir yang disimpan. Service worker hanya cache fail planner. Data Google Sheet tak pernah di-cache oleh service worker.
+
+---
+
+## 7. Mod demo dan ujian
+
+Buka `index.html?demo=1` untuk guna data contoh. Mod ni tak sentuh data sebenar dan tak sentuh simpanan browser sebenar.
+
+| Parameter | Kesan |
+|---|---|
+| `&today=2027-02-17` | Tetapkan tarikh "hari ini" |
+| `&scenario=fail` | Sambungan gagal |
+| `&scenario=empty` | Sheet kosong |
+| `&scenario=notab` / `badcols` | Tab tiada, atau header tak sepadan |
+| `&scenario=nostaf` / `nocuti` / `cutifail` | Tab Staf tiada, sheet cuti tak disambung, atau sheet cuti gagal dimuatkan |
+| `&scenario=nokhas` / `noadmin` / `apifail` | Tab Tugasan Khas tiada, API belum ditetapkan, atau API gagal |
+
+PIN admin dalam mod demo ialah `1234`.
+
+Skrip ujian automatik (Playwright) ada dalam `_dev/`:
+
+```bash
+python3 -m http.server 8765
+```
+
+```bash
+node _dev/screenshot.js _dev/shots
+```
+
+```bash
+node _dev/test-admin.js _dev/shots
+```
+
+---
+
+## 8. Struktur fail
+
+```
+index.html              rangka halaman
+manifest.webmanifest    PWA
+sw.js                   service worker (cache fail planner sahaja)
+css/base.css            token reka bentuk, layout, komponen asas
+css/views.css           paparan Kalendar, Hari Ini, Unit, Tetapan, Admin
+css/print.css           cetak A4
+js/config.js            ← tetapan
+js/util.js, store.js    utiliti tarikh, ikon, simpanan
+js/gviz.js              pembaca Google Sheet (gviz JSONP)
+js/data*.js             parser takwim, CME, cuti umum, staf, cuti staf, tugasan khas
+js/ui.js                komponen dikongsi (senarai, modal, pemilih nama)
+js/view-*.js            setiap paparan
+js/app.js               state, router, muat data, event
+apps-script/            backend tugasan khas (Code.gs + PASANG.md)
+icons/                  ikon app
+mock/                   data demo
+_dev/                   skrip ujian, salinan fail asal
+```
+
+## 9. Masalah biasa
+
+| Gejala | Punca dan penyelesaian |
+|---|---|
+| "Tiada sambungan" | Sheet belum dikongsi dengan tetapan *Anyone with the link*, atau phone tak ada internet |
+| "Tab … tidak dijumpai atau header tidak sepadan" | Nama tab dalam `config.js` berbeza dengan nama tab dalam sheet, atau header bukan di baris 1 (baris 4 untuk CME) |
+| Aktiviti tak keluar | Tarikh tak sah atau bukan format tarikh. Semak amaran dalam console (F12) |
+| Nama staf tak dipadankan | Ejaan nama dalam sheet cuti berbeza dengan Nama Ringkas dalam tab Staf |
+| Panel admin papar "ADMIN_PIN belum ditetapkan" | Ulang langkah 2 dalam `apps-script/PASANG.md` |
+| Kod baharu tak keluar selepas deploy | Tutup dan buka semula planner. Service worker guna network-first, jadi versi baharu dimuatkan bila ada internet |

@@ -5,7 +5,7 @@ const S = {
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
   cuti: null, cutiDays: {}, cutiErr: false, khas: null,
-  year: null, month: null, sel: null, day: null,
+  year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
 
@@ -166,6 +166,11 @@ const ACT = {
   "day-prev":   () => setDay(addDays(S.day || todayStr(), -1)),
   "day-next":   () => setDay(addDays(S.day || todayStr(), 1)),
   "day-today":  () => setDay(todayStr()),
+  "day-go":     el => setDay(el.dataset.d),
+  "unit-prev":  () => setUnitDay(addDays(S.unitDay || todayStr(), -1)),
+  "unit-next":  () => setUnitDay(addDays(S.unitDay || todayStr(), 1)),
+  "unit-today": () => setUnitDay(todayStr()),
+  "unit-go":    el => setUnitDay(el.dataset.d),
   "print":      () => window.print(),
   "refresh":    () => load(),
   "pick-open":  () => openPicker(false),
@@ -199,7 +204,13 @@ document.addEventListener("keydown", e => {
   const dir = e.key === "ArrowLeft" ? -1 : 1;
   if (S.route === "kalendar") setMonth(S.month + dir);
   else if (S.route === "hari-ini") setDay(addDays(S.day || todayStr(), dir));
+  else if (S.route === "unit") setUnitDay(addDays(S.unitDay || todayStr(), dir));
 });
+// Enter pada baris jadual minggu (tr tidak menerima klik papan kekunci secara asli)
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches && e.target.matches("tr[data-act]")) e.target.click();
+});
+function setUnitDay(ds) { S.unitDay = ds; render(); }
 function trapFocus(e) {
   const f = $$("#sheet button, #sheet a[href], #sheet input").filter(x => x.offsetParent !== null);
   if (!f.length) return;
@@ -223,6 +234,7 @@ document.addEventListener("touchend", e => {
   const dir = dx < 0 ? 1 : -1;
   if (S.route === "kalendar") setMonth(S.month + dir);
   else if (S.route === "hari-ini") setDay(addDays(S.day || todayStr(), dir));
+  else if (S.route === "unit") setUnitDay(addDays(S.unitDay || todayStr(), dir));
 }, { passive: true });
 
 let _rz;
@@ -258,4 +270,9 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
     s.onerror = () => { banner("err", "Fail mock/mock.js tidak dijumpai."); start(); };
     document.head.appendChild(s);
   } else start();
+
+  // PWA: daftar service worker (hanya http/https; abaikan bila dibuka terus dari fail)
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !S.demo) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
 })();

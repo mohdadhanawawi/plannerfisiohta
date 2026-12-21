@@ -1,25 +1,11 @@
-/* Paparan Hari Ini (asas — tugasan & cuti diri akan disambung dalam fasa seterusnya) */
+/* Paparan Hari Ini: status, tugasan & aktiviti staf terpilih */
 
 function renderToday(el) {
   if (!S.ready) { el.innerHTML = loadingHTML(); return; }
   const ds = S.day || todayStr();
   const t = todayStr();
   const es = eventsOn(ds);
-  const hs = holsOn(ds);
-  const we = isWeekend(ds);
   const rel = ds === t ? "Hari ini" : relDay(ds);
-
-  let notice = "";
-  const mine = myCuti(ds);
-  if (mine) {
-    notice += `<div class="notice notice-blue">${ICO.person}<span><b>${ds === t ? "Anda" : "Anda dijadualkan"} ${mine.kind === "kursus" ? "berkursus / bertugas luar" : "bercuti"}${ds === t ? " hari ini" : ""}</b> · ${esc(mine.label)} · ${esc(cutiRange(mine))}</span></div>`;
-  }
-  if (hs.length) {
-    notice += hs.map(h => `<div class="notice notice-red${h.tentative ? " is-tentative" : ""}">
-      <b>Cuti umum${h.tentative ? " (belum disahkan)" : ""}</b><span>${esc(h.nama)}</span></div>`).join("");
-  } else if (we) {
-    notice += `<div class="notice"><b>Hujung minggu</b><span>Tiada tugasan klinikal berjadual.</span></div>`;
-  }
 
   el.innerHTML = `
   <div class="page-head">
@@ -27,15 +13,9 @@ function renderToday(el) {
       <p class="ph-eyebrow${ds === t ? " is-now" : ""}">${esc(rel)}</p>
       <h1 class="ph-title">${fmtDay(ds)} <span>${yOf(ds)}</span></h1>
     </div>
-    <div class="ph-actions">
-      <div class="btn-group">
-        <button type="button" class="btn btn-icon" data-act="day-prev" aria-label="Hari sebelum">${ICO.left}</button>
-        <button type="button" class="btn" data-act="day-today" ${ds === t ? "disabled" : ""}>Hari ini</button>
-        <button type="button" class="btn btn-icon" data-act="day-next" aria-label="Hari seterusnya">${ICO.right}</button>
-      </div>
-    </div>
+    <div class="ph-actions">${dayNavHTML(ds, "day")}</div>
   </div>
-  ${notice}
+  ${dayNoticesHTML(ds)}
   <div class="cols">
     <div class="col-main">
       ${myCardHTML(ds)}
@@ -43,6 +23,7 @@ function renderToday(el) {
         <div class="card-h"><h2>Aktiviti unit</h2><span class="card-c">${es.length || ""}</span></div>
         <div class="card-b">${es.length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>
       </section>
+      ${myWeekHTML(ds)}
     </div>
     <aside class="col-side">
       ${myUpcomingCardHTML(ds)}
@@ -52,6 +33,63 @@ function renderToday(el) {
       </section>
     </aside>
   </div>`;
+}
+
+/* Navigasi hari (dikongsi Hari Ini & Unit). prefix: "day" | "unit" */
+function dayNavHTML(ds, prefix) {
+  const t = todayStr();
+  return `<div class="btn-group">
+    <button type="button" class="btn btn-icon" data-act="${prefix}-prev" aria-label="Hari sebelum">${ICO.left}</button>
+    <button type="button" class="btn" data-act="${prefix}-today" ${ds === t ? "disabled" : ""}>Hari ini</button>
+    <button type="button" class="btn btn-icon" data-act="${prefix}-next" aria-label="Hari seterusnya">${ICO.right}</button>
+  </div>`;
+}
+
+function dayNoticesHTML(ds) {
+  const t = todayStr(), hs = holsOn(ds);
+  let out = "";
+  const mine = myCuti(ds);
+  if (mine) {
+    out += `<div class="notice notice-blue">${ICO.person}<span><b>${ds === t ? "Anda" : "Anda dijadualkan"} ${mine.kind === "kursus" ? "berkursus / bertugas luar" : "bercuti"}${ds === t ? " hari ini" : ""}</b> · ${esc(mine.label)} · ${esc(cutiRange(mine))}</span></div>`;
+  }
+  if (hs.length) {
+    out += hs.map(h => `<div class="notice notice-red${h.tentative ? " is-tentative" : ""}">
+      <b>Cuti umum${h.tentative ? " (belum disahkan)" : ""}</b><span>${esc(h.nama)}</span></div>`).join("");
+  } else if (isWeekend(ds)) {
+    out += `<div class="notice"><b>Hujung minggu</b><span>Tiada tugasan klinikal berjadual.</span></div>`;
+  }
+  return out;
+}
+
+/* Isnin–Jumaat bagi minggu tarikh ds (hujung minggu → minggu berikutnya) */
+function weekDays(ds) {
+  const d = parseYmd(ds), w = d.getDay();
+  const mon = addDays(ds, w === 0 ? 1 : w === 6 ? 2 : 1 - w);
+  return [0, 1, 2, 3, 4].map(i => addDays(mon, i));
+}
+function weekTitle(days) {
+  const a = parseYmd(days[0]), b = parseYmd(days[4]);
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()}–${b.getDate()} ${BULAN[b.getMonth()]}`
+    : `${a.getDate()} ${BLN3[a.getMonth()]} – ${b.getDate()} ${BLN3[b.getMonth()]}`;
+}
+
+/* "Minggu ini" untuk staf: cuti umum, cuti sendiri, tugasan khas sendiri, aktiviti unit */
+function myWeekHTML(ds) {
+  const days = weekDays(ds), t = todayStr();
+  const rows = days.map(d => {
+    const bits = [];
+    holsOn(d).forEach(h => bits.push(`<span class="wk-b is-hol">${esc(h.nama)}</span>`));
+    const lv = myCuti(d);
+    if (lv) bits.push(`<span class="wk-b is-lv">${esc(lv.kind === "kursus" ? "Berkursus" : "Bercuti")} · ${esc(lv.label)}</span>`);
+    myKhasOn(d).forEach(k => bits.push(`<span class="wk-b is-khas">${esc(k.tajuk)}${k.masa ? ` · ${esc(k.masa)}` : ""}</span>`));
+    eventsOn(d).filter(visible).forEach(e => bits.push(`<span class="wk-b" style="--cc:${cv(e.cat)}">${esc(e.aktiviti)}${e.masa && !isTBC(e.masa) ? ` · ${esc(e.masa)}` : ""}</span>`));
+    const dd = parseYmd(d);
+    return `<li><button type="button" class="wk-row${d === ds ? " is-sel" : ""}${d === t ? " is-today" : ""}${d < t ? " is-past" : ""}" data-act="day-go" data-d="${d}">
+      <span class="wk-d"><b>${dd.getDate()}</b><span>${HARI3[dd.getDay()]}</span></span>
+      <span class="wk-c">${bits.join("") || `<span class="muted">—</span>`}</span></button></li>`;
+  }).join("");
+  return `<section class="card"><div class="card-h"><h2>Minggu ini</h2><span class="card-c">${weekTitle(days)}</span></div><ul class="wk">${rows}</ul></section>`;
 }
 
 function setDay(ds) { S.day = ds; render(); }
