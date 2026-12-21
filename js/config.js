@@ -16,7 +16,7 @@ const CONFIG = {
   TUGASAN:   { SHEET_ID: "", TAB: "" },   // jadual kawasan klinikal (KIV)
   // Tugasan khas: tab dalam sheet takwim + URL web app Apps Script (apps-script/Code.gs)
   // Kosongkan API_URL = staf masih nampak tugasan, tetapi panel admin tidak aktif.
-  TUGASAN_KHAS: { TAB: "Tugasan Khas", API_URL: "" },
+  TUGASAN_KHAS: { TAB: "Tugasan Khas", API_URL: "https://script.google.com/macros/s/AKfycbwmnpX_gWAESVC65reC5zajrb6uzi3HlNjt4CTbBqd49emOgYTsfptZ_sc2-oiftqfB/exec" },
   KAWASAN: ["Wad Paediatrik & O&G", "WHU", "CDC", "CDRC"],
   AMBANG_CUTI_PERATUS: 30,
   REFRESH_MIN: 3
