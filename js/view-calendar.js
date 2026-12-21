@@ -72,13 +72,14 @@ function gridHTML(ev, hl) {
   for (let d = 1; d <= days; d++) {
     const ds = ymd(new Date(S.year, S.month, d));
     const es = ev.filter(e => e.date === ds), hs = holsOn(ds);
-    const cls = ["day",
+    const lv = cutiOnDay(ds), al = lv.length ? cutiAlert(ds) : null;
+    const cls = ["day", al ? "is-alert" : "",
       isWeekend(ds) ? "is-we" : "", ds === t ? "is-today" : "", ds < t ? "is-past" : "",
       hs.length ? "is-hol" : "", hs.some(h => h.tentative) ? "is-tent" : "", S.sel === ds ? "is-sel" : ""
     ].filter(Boolean).join(" ");
-    const lbl = `${d} ${BULAN[S.month]}${hs.length ? ", cuti umum " + hs.map(h => h.nama).join(", ") : ""}${es.length ? `, ${es.length} aktiviti` : ""}`;
+    const lbl = `${d} ${BULAN[S.month]}${hs.length ? ", cuti umum " + hs.map(h => h.nama).join(", ") : ""}${es.length ? `, ${es.length} aktiviti` : ""}${lv.length ? `, ${lv.length} staf bercuti` : ""}`;
     cells += `<button type="button" class="${cls}" data-act="day" data-d="${ds}" aria-label="${esc(lbl)}">
-      <span class="dn">${d}</span>
+      <span class="d-top"><span class="dn">${d}</span>${lv.length ? `<span class="lv-b${al ? " is-alert" : ""}" title="${lv.length} staf bercuti / berkursus${al ? ` (${al.pct}%)` : ""}">${ICO.person}${lv.length}</span>` : ""}</span>
       ${hs.map(h => `<span class="hol-tag" title="${esc(h.nama)}${h.tentative ? " (belum disahkan)" : ""}">${esc(h.nama)}</span>`).join("")}
       ${es.map((e, i) => `<span class="ev${i >= 3 ? " ev-x" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
       ${es.length > 3 ? `<span class="ev-more">+${es.length - 3} lagi</span>` : ""}
@@ -104,7 +105,13 @@ function gridHTML(ev, hl) {
 function dayListHTML(ds, ev) {
   const es = ev.filter(e => e.date === ds), hs = holsOn(ds);
   const body = hs.map(h => holHTML(h, { noDate: true })).join("") + es.map(e => itemHTML(e, { noDate: true })).join("");
-  return `<div class="list">${body || `<p class="muted pad">Tiada aktiviti pada hari ini.</p>`}</div>`;
+  let lvh = "";
+  if (S.cuti) {
+    const lv = cutiOnDay(ds), al = cutiAlert(ds);
+    lvh = `${al ? alertHTML(al) : ""}<h3 class="sub-t">Bercuti / berkursus${lv.length ? ` <span class="muted">${lv.length}</span>` : ""}</h3>
+      ${leaveListHTML(lv, { empty: isWeekend(ds) || hs.length ? "Hari tidak bekerja." : "Tiada staf bercuti." })}`;
+  }
+  return `<div class="list">${body || `<p class="muted">Tiada aktiviti pada hari ini.</p>`}</div>${lvh}`;
 }
 
 function listViewHTML(ev, hl, total) {
@@ -122,8 +129,21 @@ function sideHTML(ev) {
       <button type="button" class="btn btn-ghost btn-sm" data-act="day-clear">Tutup</button></div>
       <div class="card-b">${dayListHTML(S.sel, ev)}</div></div>`;
   }
-  return `<div class="card"><div class="card-h"><h2>Akan datang</h2></div>${upcomingHTML(4)}</div>
+  return `${alertsCardHTML()}<div class="card"><div class="card-h"><h2>Akan datang</h2></div>${upcomingHTML(4)}</div>
     ${catSummaryHTML(ev)}`;
+}
+
+/* Hari yang ramai staf bercuti pada hari CME / mesyuarat (bulan dipaparkan) */
+function alertsCardHTML() {
+  if (!S.cuti) return "";
+  const days = [...new Set(eventsInMonth(S.year, S.month).map(e => e.date))].sort()
+    .map(ds => ({ ds, al: cutiAlert(ds) })).filter(x => x.al);
+  if (!days.length) return "";
+  return `<div class="card card-amber"><div class="card-h"><h2>${ICO.alert}Perlu perhatian</h2></div>
+    <ul class="uplist">${days.map(({ ds, al }) => `<li><button type="button" class="up" data-act="day" data-d="${ds}" style="--cc:var(--amber)">
+      <span class="up-date"><b>${parseYmd(ds).getDate()}</b><span>${BLN3[mOf(ds)]}</span></span>
+      <span class="up-body"><span class="up-t">${esc(al.ev.map(e => e.aktiviti).join(", "))}</span>
+      <span class="up-s">${al.out} staf bercuti (${al.pct}%)</span></span></button></li>`).join("")}</ul></div>`;
 }
 
 function catSummaryHTML(ev) {
@@ -143,7 +163,7 @@ function setMonth(m) {
 function clickDay(ds) {
   if (isWide()) {
     const es = eventsOn(ds).filter(visible);
-    if (es.length === 1 && !holsOn(ds).length) { openEvent(es[0].id); return; }
+    if (es.length === 1 && !holsOn(ds).length && !cutiOnDay(ds).length) { openEvent(es[0].id); return; }
   }
   S.sel = S.sel === ds ? null : ds;
   render();

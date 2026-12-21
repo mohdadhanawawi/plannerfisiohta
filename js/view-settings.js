@@ -64,7 +64,7 @@ function renderSettings(el) {
         <ul class="modlist">
           ${mod("Takwim, CME & cuti umum", !!CONFIG.TAKWIM.SHEET_ID)}
           ${mod("Senarai staf", !!S.staf, S.staf ? `${S.staf.filter(s => s.aktif).length} staf aktif` : `Tab "${esc(CONFIG.TAKWIM.TAB_STAF)}" tiada dalam Google Sheet takwim`)}
-          ${mod("Cuti staf", !!CONFIG.CUTI_STAF.SHEET_ID)}
+          ${mod("Cuti staf", !!S.cuti && !S.cutiErr, !cutiOn() ? "" : S.cutiErr ? "Sambungan gagal — paparan guna data terakhir" : S.cuti ? `${S.cuti.length} rekod` : "")}
           ${mod("Jadual tugasan", !!CONFIG.TUGASAN.SHEET_ID)}
         </ul>
         <div class="btn-row">

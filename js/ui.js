@@ -64,6 +64,20 @@ function upcomingHTML(n) {
   }).join("")}</ul>`;
 }
 
+/* ---------- Cuti staf ---------- */
+function leaveListHTML(list, opt = {}) {
+  if (!list.length) return `<p class="muted${opt.pad ? " pad" : ""}">${opt.empty || "Tiada staf bercuti."}</p>`;
+  return `<ul class="lvlist">${list.map(x => `<li class="${x.key === (S.me && S.me.key) ? "is-me" : ""}">
+    <span class="pk-av sm${x.kind === "kursus" ? " is-k" : ""}" aria-hidden="true">${esc(initials(x.nama))}</span>
+    <span class="lv-n">${esc(x.nama)}${x.key === (S.me && S.me.key) ? ` <span class="muted">(anda)</span>` : ""}</span>
+    <span class="lv-t${x.kind === "kursus" ? " is-k" : ""}">${esc(x.label)}</span>
+    ${opt.range === false ? "" : `<span class="lv-r">${esc(cutiRange(x))}</span>`}
+  </li>`).join("")}</ul>`;
+}
+function alertHTML(al) {
+  return `<div class="notice notice-amber">${ICO.alert}<span><b>${al.out} daripada ${al.total} staf (${al.pct}%) bercuti</b> pada hari ${esc(al.ev.map(e => e.aktiviti).join(", "))}.</span></div>`;
+}
+
 /* ---------- Google Calendar ---------- */
 function gcalLink(e) {
   const d = parseYmd(e.date);
@@ -103,6 +117,10 @@ function openEvent(id) {
     ${e.cme ? row(ICO.book, "Tajuk CME", e.cme.tajuk ? esc(e.cme.tajuk) : `<span class="muted-i">Belum diisi</span>`) : ""}
     ${e.cme ? row(ICO.mic, "Penceramah", e.cme.penceramah ? esc(e.cme.penceramah) : `<span class="muted-i">Belum diisi</span>`) : ""}
     ${e.catatan ? row(ICO.note, "Catatan", esc(e.catatan)) : ""}
+    ${S.cuti && cutiOnDay(e.date).length ? (() => {
+      const lv = cutiOnDay(e.date), al = cutiAlert(e.date);
+      return row(ICO.users, "Staf bercuti / berkursus", `${al ? `<span class="txt-amber-b">${lv.length} orang (${al.pct}%)</span>` : `${lv.length} orang`}<br><span class="muted">${esc(lv.map(x => x.nama).join(", "))}</span>`);
+    })() : ""}
     <div class="sh-actions">
       <button type="button" class="btn" data-act="close">Tutup</button>
       <a class="btn btn-primary" href="${gcalLink(e)}" target="_blank" rel="noopener">Tambah ke Google Calendar</a>

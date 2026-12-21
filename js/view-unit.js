@@ -1,5 +1,24 @@
 /* Paparan Unit (siapa bertugas / bercuti). Modul data disambung dalam fasa 3–5. */
 
+function unitLeaveCardHTML(ds) {
+  if (!cutiOn()) {
+    return `<section class="card"><div class="card-h"><h2>Bercuti / berkursus</h2></div>
+      <div class="card-b"><p class="muted">Rekod cuti staf belum dihubungkan.</p></div></section>`;
+  }
+  if (!S.cuti) {
+    return `<section class="card"><div class="card-h"><h2>Bercuti / berkursus</h2></div>
+      <div class="card-b"><p class="muted">Rekod cuti staf tak dapat dimuatkan.</p></div></section>`;
+  }
+  const lv = cutiOnDay(ds), al = cutiAlert(ds), n = activeCount();
+  const nonWork = isWeekend(ds) || holsOn(ds).length;
+  return `<section class="card">
+    <div class="card-h"><h2>Bercuti / berkursus</h2><span class="card-c">${lv.length}${n ? ` / ${n} staf` : ""}</span></div>
+    ${al ? `<div class="card-b">${alertHTML(al)}</div>` : ""}
+    ${leaveListHTML(lv, { pad: true, empty: nonWork ? "Hari tidak bekerja." : "Tiada staf bercuti hari ini." })}
+    ${S.cutiErr ? `<div class="card-f txt-amber">Sambungan gagal: data cuti mungkin tidak terkini.</div>` : ""}
+  </section>`;
+}
+
 function renderUnit(el) {
   if (!S.ready) { el.innerHTML = loadingHTML(); return; }
   const t = todayStr();
@@ -21,10 +40,7 @@ function renderUnit(el) {
       </section>
     </div>
     <aside class="col-side">
-      <section class="card">
-        <div class="card-h"><h2>Bercuti / berkursus</h2></div>
-        <div class="card-b"><p class="muted">Rekod cuti staf belum dihubungkan.</p></div>
-      </section>
+      ${unitLeaveCardHTML(t)}
     </aside>
   </div>`;
 }

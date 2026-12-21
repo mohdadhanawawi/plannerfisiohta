@@ -232,3 +232,48 @@
   .set-col { gap: 12px; }
   .pick-list { max-height: 46vh; }
 }
+
+/* =====================================================================
+   CUTI STAF
+   ===================================================================== */
+.d-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; }
+.lv-b { display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px 0 3px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-3); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; }
+.lv-b svg { width: 11px; height: 11px; }
+.lv-b.is-alert { background: var(--amber-tint); border-color: var(--amber-line); color: var(--amber); font-weight: 600; }
+.day.is-alert { box-shadow: inset 0 3px 0 #d59a2c; }
+.day.is-alert.is-sel { box-shadow: inset 0 3px 0 #d59a2c, inset 0 0 0 2px var(--brand-2); }
+
+.sub-t { font-size: 13px; font-weight: 600; margin: 16px 0 6px; color: var(--ink-2); }
+.sub-t .muted { font-weight: 400; }
+.lvlist { list-style: none; }
+.lvlist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av n t" "av r t"; align-items: center; column-gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.lvlist li:first-child { border-top: 0; }
+.card > .lvlist { padding: 4px 16px 8px; }
+.lvlist .pk-av { grid-area: av; width: 28px; height: 28px; font-size: 11px; }
+.lvlist .pk-av.is-k { background: var(--c-kursus-bg); color: var(--c-kursus); }
+.lvlist li.is-me .lv-n { font-weight: 600; }
+.lv-n { grid-area: n; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-r { grid-area: r; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lv-t { grid-area: t; font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.lv-t.is-k { color: var(--c-kursus); background: var(--c-kursus-bg); border-color: transparent; }
+
+.notice svg { width: 17px; height: 17px; align-self: center; flex: none; }
+.notice-amber { background: var(--amber-tint); border-color: var(--amber-line); border-left-color: #d59a2c; color: var(--amber); flex-wrap: nowrap; align-items: flex-start; }
+.notice-blue { background: var(--brand-tint); border-color: #cdd9e6; border-left-color: var(--brand); color: var(--brand); flex-wrap: nowrap; align-items: flex-start; }
+.card-b .notice { margin-bottom: 0; }
+.daypanel .notice, .card-b > .notice + .sub-t { margin-top: 12px; }
+.txt-amber-b { color: var(--amber); font-weight: 600; }
+.card-amber { border-color: var(--amber-line); }
+.card-amber .card-h { background: var(--amber-tint); border-bottom-color: var(--amber-line); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.card-amber .card-h h2 { display: flex; align-items: center; gap: 7px; color: var(--amber); }
+.card-amber .card-h svg { width: 16px; height: 16px; }
+
+@media (max-width: 720px) {
+  .d-top { justify-content: center; position: relative; }
+  .lv-b { position: absolute; top: -3px; right: -2px; height: 14px; padding: 0 3px; font-size: 9.5px; border-radius: 7px; }
+  .lv-b svg { display: none; }
+  .day.is-alert { box-shadow: inset 0 2px 0 #d59a2c; }
+}
+@media print {
+  .lv-b { border: 1px solid #ccc; }
+}

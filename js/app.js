@@ -4,6 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
+  cuti: null, cutiDays: {}, cutiErr: false,
   year: null, month: null, sel: null, day: null,
   calView: null, route: null, off: new Set()
 };
@@ -53,7 +54,12 @@ async function load() {
   if (S.loading) return; S.loading = true;
   $("#btnRef").classList.add("is-spin");
   try {
-    const data = await fetchTakwim();
+    const [data, cuti] = await Promise.all([
+      fetchTakwim(),
+      cutiOn() ? fetchCuti().catch(e => { warn(CONFIG.CUTI_STAF.TAB || "Cuti Staf", `tak dapat dibaca (${e.message})`); return undefined; }) : null
+    ]);
+    S.cutiErr = cuti === undefined;
+    data.cuti = cuti === undefined ? S.cuti : cuti;   // gagal: kekalkan data cuti terakhir
     const at = new Date().toISOString();
     apply(data, at, true);
     store.set("cache", { ...data, at });
@@ -79,11 +85,13 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
   S.me = resolveMe();
+  S.cuti = cutiOn() && Array.isArray(data.cuti) ? data.cuti : null;
+  indexCuti();
   if (S.year === null) {
     const yrs = S.events.map(e => yOf(e.date));
     S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();

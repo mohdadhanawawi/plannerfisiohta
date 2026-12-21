@@ -41,7 +41,26 @@ const SIZES = [["phone", 390, 844], ["desktop", 1280, 860]];
     await page.waitForSelector(".page-head"); await page.waitForTimeout(400);
     await page.click('[data-act="cal-view"][aria-pressed="false"]'); await page.waitForTimeout(200);
     await page.screenshot({ path: `${OUT}/${sz}-kalendar-alt.png`, fullPage: true });
+    // cuti staf: hari ramai bercuti (19 Feb, CME) + diri sendiri bercuti (18 Feb)
+    await page.goto(`${BASE}?demo=1&today=2027-02-17#/kalendar`);
+    await page.waitForSelector(".page-head"); await page.waitForTimeout(300);
+    if (await page.$('[data-act="cal-view"][data-v="cal"][aria-pressed="false"]')) { await page.click('[data-act="cal-view"][data-v="cal"]'); await page.waitForTimeout(150); }
+    await page.click('[data-d="2027-02-19"] .dn'); await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${sz}-kalendar-19feb.png`, fullPage: true });
+    if (!(await page.$('[data-d="2027-02-19"].is-alert'))) problems.push(`[${sz}] 19 Feb tiada amaran cuti`);
+    await page.goto(`${BASE}?demo=1&today=2027-02-18#/hari-ini`);
+    await page.waitForSelector(".page-head"); await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/${sz}-hari-ini-cuti.png`, fullPage: true });
+    if (!(await page.$(".notice-blue"))) problems.push(`[${sz}] status cuti sendiri tak dipaparkan`);
+    for (const h of ["#/kalendar", "#/hari-ini", "#/unit"]) {
+      await page.goto(`${BASE}?demo=1&today=2027-02-19${h}`); await page.waitForTimeout(400);
+      const html = await page.content();
+      if (/SULIT|denggi|balik kampung|Kursus di IPR/.test(html)) problems.push(`[${sz}] PRIVASI: catatan cuti terpapar di ${h}`);
+      if (/Cuti Sakit|Cuti Kecemasan/.test(html)) problems.push(`[${sz}] PRIVASI: jenis cuti sensitif terpapar di ${h}`);
+    }
+    await page.screenshot({ path: `${OUT}/${sz}-unit-19feb.png`, fullPage: true }).catch(() => {});
     // modal
+    await page.goto(`${BASE}?demo=1&today=2027-02-17#/kalendar`); await page.waitForTimeout(400);
     const target = sz === "phone" ? ".item" : ".ev";
     await page.click('[data-act="cal-view"][data-v="cal"]'); await page.waitForTimeout(150);
     const el = await page.$(target) || await page.$(".item");
@@ -50,7 +69,7 @@ const SIZES = [["phone", 390, 844], ["desktop", 1280, 860]];
   }
   // senario kes tepi
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  for (const sc of ["empty", "fail", "notab", "badcols", "nostaf"]) {
+  for (const sc of ["empty", "fail", "notab", "badcols", "nostaf", "nocuti", "cutifail"]) {
     const page = await ctx.newPage();
     const warns = [];
     page.on("console", m => warns.push(`${m.type()}: ${m.text()}`));

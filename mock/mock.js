@@ -7,6 +7,8 @@
              &scenario=notab        → tab CME & Cuti Umum tiada
              &scenario=badcols      → header takwim ditukar
              &scenario=nostaf       → tab Staf tiada
+             &scenario=nocuti       → modul cuti staf tidak aktif
+             &scenario=cutifail     → sheet cuti gagal dibaca
    ===================================================================== */
 (function () {
   const Q = new URLSearchParams(location.search);
@@ -105,6 +107,29 @@
     ["pn. siti hajar","(baris berulang untuk ujian)","",""]
   ];
 
+  // Sheet cuti staf (berasingan). Lajur Catatan sengaja diisi untuk pastikan ia TIDAK dipaparkan.
+  const CUTI_STAF = [
+    ["Nama Staf","Tarikh Mula","Tarikh Tamat","Jenis Cuti","Catatan"],
+    ["Pn Amirah","15/02/2027","19/02/2027","Cuti Rehat","balik kampung"],
+    ["siti hajar","18/02/2027","19/02/2027","Cuti Rehat",""],
+    ["Cik Irdina","19/02/2027","","Kursus / Tugas Luar","Kursus di IPR"],
+    ["En Hafiz","19/02/2027","19/02/2027","Cuti Sakit","SULIT: demam denggi"],
+    ["Pn Rosnah","17/02/2027","19/02/2027","Cuti Kecemasan","SULIT: anak masuk wad"],
+    ["Cik Preeshaa","19/02/2027","19/02/2027","Cuti Separuh Hari (Petang)",""],
+    ["Pn Kavitha","19/02/2027","22/02/2027","Cuti Rehat",""],
+    ["En Muen","26/02/2027","05/03/2027","Cuti Rehat","merentas hujung bulan"],
+    ["Pn Faeqa","08/03/2027","12/03/2027","Cuti Rehat","merentas Hari Raya"],
+    ["Cik Haziqah","01/04/2027","30/06/2027","Cuti Bersalin",""],
+    ["Pn Nora","17/02/2027","17/02/2027","Cuti Rehat","nama tiada dalam tab Staf"],
+    ["Cik Shafika","32/01/2027","02/02/2027","Cuti Rehat","tarikh salah"],
+    ["En Farid","24/02/2027","22/02/2027","Cuti Rehat","tarikh terbalik"],
+    ["Pn Lim Khee Li","26/03/2027","26/03/2027","Cuti Rehat",""],
+    ["Cik Irdianie","26/03/2027","26/03/2027","Cuti Rehat",""],
+    ["En Adha","22/02/2027","23/02/2027","Tugas Rasmi","Mesyuarat di JKWPKL"],
+    [null,null,null,null,null]
+  ];
+  if (SC !== "nocuti") { CONFIG.CUTI_STAF.SHEET_ID = "DEMO-CUTI"; CONFIG.CUTI_STAF.TAB = "Cuti Staf 2027"; }
+
   const DMY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
   function cell(v) {
     if (v === null || v === undefined || v === "") return null;
@@ -131,6 +156,7 @@
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (SC === "fail") return reject(new Error("network"));
+        if (sheetId === "DEMO-CUTI") return SC === "cutifail" ? reject(new Error("network")) : resolve(table(CUTI_STAF));
         // gviz sebenar: tab tiada -> pulangkan tab PERTAMA (bukan ralat)
         const rows = SHEETS[sheet] || SHEETS["Takwim 2027"];
         resolve(table(rows));

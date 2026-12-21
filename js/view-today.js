@@ -10,11 +10,15 @@ function renderToday(el) {
   const rel = ds === t ? "Hari ini" : relDay(ds);
 
   let notice = "";
+  const mine = myCuti(ds);
+  if (mine) {
+    notice += `<div class="notice notice-blue">${ICO.person}<span><b>${ds === t ? "Anda" : "Anda dijadualkan"} ${mine.kind === "kursus" ? "berkursus / bertugas luar" : "bercuti"}${ds === t ? " hari ini" : ""}</b> · ${esc(mine.label)} · ${esc(cutiRange(mine))}</span></div>`;
+  }
   if (hs.length) {
-    notice = hs.map(h => `<div class="notice notice-red${h.tentative ? " is-tentative" : ""}">
+    notice += hs.map(h => `<div class="notice notice-red${h.tentative ? " is-tentative" : ""}">
       <b>Cuti umum${h.tentative ? " (belum disahkan)" : ""}</b><span>${esc(h.nama)}</span></div>`).join("");
   } else if (we) {
-    notice = `<div class="notice"><b>Hujung minggu</b><span>Tiada tugasan klinikal berjadual.</span></div>`;
+    notice += `<div class="notice"><b>Hujung minggu</b><span>Tiada tugasan klinikal berjadual.</span></div>`;
   }
 
   el.innerHTML = `
