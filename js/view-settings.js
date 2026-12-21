@@ -22,7 +22,7 @@ function renderSettings(el) {
   const last = S.last ? new Date(S.last) : null;
   const when = last ? `${last.toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" })}, ${last.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" })}` : "—";
   const mod = (name, on, note) => `<li><span>${name}</span><span class="status ${on ? "is-on" : ""}">${on ? "Bersambung" : "Belum dihubungkan"}</span>${note ? `<small>${note}</small>` : ""}</li>`;
-  const cats = S.cats.length ? S.cats : CAT_ORDER;
+  const cats = (S.cats.length ? S.cats : CAT_ORDER).concat(S.khas && S.khas.length ? ["khas"] : []);
 
   el.innerHTML = `
   <div class="page-head"><div class="ph-main"><h1 class="ph-title">Tetapan</h1><p class="ph-sub">Tetapan disimpan dalam peranti ini sahaja.</p></div></div>

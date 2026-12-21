@@ -44,8 +44,9 @@ function holHTML(h, opt = {}) {
   </div>`;
 }
 
-function mergedHTML(ev, hl) {
-  const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 }))];
+function mergedHTML(ev, hl, kh) {
+  const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 })),
+    ...(kh || []).map(x => ({ d: x.d, h: khasItemHTML(x.k, { all: true, dateOf: x.d }) }))];
   rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0));
   return rows.map(x => x.h).join("");
 }
@@ -67,8 +68,8 @@ function upcomingHTML(n) {
 /* ---------- Tugasan khas ---------- */
 function khasItemHTML(k, opt = {}) {
   const t = todayStr(), others = (k.staf || []).filter(x => !(S.me && x.key === S.me.key));
-  const d = parseYmd(k.mula);
-  return `<button type="button" class="item item-khas${k.tamat < t ? " is-past" : ""}" data-act="open-khas" data-id="${esc(k.id)}">
+  const d = parseYmd(opt.dateOf || k.mula);
+  return `<button type="button" class="item item-khas${isMine(k) ? " is-mine" : ""}${k.tamat < t ? " is-past" : ""}" data-act="open-khas" data-id="${esc(k.id)}">
     ${opt.noDate ? "" : `<span class="it-date"><b>${d.getDate()}</b><span>${HARI3[d.getDay()]}</span></span>`}
     <span class="it-body">
       <span class="it-meta"><span class="khas-tag">${ICO.task}Tugasan khas</span>${k.masa ? `<span class="it-time">${ICO.clock}${esc(k.masa)}</span>` : ""}${k.mula !== k.tamat ? `<span class="it-time">${esc(fmtShort(k.mula))} – ${esc(fmtShort(k.tamat))}</span>` : ""}</span>

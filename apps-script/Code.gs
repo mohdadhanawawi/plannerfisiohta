@@ -94,11 +94,16 @@ function folder_() {
 }
 
 function clean_(s, max) { return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max || 300); }
+// Tarikh "yyyy-mm-dd" -> Date pada 12:00 tengah hari mengikut ZON WAKTU SHEET.
+// (Bukan zon skrip: jika sheet bukan zon KL, tarikh tengah malam boleh teranjak ke hari sebelumnya.
+//  Tengah hari beri ruang ±12 jam supaya tarikh kekal betul.)
 function toDate_(s) {
   var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return null;
-  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return d.getMonth() === Number(m[2]) - 1 ? d : null;
+  var chk = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (chk.getUTCMonth() !== Number(m[2]) - 1) return null;
+  var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  return Utilities.parseDate(m[1] + "-" + m[2] + "-" + m[3] + " 12:00", tz, "yyyy-MM-dd HH:mm");
 }
 
 function create_(d, file) {
@@ -119,7 +124,7 @@ function create_(d, file) {
     var bytes = Utilities.base64Decode(file.b64);
     if (bytes.length > CFG.MAX_MB * 1024 * 1024) throw new Error("Fail melebihi " + CFG.MAX_MB + " MB.");
     fname = clean_(file.name, 120).replace(/[\\/:*?"<>|]/g, "_") || "lampiran";
-    var stamp = Utilities.formatDate(mula, Session.getScriptTimeZone(), "yyyyMMdd");
+    var stamp = Utilities.formatDate(mula, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), "yyyyMMdd");
     var f = folder_().createFile(Utilities.newBlob(bytes, mime, stamp + " - " + fname));
     f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     url = f.getUrl();
