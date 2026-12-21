@@ -107,16 +107,66 @@ function openEvent(id) {
       <button type="button" class="btn" data-act="close">Tutup</button>
       <a class="btn btn-primary" href="${gcalLink(e)}" target="_blank" rel="noopener">Tambah ke Google Calendar</a>
     </div>`;
-  _lastFocus = document.activeElement;
-  const ov = $("#ov"); ov.hidden = false;
+  showSheet("event");
+}
+
+/* Papar modal. kind: "event" | "picker" */
+function showSheet(kind, focusSel) {
+  const ov = $("#ov");
+  if (ov.hidden) _lastFocus = document.activeElement;
+  ov.dataset.kind = kind;
+  ov.hidden = false;
   requestAnimationFrame(() => ov.classList.add("show"));
   document.body.classList.add("no-scroll");
-  const f = $("#sheet [data-act=close]"); f && f.focus({ preventScroll: true });
+  const f = $(focusSel || "#sheet [data-act=close]"); f && f.focus({ preventScroll: true });
 }
+const sheetKind = () => $("#ov").hidden ? null : $("#ov").dataset.kind;
 function closeSheet() {
   const ov = $("#ov"); if (ov.hidden) return;
+  if (ov.dataset.kind === "picker") S.pickerDismissed = true;
   ov.classList.remove("show"); ov.hidden = true;
   document.body.classList.remove("no-scroll");
   if (_lastFocus && _lastFocus.focus) _lastFocus.focus({ preventScroll: true });
 }
 const sheetOpen = () => !$("#ov").hidden;
+
+/* ---------- Pilih nama staf ---------- */
+function openPicker(firstTime) {
+  const list = (S.staf || []).filter(s => s.aktif).sort((a, b) => a.key.localeCompare(b.key));
+  const cur = S.me && S.me.key;
+  $("#sheet").innerHTML = `
+    <div class="sh-head">
+      <span class="sh-kicker">${firstTime ? "Selamat datang" : "Nama saya"}</span>
+      <button type="button" class="btn btn-icon btn-ghost" data-act="close" aria-label="Tutup">${ICO.close}</button>
+    </div>
+    <h2 class="sh-title" id="shTitle">Pilih nama anda</h2>
+    <p class="muted small pick-intro">Planner akan memaparkan tugasan dan status cuti anda di tab Hari Ini. Pilihan ini disimpan dalam peranti ini sahaja dan boleh ditukar di Tetapan.</p>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input type="search" id="pickQ" placeholder="Cari nama" autocomplete="off" aria-label="Cari nama">
+    </label>
+    <ul class="pick-list" id="pickList">${list.map(s => `
+      <li data-q="${esc((s.key + " " + normName(s.penuh)).trim())}"><button type="button" class="pick${s.key === cur ? " is-cur" : ""}" data-act="pick-staf" data-k="${esc(s.key)}">
+        <span class="pk-av" aria-hidden="true">${esc(initials(s.ringkas))}</span>
+        <span class="pk-body"><span class="pk-n">${esc(s.ringkas)}</span>${s.penuh || s.jawatan ? `<span class="pk-s">${esc([s.penuh, s.jawatan].filter(Boolean).join(" · "))}</span>` : ""}</span>
+        ${s.key === cur ? `<span class="pk-cur">Dipilih</span>` : ""}
+      </button></li>`).join("")}
+    </ul>
+    <p class="muted small pick-none" id="pickNone" hidden>Tiada nama sepadan. Jika nama anda tiada, maklumkan kepada Ketua Unit.</p>
+    <div class="sh-actions">
+      <button type="button" class="btn" data-act="${firstTime ? "pick-skip" : "close"}">${firstTime ? "Langkau dahulu" : "Batal"}</button>
+    </div>`;
+  const q = $("#pickQ");
+  q.addEventListener("input", () => {
+    const v = normName(q.value);
+    let n = 0;
+    $$("#pickList li").forEach(li => { const show = !v || li.dataset.q.includes(v); li.hidden = !show; if (show) n++; });
+    $("#pickNone").hidden = n > 0;
+  });
+  // fokus pada carian di desktop sahaja (di phone papan kekunci akan menutup senarai)
+  showSheet("picker", isWide() ? "#pickQ" : "#sheet");
+}
+function initials(n) {
+  const w = normName(n).split(" ").filter(x => !/^(bin|binti|bt|a\/l|a\/p)$/.test(x));
+  return ((w[0] || "?")[0] + (w[1] ? w[1][0] : "")).toUpperCase();
+}

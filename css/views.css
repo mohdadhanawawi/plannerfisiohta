@@ -184,9 +184,51 @@
   .holrow { padding: 8px 12px; gap: 12px; }
   .hr-date { width: 34px; }
 
+  .cols { grid-template-columns: 1fr; }
   .area-grid { grid-template-columns: 1fr; }
   .area:nth-child(odd) { border-right: 0; }
   .area:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
   .area:last-child { border-bottom: 0; }
   .settings { grid-template-columns: 1fr; gap: 12px; }
+}
+
+/* =====================================================================
+   STAF: pilih nama, kad "saya"
+   ===================================================================== */
+.set-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.txt-amber { color: var(--amber); margin-bottom: 6px; }
+
+.sh-kicker { font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+.pick-intro { margin: -4px 0 12px; }
+.search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface); }
+.search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(43, 108, 176, .14); }
+.search svg { width: 17px; height: 17px; color: var(--ink-3); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; height: 100%; }
+.search input::-webkit-search-cancel-button { cursor: pointer; }
+
+.pick-list { list-style: none; margin-top: 10px; max-height: min(50vh, 420px); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); overscroll-behavior: contain; }
+.pick-list li + li { border-top: 1px solid var(--line); }
+.pick-list li[hidden] { display: none; }
+.pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px; text-align: left; }
+.pick:hover { background: var(--surface-2); }
+.pick.is-cur { background: var(--brand-tint); }
+.pk-av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-tint); color: var(--brand); font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.pk-av.sm { width: 22px; height: 22px; font-size: 10px; }
+.pick.is-cur .pk-av { background: var(--brand); color: #fff; }
+.pk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.pk-n { font-weight: 500; }
+.pk-s { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-cur { font-size: 12px; font-weight: 500; color: var(--brand); }
+.pick-none { padding: 12px 2px 0; }
+
+.me-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.me-empty p { color: var(--ink-2); }
+.me-chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 15px; font-size: 13px; font-weight: 500; color: var(--ink-2); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-chip:hover { border-color: var(--line-2); background: var(--surface-2); }
+.me-row { display: flex; align-items: center; gap: 12px; }
+.me-row .pk-av { width: 42px; height: 42px; font-size: 14px; }
+.me-n { font-weight: 600; font-size: 15px; }
+@media (max-width: 720px) {
+  .set-col { gap: 12px; }
+  .pick-list { max-height: 46vh; }
 }

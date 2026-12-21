@@ -18,6 +18,18 @@ const SIZES = [["phone", 390, 844], ["desktop", 1280, 860]];
     const page = await ctx.newPage();
     page.on("console", m => { if (m.type() === "error") problems.push(`[${sz}] console.error: ${m.text()}`); });
     page.on("pageerror", e => problems.push(`[${sz}] pageerror: ${e.message}`));
+    // kali pertama: pilih nama
+    await page.goto(`${BASE}?demo=1&today=2027-02-17`);
+    await page.waitForSelector("#pickList", { timeout: 5000 });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/${sz}-pilih-nama.png` });
+    await page.fill("#pickQ", "siti");
+    await page.waitForTimeout(100);
+    const shown = await page.$$eval("#pickList li:not([hidden])", l => l.length);
+    if (shown !== 1) problems.push(`[${sz}] carian 'siti' papar ${shown} nama (jangka 1)`);
+    await page.click("#pickList li:not([hidden]) button");
+    await page.waitForTimeout(300);
+    if (!(await page.url()).includes("#/hari-ini")) problems.push(`[${sz}] tak beralih ke Hari Ini selepas pilih nama`);
     for (const [name, hash] of PAGES) {
       await page.goto(`${BASE}?demo=1&today=2027-02-17${hash}`);
       await page.waitForSelector(".page-head", { timeout: 5000 });
@@ -38,7 +50,7 @@ const SIZES = [["phone", 390, 844], ["desktop", 1280, 860]];
   }
   // senario kes tepi
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  for (const sc of ["empty", "fail", "notab", "badcols"]) {
+  for (const sc of ["empty", "fail", "notab", "badcols", "nostaf"]) {
     const page = await ctx.newPage();
     const warns = [];
     page.on("console", m => warns.push(`${m.type()}: ${m.text()}`));

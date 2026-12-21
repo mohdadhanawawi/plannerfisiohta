@@ -3,6 +3,7 @@
 const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
+  staf: null, me: null, pickerDismissed: false,
   year: null, month: null, sel: null, day: null,
   calView: null, route: null, off: new Set()
 };
@@ -13,7 +14,7 @@ const ROUTES = {
   "unit":     { render: el => renderUnit(el),     title: "Unit" },
   "tetapan":  { render: el => renderSettings(el), title: "Tetapan" }
 };
-// Hari Ini menjadi paparan utama sebaik staf memilih nama (fasa 2)
+// Hari Ini menjadi paparan utama sebaik staf memilih nama
 const defaultRoute = () => store.get("staf") ? "hari-ini" : "kalendar";
 
 function readRoute() {
@@ -32,11 +33,11 @@ function onRoute() {
     on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   });
   document.title = `${ROUTES[nr].title} · Planner Unit Fisioterapi HTA`;
+  if (changed && sheetKind() === "event") closeSheet();
   render();
   if (changed) window.scrollTo(0, 0);
 }
 function render() {
-  closeSheet();
   const el = $("#view");
   if (S.failed && !S.ready && S.route !== "tetapan") {
     el.innerHTML = `<div class="state state-empty"><p class="state-t">Data belum dapat dipaparkan.</p>
@@ -65,7 +66,7 @@ async function load() {
       S.online = false; setSync();
       banner("warn", "Tak dapat sambung ke Google Sheet. Paparan menggunakan data terakhir yang disimpan.");
     } else {
-      banner("err", /lajur/.test(err.message)
+      banner("err", /lajur|header/.test(err.message)
         ? `Format sheet berubah: ${esc(err.message)}. Semak nama header dalam Google Sheet.`
         : `Data tak dapat dimuatkan. Pastikan Google Sheet dikongsi sebagai <b>Anyone with the link – Viewer</b> dan sambungan internet aktif.`);
       S.failed = true;
@@ -78,9 +79,11 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
+  S.staf = Array.isArray(data.staf) ? data.staf : null;
+  S.me = resolveMe();
   if (S.year === null) {
     const yrs = S.events.map(e => yOf(e.date));
     S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();
@@ -91,6 +94,31 @@ function apply(data, at, online) {
   S.ready = true; S.failed = false;
   setSync();
   if (changed) render();
+  maybeAskName();
+}
+
+/* ---------------------------- STAF ---------------------------- */
+// Staf terpilih (objek) atau null. Nama disimpan sebagai kunci ternormal.
+function resolveMe() {
+  const k = store.get("staf");
+  if (!k || !S.staf) return null;
+  return S.staf.find(s => s.key === k) || null;
+}
+function maybeAskName() {
+  if (!S.online || S.me || !S.staf || !S.staf.some(s => s.aktif)) return;
+  if (store.get("staf") || store.get("staf-skip") || S.pickerDismissed || sheetKind()) return;
+  openPicker(true);
+}
+function pickStaf(key) {
+  const first = !store.get("staf");
+  store.set("staf", key); store.del("staf-skip");
+  S.me = resolveMe();
+  S.pickerDismissed = true;
+  closeSheet();
+  if (first && S.route !== "hari-ini") location.hash = "#/hari-ini"; else render();
+}
+function clearStaf() {
+  store.del("staf"); S.me = null; render();
 }
 
 function setSync() {
@@ -128,6 +156,10 @@ const ACT = {
   "day-today":  () => setDay(todayStr()),
   "print":      () => window.print(),
   "refresh":    () => load(),
+  "pick-open":  () => openPicker(false),
+  "pick-staf":  el => pickStaf(el.dataset.k),
+  "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
+  "pick-clear": () => clearStaf(),
   "clear-cache":() => { if (confirm("Kosongkan data dan tetapan yang disimpan dalam peranti ini?")) { store.clearAll(); location.reload(); } }
 };
 
@@ -141,6 +173,11 @@ document.addEventListener("click", ev => {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { closeSheet(); return; }
+  if (sheetKind() === "picker" && e.key === "Enter" && e.target.id === "pickQ") {
+    const b = $$("#pickList [data-act=pick-staf]").find(x => !x.closest("li").hidden);
+    if (b) pickStaf(b.dataset.k);
+    return;
+  }
   if (sheetOpen()) { if (e.key === "Tab") trapFocus(e); return; }
   if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -149,7 +186,7 @@ document.addEventListener("keydown", e => {
   else if (S.route === "hari-ini") setDay(addDays(S.day || todayStr(), dir));
 });
 function trapFocus(e) {
-  const f = $$("#sheet button, #sheet a[href]");
+  const f = $$("#sheet button, #sheet a[href], #sheet input").filter(x => x.offsetParent !== null);
   if (!f.length) return;
   const first = f[0], last = f[f.length - 1];
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

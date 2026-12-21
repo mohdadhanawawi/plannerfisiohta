@@ -1,5 +1,23 @@
 /* Paparan Tetapan */
 
+function meSettingsHTML() {
+  let body;
+  if (!S.ready) body = `<p class="muted">Memuatkan…</p>`;
+  else if (!S.staf) body = `<p class="muted">Senarai staf belum tersedia. Tab <b>${esc(CONFIG.TAKWIM.TAB_STAF)}</b> perlu ditambah dalam Google Sheet takwim.</p>`;
+  else if (!S.me) {
+    const lost = store.get("staf");
+    body = `${lost ? `<p class="txt-amber small">Nama yang dipilih sebelum ini tiada lagi dalam senarai staf.</p>` : ""}
+      <p class="muted">Belum dipilih.</p>
+      <div class="btn-row"><button type="button" class="btn btn-primary" data-act="pick-open">Pilih nama</button></div>`;
+  } else {
+    body = `<div class="me-row"><span class="pk-av" aria-hidden="true">${esc(initials(S.me.ringkas))}</span>
+      <div><div class="me-n">${esc(S.me.ringkas)}</div>${S.me.penuh || S.me.jawatan ? `<div class="muted small">${esc([S.me.penuh, S.me.jawatan].filter(Boolean).join(" · "))}</div>` : ""}</div></div>
+      <div class="btn-row"><button type="button" class="btn" data-act="pick-open">Tukar nama</button>
+      <button type="button" class="btn btn-ghost" data-act="pick-clear">Buang pilihan</button></div>`;
+  }
+  return `<section class="card"><div class="card-h"><h2>Nama saya</h2></div><div class="card-b">${body}</div></section>`;
+}
+
 function renderSettings(el) {
   const last = S.last ? new Date(S.last) : null;
   const when = last ? `${last.toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" })}, ${last.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" })}` : "—";
@@ -9,6 +27,19 @@ function renderSettings(el) {
   el.innerHTML = `
   <div class="page-head"><div class="ph-main"><h1 class="ph-title">Tetapan</h1><p class="ph-sub">Tetapan disimpan dalam peranti ini sahaja.</p></div></div>
   <div class="settings">
+    <div class="set-col">
+    ${meSettingsHTML()}
+    <section class="card">
+      <div class="card-h"><h2>Paparan kalendar lalai</h2></div>
+      <div class="card-b">
+        <div class="seg" role="group" aria-label="Paparan kalendar lalai">
+          <button type="button" data-act="cal-view" data-v="cal" aria-pressed="${S.calView === "cal"}">Kalendar</button>
+          <button type="button" data-act="cal-view" data-v="list" aria-pressed="${S.calView === "list"}">Senarai</button>
+        </div>
+      </div>
+    </section>
+
+    </div>
     <section class="card">
       <div class="card-h"><h2>Kategori dipaparkan</h2></div>
       <div class="card-b">
@@ -18,16 +49,6 @@ function renderSettings(el) {
           return `<li><label class="tg" style="--cc:${cv(k)}"><span class="sw" style="background:${cv(k)}"></span><span class="tg-l">${esc(catLabel(k))}</span>
             <input type="checkbox" data-act="toggle-cat" data-c="${k}" ${on ? "checked" : ""}><span class="tg-ui" aria-hidden="true"></span></label></li>`;
         }).join("")}</ul>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-h"><h2>Paparan kalendar lalai</h2></div>
-      <div class="card-b">
-        <div class="seg" role="group" aria-label="Paparan kalendar lalai">
-          <button type="button" data-act="cal-view" data-v="cal" aria-pressed="${S.calView === "cal"}">Kalendar</button>
-          <button type="button" data-act="cal-view" data-v="list" aria-pressed="${S.calView === "list"}">Senarai</button>
-        </div>
       </div>
     </section>
 
@@ -42,6 +63,7 @@ function renderSettings(el) {
         </dl>
         <ul class="modlist">
           ${mod("Takwim, CME & cuti umum", !!CONFIG.TAKWIM.SHEET_ID)}
+          ${mod("Senarai staf", !!S.staf, S.staf ? `${S.staf.filter(s => s.aktif).length} staf aktif` : `Tab "${esc(CONFIG.TAKWIM.TAB_STAF)}" tiada dalam Google Sheet takwim`)}
           ${mod("Cuti staf", !!CONFIG.CUTI_STAF.SHEET_ID)}
           ${mod("Jadual tugasan", !!CONFIG.TUGASAN.SHEET_ID)}
         </ul>

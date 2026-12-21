@@ -34,10 +34,7 @@ function renderToday(el) {
   ${notice}
   <div class="cols">
     <div class="col-main">
-      <section class="card">
-        <div class="card-h"><h2>Tugasan saya</h2></div>
-        <div class="card-b"><p class="muted">Jadual tugasan belum dihubungkan.</p></div>
-      </section>
+      ${myCardHTML(ds)}
       <section class="card">
         <div class="card-h"><h2>Aktiviti unit</h2><span class="card-c">${es.length || ""}</span></div>
         <div class="card-b">${es.length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>
@@ -53,3 +50,22 @@ function renderToday(el) {
 }
 
 function setDay(ds) { S.day = ds; render(); }
+
+/* Kad "Tugasan saya" — identiti staf + tugasan (tugasan disambung dalam fasa 4) */
+function myCardHTML(ds) {
+  if (!S.staf) {
+    return `<section class="card"><div class="card-h"><h2>Tugasan saya</h2></div>
+      <div class="card-b"><p class="muted">Senarai staf belum tersedia. Ketua Unit perlu menambah tab <b>${esc(CONFIG.TAKWIM.TAB_STAF)}</b> dalam Google Sheet.</p></div></section>`;
+  }
+  if (!S.me) {
+    return `<section class="card"><div class="card-h"><h2>Tugasan saya</h2></div>
+      <div class="card-b me-empty"><p>Pilih nama anda untuk melihat tugasan dan status cuti sendiri.</p>
+      <button type="button" class="btn btn-primary" data-act="pick-open">Pilih nama</button></div></section>`;
+  }
+  return `<section class="card">
+    <div class="card-h"><h2>Tugasan saya</h2>
+      <button type="button" class="me-chip" data-act="pick-open" title="Tukar nama"><span class="pk-av sm" aria-hidden="true">${esc(initials(S.me.ringkas))}</span>${esc(S.me.ringkas)}</button>
+    </div>
+    <div class="card-b"><p class="muted">Jadual tugasan belum dihubungkan.</p></div>
+  </section>`;
+}

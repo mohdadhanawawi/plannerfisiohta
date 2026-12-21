@@ -6,6 +6,7 @@
              &scenario=fail         → semua sambungan gagal
              &scenario=notab        → tab CME & Cuti Umum tiada
              &scenario=badcols      → header takwim ditukar
+             &scenario=nostaf       → tab Staf tiada
    ===================================================================== */
 (function () {
   const Q = new URLSearchParams(location.search);
@@ -81,6 +82,29 @@
     ["Sumber: Warta Kerajaan / JPM. Tarikh cuti bergantung kepada pengisytiharan.",null,null]
   ];
 
+  const STAF = [
+    ["Nama Ringkas","Nama Penuh","Jawatan","Aktif"],
+    ["En Adha","Mohd Adha bin Nawawi","Ketua Unit Fisioterapi","Ya"],
+    ["Pn Siti Hajar","Siti Hajar binti Hassan","Pegawai Fisioterapi U44","Ya"],
+    ["Pn Amirah","Nur Amirah binti Zulkifli","Pegawai Fisioterapi U41","Ya"],
+    ["Pn Faeqa","Faeqa binti Rahman","Pegawai Fisioterapi U41","Ya"],
+    ["Pn Izyan","Nur Izyan binti Kamal","Pegawai Fisioterapi U41","Ya"],
+    ["Pn Shikin","Nurul Ashikin binti Azmi","Pegawai Fisioterapi U41","Ya"],
+    ["Pn Lim Khee Li","Lim Khee Li","Pegawai Fisioterapi U44","Ya"],
+    ["Cik Preeshaa","Preeshaa a/p Murugan","Pegawai Fisioterapi U41","Ya"],
+    ["Cik Haziqah","Nur Haziqah binti Roslan","Pegawai Fisioterapi U41","Ya"],
+    ["Cik Irdianie","Irdianie binti Sulaiman","Pegawai Fisioterapi U41","Ya"],
+    ["Cik Irdina","Irdina binti Faizal","Pegawai Fisioterapi U41","Ya"],
+    ["Cik Shafika","Nur Shafika binti Halim","Pegawai Fisioterapi U41","Ya"],
+    ["En Muen","Muhammad Mu'een bin Azhar","Pegawai Fisioterapi U41","Ya"],
+    ["En Hafiz","Ahmad Hafiz bin Yusof","Juru Fisioterapi U29","Ya"],
+    ["Pn Rosnah","Rosnah binti Ali","Juru Fisioterapi U32","Ya"],
+    ["Pn Kavitha","Kavitha a/p Ramasamy","Juru Fisioterapi U29","Ya"],
+    ["En Farid","Farid bin Ismail","Pembantu Perawatan Kesihatan","Ya"],
+    ["Pn Zaleha","Zaleha binti Omar","Juru Fisioterapi U32","Tidak"],
+    ["pn. siti hajar","(baris berulang untuk ujian)","",""]
+  ];
+
   const DMY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
   function cell(v) {
     if (v === null || v === undefined || v === "") return null;
@@ -97,18 +121,18 @@
                rows: body.map(r => ({ c: head.map((_, i) => cell(r[i])) })) }
     };
   }
-  const notFound = n => Object.assign(new Error(`Invalid sheet: ${n}`), {});
 
   const SHEETS = {};
   SHEETS["Takwim 2027"] = SC === "empty" ? [TAKWIM[0]] : SC === "badcols" ? [["Bil","Date","Day","Bulan","Masa","Activity","Kategori","Catatan"], ...TAKWIM.slice(1)] : TAKWIM;
   if (SC !== "notab") { SHEETS["CME 2027"] = CME; SHEETS["Cuti Umum WP KL 2027"] = CUTI; }
+  if (SC !== "notab" && SC !== "nostaf") SHEETS["Staf"] = STAF;
 
   window.MOCK_GVIZ = function (sheetId, sheet, range) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (SC === "fail") return reject(new Error("network"));
-        const rows = SHEETS[sheet];
-        if (!rows) return reject(notFound(sheet));
+        // gviz sebenar: tab tiada -> pulangkan tab PERTAMA (bukan ralat)
+        const rows = SHEETS[sheet] || SHEETS["Takwim 2027"];
         resolve(table(rows));
       }, 250);
     });
