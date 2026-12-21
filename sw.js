@@ -1,7 +1,7 @@
 /* Service worker: cache app shell sahaja (network-first).
    Data Google Sheet & Apps Script TIDAK pernah dicache di sini —
    data terakhir disimpan oleh app sendiri dalam localStorage. */
-const VERSION = "v1-2026-12-21";
+const VERSION = "v2-2026-12-21";
 const SHELL = "planner-shell-" + VERSION;
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
@@ -42,7 +42,8 @@ self.addEventListener("fetch", e => {
   if (!sameOrigin && !font) return;
   if (sameOrigin && url.searchParams.has("demo")) return;
   // network-first: versi terbaru bila ada internet, cache bila offline
-  e.respondWith(fetch(req).then(res => {
+  // cache: "no-cache" = sentiasa semak dengan server (ETag), elak cache HTTP GitHub Pages (10 minit)
+  e.respondWith(fetch(req, sameOrigin ? { cache: "no-cache" } : undefined).then(res => {
     if (res.ok && (sameOrigin || font)) { const cp = res.clone(); caches.open(SHELL).then(c => c.put(req, cp)); }
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: sameOrigin }).then(r => r || (req.mode === "navigate" ? caches.match("./index.html") : Response.error()))));

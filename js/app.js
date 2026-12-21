@@ -273,6 +273,6 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
   // PWA: daftar service worker (hanya http/https; abaikan bila dibuka terus dari fail)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !S.demo) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
   }
 })();
