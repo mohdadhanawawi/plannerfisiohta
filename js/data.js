@@ -8,7 +8,7 @@ const CATS = [
 ];
 const CAT_ORDER = ["cme", "mesy", "kursus", "sosial", "kluster", "lain"];
 function catOf(s) { s = s || ""; for (const c of CATS) if (c.test.test(s)) return c.k; return "lain"; }
-const catLabel = k => (CATS.find(c => c.k === k) || { label: "Lain-lain" }).label;
+const catLabel = k => k === "khas" ? "Tugasan khas" : (CATS.find(c => c.k === k) || { label: "Lain-lain" }).label;
 const cv  = k => `var(--c-${k})`;
 const cbg = k => `var(--c-${k}-bg)`;
 

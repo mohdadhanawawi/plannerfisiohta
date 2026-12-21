@@ -144,7 +144,9 @@ Persediaan backend dibuat sekali sahaja. Ikut `apps-script/PASANG.md`.
 - PIN disimpan dalam Script Properties, bukan dalam kod planner.
 - Selepas 5 PIN salah, panel admin dikunci selama 10 minit.
 
-**Apa yang staf nampak:** tugasan masing-masing di Hari Ini dan Kalendar, termasuk butang **Buka lampiran** dan **Tambah ke Google Calendar**.
+**Apa yang staf nampak:** tugasan sendiri di Hari Ini. Dalam Kalendar, semua tugasan khas dipaparkan: tugasan sendiri berwarna navy penuh, tugasan staf lain berbingkai putih. Ada penapis **Tugasan khas**. Setiap tugasan ada butang **Buka lampiran** dan **Tambah ke Google Calendar**.
+
+> **Zon waktu sheet.** Kalau zon waktu Google Sheet bukan Kuala Lumpur, tarikh lama boleh teranjak sehari. Tetapkan di **File → Settings → Time zone → (GMT+08:00) Kuala Lumpur**. Kod Apps Script terkini simpan tarikh pada 12:00 tengah hari ikut zon sheet, jadi tarikh tetap betul walaupun zon berbeza.
 
 > **⚠ Lampiran.** Sesiapa yang ada pautan boleh buka fail lampiran.
 > - **Jangan muat naik** dokumen bertaraf TERHAD, SULIT atau lebih tinggi.

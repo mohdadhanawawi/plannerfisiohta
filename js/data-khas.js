@@ -43,6 +43,15 @@ function indexKhas() {
 const khasOnDay = ds => (S.khas || []).filter(k => k.mula <= ds && ds <= k.tamat);
 const isMine = k => !!(S.me && k.staf && k.staf.some(x => x.key === S.me.key));
 const myKhasOn = ds => khasOnDay(ds).filter(isMine);
+// Tugasan khas yang dipaparkan dalam kalendar (semua staf; milik sendiri didahulukan). Boleh ditapis "khas".
+const khasShown = () => !!(S.khas && S.khas.length && !S.off.has("khas"));
+const calKhasOn = ds => khasShown() ? khasOnDay(ds).sort((a, b) => isMine(b) - isMine(a)) : [];
+// Tugasan khas yang bertindih dengan bulan y/m; tarikh paparan = hari pertama dalam bulan tersebut
+function khasInMonth(y, m) {
+  if (!khasShown()) return [];
+  const a = ymd(new Date(y, m, 1)), b = ymd(new Date(y, m + 1, 0));
+  return S.khas.filter(k => k.mula <= b && k.tamat >= a).map(k => ({ k, d: k.mula < a ? a : k.mula }));
+}
 const myKhasUpcoming = (from, n) => (S.khas || []).filter(k => isMine(k) && k.tamat >= from).slice(0, n);
 
 function khasWhen(k) {

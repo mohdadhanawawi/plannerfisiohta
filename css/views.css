@@ -290,7 +290,8 @@
 .att-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; align-self: flex-start; background: var(--surface); }
 .att-tag svg, .att svg { width: 12px; height: 12px; }
 .att { display: inline-flex; vertical-align: -1px; color: var(--ink-3); }
-.ev.ev-khas { --cc: var(--brand); --ccbg: var(--brand-tint); font-weight: 500; }
+.ev.ev-khas { --cc: var(--brand); --ccbg: #fff; box-shadow: inset 0 0 0 1px var(--line-2); }
+.ev.ev-khas.is-mine { background: var(--brand); color: #fff; box-shadow: none; font-weight: 500; }
 .dots i.dot-khas { background: var(--brand); border-radius: 1px; }
 .sh-admin { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); text-align: right; }
 .adm-link { margin-top: 14px; font-size: 13px; }
