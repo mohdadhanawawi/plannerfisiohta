@@ -1,0 +1,122 @@
+/* Komponen UI yang dikongsi antara paparan */
+
+const visible = e => !S.off.has(e.cat);
+const eventsOn = ds => S.events.filter(e => e.date === ds);
+const holsOn = ds => S.hols.filter(h => h.date === ds);
+const eventsInMonth = (y, m) => S.events.filter(e => yOf(e.date) === y && mOf(e.date) === m);
+const holsInMonth = (y, m) => S.hols.filter(h => yOf(h.date) === y && mOf(h.date) === m);
+
+function loadingHTML(msg) {
+  return `<div class="state"><div class="spinner" aria-hidden="true"></div><p>${esc(msg || "Memuatkan data…")}</p></div>`;
+}
+function emptyHTML(title, sub) {
+  return `<div class="state state-empty"><p class="state-t">${esc(title)}</p>${sub ? `<p>${sub}</p>` : ""}</div>`;
+}
+
+function itemHTML(e, opt = {}) {
+  const t = todayStr();
+  const past = e.date < t, isToday = e.date === t;
+  const masa = niceMasa(e.masa);
+  let cme = "";
+  if (e.cme) {
+    cme = `<span class="it-cme">
+      <span class="ic-row"><span class="ic-k">Tajuk</span><span class="ic-v">${e.cme.tajuk ? esc(e.cme.tajuk) : `<span class="muted-i">Belum diisi</span>`}</span></span>
+      ${e.cme.penceramah ? `<span class="ic-row"><span class="ic-k">Penceramah</span><span class="ic-v">${esc(e.cme.penceramah)}</span></span>` : ""}
+    </span>`;
+  }
+  const d = parseYmd(e.date);
+  return `<button type="button" class="item${past ? " is-past" : ""}${isToday && !opt.noDate ? " is-today" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}">
+    ${opt.noDate ? "" : `<span class="it-date"><b>${d.getDate()}</b><span>${HARI3[d.getDay()]}</span></span>`}
+    <span class="it-body">
+      <span class="it-meta"><span class="cat-tag">${esc(e.kategori)}</span>${masa ? `<span class="it-time">${ICO.clock}${esc(masa)}</span>` : ""}${isToday && !opt.noDate ? `<span class="today-tag">Hari ini</span>` : ""}</span>
+      <span class="it-title">${esc(e.aktiviti)}</span>
+      ${e.catatan ? `<span class="it-note">${esc(e.catatan)}</span>` : ""}
+      ${cme}
+    </span>
+  </button>`;
+}
+
+function holHTML(h, opt = {}) {
+  const d = parseYmd(h.date);
+  return `<div class="holrow${h.tentative ? " is-tentative" : ""}">
+    ${opt.noDate ? "" : `<span class="hr-date"><b>${d.getDate()}</b><span>${HARI3[d.getDay()]}</span></span>`}
+    <span class="hr-body"><span class="hr-name">${esc(h.nama)}</span><span class="hr-lbl">Cuti umum${h.tentative ? " · belum disahkan" : ""}</span></span>
+  </div>`;
+}
+
+function mergedHTML(ev, hl) {
+  const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 }))];
+  rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0));
+  return rows.map(x => x.h).join("");
+}
+
+function upcomingHTML(n) {
+  const t = todayStr();
+  const up = S.events.filter(e => e.date >= t).slice(0, n);
+  if (!up.length) return `<p class="muted pad">Tiada aktiviti akan datang.</p>`;
+  return `<ul class="uplist">${up.map(e => {
+    const d = parseYmd(e.date);
+    return `<li><button type="button" class="up" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)}">
+      <span class="up-date"><b>${d.getDate()}</b><span>${BLN3[d.getMonth()]}</span></span>
+      <span class="up-body"><span class="up-when">${relDay(e.date)} · ${HARI[d.getDay()]}</span><span class="up-t">${esc(e.aktiviti)}</span>
+      ${e.masa && !isTBC(e.masa) ? `<span class="up-s">${esc(e.masa)}</span>` : ""}</span>
+    </button></li>`;
+  }).join("")}</ul>`;
+}
+
+/* ---------- Google Calendar ---------- */
+function gcalLink(e) {
+  const d = parseYmd(e.date);
+  const base = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+  let dates;
+  const m = (e.masa || "").match(/(\d{1,2})(?:[:.](\d{2}))?\s*(pg|pagi|am|ptg|petang|pm)?\s*[-–]\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pg|pagi|am|ptg|petang|pm)?/i);
+  if (m) {
+    let h1 = +m[1], m1 = +(m[2] || 0), h2 = +m[4], m2 = +(m[5] || 0);
+    const pm2 = /ptg|petang|pm/i.test(m[6] || ""), pm1 = m[3] ? /ptg|petang|pm/i.test(m[3]) : null;
+    if (pm2 && h2 < 12) h2 += 12;
+    if (pm1 === true && h1 < 12) h1 += 12;
+    else if (pm1 === null && pm2 && h1 + 12 <= h2) h1 += 12;
+    dates = `${base}T${pad2(h1)}${pad2(m1)}00/${base}T${pad2(h2)}${pad2(m2)}00`;
+  } else {
+    const n = new Date(d); n.setDate(n.getDate() + 1);
+    dates = `${base}/${n.getFullYear()}${pad2(n.getMonth() + 1)}${pad2(n.getDate())}`;
+  }
+  const details = [e.catatan, e.cme && e.cme.tajuk ? "Tajuk: " + e.cme.tajuk : "", e.cme && e.cme.penceramah ? "Penceramah: " + e.cme.penceramah : ""].filter(Boolean).join("\n");
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.aktiviti + " – Unit Fisioterapi HTA")}&dates=${dates}&ctz=Asia/Kuala_Lumpur&details=${encodeURIComponent(details)}`;
+}
+
+/* ---------- Modal butiran ---------- */
+let _lastFocus = null;
+function openEvent(id) {
+  const e = S.events.find(x => x.id == id); if (!e) return;
+  const masa = e.masa ? (isTBC(e.masa) ? "Akan dimaklumkan (TBC)" : e.masa) : "—";
+  const row = (ic, l, v) => `<div class="sh-row">${ic}<div><div class="sh-lbl">${l}</div><div class="sh-val">${v}</div></div></div>`;
+  const hs = holsOn(e.date);
+  $("#sheet").innerHTML = `
+    <div class="sh-head">
+      <span class="cat-tag" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}">${esc(e.kategori)}</span>
+      <button type="button" class="btn btn-icon btn-ghost" data-act="close" aria-label="Tutup">${ICO.close}</button>
+    </div>
+    <h2 class="sh-title" id="shTitle">${esc(e.aktiviti)}</h2>
+    ${row(ICO.cal, "Tarikh", `${fmtLong(e.date)} <span class="muted">· ${relDay(e.date)}</span>${hs.length ? `<br><span class="txt-red">Cuti umum: ${esc(hs[0].nama)}</span>` : ""}`)}
+    ${row(ICO.clock, "Masa", esc(masa))}
+    ${e.cme ? row(ICO.book, "Tajuk CME", e.cme.tajuk ? esc(e.cme.tajuk) : `<span class="muted-i">Belum diisi</span>`) : ""}
+    ${e.cme ? row(ICO.mic, "Penceramah", e.cme.penceramah ? esc(e.cme.penceramah) : `<span class="muted-i">Belum diisi</span>`) : ""}
+    ${e.catatan ? row(ICO.note, "Catatan", esc(e.catatan)) : ""}
+    <div class="sh-actions">
+      <button type="button" class="btn" data-act="close">Tutup</button>
+      <a class="btn btn-primary" href="${gcalLink(e)}" target="_blank" rel="noopener">Tambah ke Google Calendar</a>
+    </div>`;
+  _lastFocus = document.activeElement;
+  const ov = $("#ov"); ov.hidden = false;
+  requestAnimationFrame(() => ov.classList.add("show"));
+  document.body.classList.add("no-scroll");
+  const f = $("#sheet [data-act=close]"); f && f.focus({ preventScroll: true });
+}
+function closeSheet() {
+  const ov = $("#ov"); if (ov.hidden) return;
+  ov.classList.remove("show"); ov.hidden = true;
+  document.body.classList.remove("no-scroll");
+  if (_lastFocus && _lastFocus.focus) _lastFocus.focus({ preventScroll: true });
+}
+const sheetOpen = () => !$("#ov").hidden;

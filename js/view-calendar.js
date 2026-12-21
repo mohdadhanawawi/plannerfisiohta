@@ -1,0 +1,151 @@
+/* Paparan Kalendar (grid bulanan + senarai) */
+
+function renderCalendar(el) {
+  if (!S.ready) { el.innerHTML = loadingHTML("Memuatkan takwim…"); return; }
+  const all = eventsInMonth(S.year, S.month);
+  const ev = all.filter(visible);
+  const hl = holsInMonth(S.year, S.month);
+  const t = today();
+  const thisYear = t.getFullYear() === S.year;
+  const sum = `${ev.length} aktiviti${hl.length ? ` · ${hl.length} cuti umum` : ""}${S.off.size ? ` · ${S.off.size} kategori disembunyikan` : ""}`;
+
+  el.innerHTML = `
+  <section class="cal-top">
+    <div class="page-head">
+      <div class="ph-main">
+        <h1 class="ph-title">${BULAN[S.month]} <span>${S.year}</span></h1>
+        <p class="ph-sub">${sum}</p>
+      </div>
+      <div class="ph-actions">
+        <div class="btn-group">
+          <button type="button" class="btn btn-icon" data-act="month-prev" aria-label="Bulan sebelum" ${S.month === 0 ? "disabled" : ""}>${ICO.left}</button>
+          <button type="button" class="btn" data-act="month-now" ${thisYear && t.getMonth() !== S.month ? "" : "disabled"}>Bulan ini</button>
+          <button type="button" class="btn btn-icon" data-act="month-next" aria-label="Bulan seterusnya" ${S.month === 11 ? "disabled" : ""}>${ICO.right}</button>
+        </div>
+        <div class="seg" role="group" aria-label="Jenis paparan">
+          <button type="button" data-act="cal-view" data-v="cal" aria-pressed="${S.calView === "cal"}">Kalendar</button>
+          <button type="button" data-act="cal-view" data-v="list" aria-pressed="${S.calView === "list"}">Senarai</button>
+        </div>
+        <button type="button" class="btn btn-icon only-lg" data-act="print" title="Cetak paparan bulan ini" aria-label="Cetak">${ICO.print}</button>
+      </div>
+    </div>
+    <div class="mstrip" role="group" aria-label="Pilih bulan">${monthStripHTML()}</div>
+    <div class="filters" role="group" aria-label="Penapis kategori">${filtersHTML()}</div>
+  </section>
+  <div class="print-head"><b>Takwim Unit Fisioterapi, Hospital Tunku Azizah</b><span>${BULAN[S.month]} ${S.year}</span></div>
+  <div class="cal-layout">
+    <div class="cal-main">${S.calView === "cal" ? gridHTML(ev, hl) : listViewHTML(ev, hl, all.length)}</div>
+    <aside class="cal-side only-lg">${sideHTML(ev)}</aside>
+  </div>`;
+
+  // pusatkan bulan terpilih dalam jalur (tanpa skrol halaman)
+  const strip = $(".mstrip", el), on = $(".mstrip .is-on", el);
+  if (strip && on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+}
+
+function monthStripHTML() {
+  const t = today();
+  return BULAN.map((b, i) => {
+    const n = eventsInMonth(S.year, i).filter(visible).length;
+    const now = t.getFullYear() === S.year && t.getMonth() === i;
+    return `<button type="button" class="ms${i === S.month ? " is-on" : ""}${now ? " is-now" : ""}" data-act="month" data-m="${i}" aria-pressed="${i === S.month}" aria-label="${b}, ${n} aktiviti">
+      <span class="ms-m">${BLN3[i]}</span><span class="ms-n">${n || "–"}</span></button>`;
+  }).join("");
+}
+
+function filtersHTML() {
+  if (!S.cats.length) return "";
+  return `<span class="f-lbl">Kategori</span>` + S.cats.map(k => {
+    const on = !S.off.has(k);
+    return `<button type="button" class="fchip${on ? "" : " is-off"}" data-act="toggle-cat" data-c="${k}" aria-pressed="${on}" style="--cc:${cv(k)}">
+      <span class="fbox" aria-hidden="true"></span>${esc(catLabel(k))}</button>`;
+  }).join("");
+}
+
+function gridHTML(ev, hl) {
+  const first = new Date(S.year, S.month, 1);
+  const days = new Date(S.year, S.month + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7; // minggu bermula Isnin
+  const t = todayStr();
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += `<div class="day is-pad" aria-hidden="true"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const ds = ymd(new Date(S.year, S.month, d));
+    const es = ev.filter(e => e.date === ds), hs = holsOn(ds);
+    const cls = ["day",
+      isWeekend(ds) ? "is-we" : "", ds === t ? "is-today" : "", ds < t ? "is-past" : "",
+      hs.length ? "is-hol" : "", hs.some(h => h.tentative) ? "is-tent" : "", S.sel === ds ? "is-sel" : ""
+    ].filter(Boolean).join(" ");
+    const lbl = `${d} ${BULAN[S.month]}${hs.length ? ", cuti umum " + hs.map(h => h.nama).join(", ") : ""}${es.length ? `, ${es.length} aktiviti` : ""}`;
+    cells += `<button type="button" class="${cls}" data-act="day" data-d="${ds}" aria-label="${esc(lbl)}">
+      <span class="dn">${d}</span>
+      ${hs.map(h => `<span class="hol-tag" title="${esc(h.nama)}${h.tentative ? " (belum disahkan)" : ""}">${esc(h.nama)}</span>`).join("")}
+      ${es.map((e, i) => `<span class="ev${i >= 3 ? " ev-x" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
+      ${es.length > 3 ? `<span class="ev-more">+${es.length - 3} lagi</span>` : ""}
+      <span class="dots" aria-hidden="true">${es.map(e => `<i style="background:${cv(e.cat)}"></i>`).join("")}</span>
+    </button>`;
+  }
+  const tail = (7 - (lead + days) % 7) % 7;
+  for (let i = 0; i < tail; i++) cells += `<div class="day is-pad" aria-hidden="true"></div>`;
+  const dow = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"]
+    .map((x, i) => `<div class="${i > 4 ? "is-we" : ""}"><span class="dw-l">${x}</span><span class="dw-s">${x.slice(0, 3)}</span></div>`).join("");
+
+  // panel bawah grid (phone sahaja)
+  let panel;
+  if (S.sel && yOf(S.sel) === S.year && mOf(S.sel) === S.month) {
+    panel = `<div class="daypanel only-sm" id="daypanel"><h2 class="sec-t">${fmtDay(S.sel)}</h2>${dayListHTML(S.sel, ev)}</div>`;
+  } else {
+    panel = `<div class="daypanel only-sm"><h2 class="sec-t">Semua aktiviti bulan ini</h2>
+      <div class="list">${mergedHTML(ev, hl) || emptyHTML("Tiada aktiviti bulan ini.")}</div></div>`;
+  }
+  return `<div class="cal"><div class="dow">${dow}</div><div class="grid">${cells}</div></div>${panel}`;
+}
+
+function dayListHTML(ds, ev) {
+  const es = ev.filter(e => e.date === ds), hs = holsOn(ds);
+  const body = hs.map(h => holHTML(h, { noDate: true })).join("") + es.map(e => itemHTML(e, { noDate: true })).join("");
+  return `<div class="list">${body || `<p class="muted pad">Tiada aktiviti pada hari ini.</p>`}</div>`;
+}
+
+function listViewHTML(ev, hl, total) {
+  if (!ev.length && !hl.length) {
+    return total
+      ? emptyHTML("Tiada aktiviti untuk kategori dipilih.", "Aktifkan semula penapis kategori di atas.")
+      : emptyHTML("Tiada aktiviti dirancang.", `Takwim untuk bulan ${BULAN[S.month]} masih kosong.`);
+  }
+  return `<div class="list">${mergedHTML(ev, hl)}</div>`;
+}
+
+function sideHTML(ev) {
+  if (S.sel && yOf(S.sel) === S.year && mOf(S.sel) === S.month && S.calView === "cal") {
+    return `<div class="card"><div class="card-h"><h2>${fmtDay(S.sel)}</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="day-clear">Tutup</button></div>
+      <div class="card-b">${dayListHTML(S.sel, ev)}</div></div>`;
+  }
+  return `<div class="card"><div class="card-h"><h2>Akan datang</h2></div>${upcomingHTML(4)}</div>
+    ${catSummaryHTML(ev)}`;
+}
+
+function catSummaryHTML(ev) {
+  if (!ev.length) return "";
+  const by = {}; ev.forEach(e => by[e.cat] = (by[e.cat] || 0) + 1);
+  return `<div class="card"><div class="card-h"><h2>Ringkasan ${BULAN[S.month]}</h2></div>
+    <ul class="sumlist">${CAT_ORDER.filter(k => by[k]).map(k => `<li><span class="sw" style="background:${cv(k)}"></span>${esc(catLabel(k))}<b>${by[k]}</b></li>`).join("")}</ul></div>`;
+}
+
+/* tindakan */
+function setMonth(m) {
+  const nm = Math.max(0, Math.min(11, m));
+  if (nm === S.month) return;
+  S.month = nm; S.sel = null; store.set("month", S.month);
+  render();
+}
+function clickDay(ds) {
+  if (isWide()) {
+    const es = eventsOn(ds).filter(visible);
+    if (es.length === 1 && !holsOn(ds).length) { openEvent(es[0].id); return; }
+  }
+  S.sel = S.sel === ds ? null : ds;
+  render();
+  if (S.sel && !isWide()) { const p = $("#daypanel"); p && p.scrollIntoView({ behavior: "smooth", block: "start" }); }
+}

@@ -1,0 +1,116 @@
+/* =====================================================================
+   DATA CONTOH (mod demo) — meniru respons gviz Google Sheet.
+   Buka: index.html?demo=1
+   Pilihan:  &today=2027-03-26      → tetapkan "hari ini"
+             &scenario=empty        → takwim kosong
+             &scenario=fail         → semua sambungan gagal
+             &scenario=notab        → tab CME & Cuti Umum tiada
+             &scenario=badcols      → header takwim ditukar
+   ===================================================================== */
+(function () {
+  const Q = new URLSearchParams(location.search);
+  const SC = Q.get("scenario") || "";
+
+  const TAKWIM = [
+    ["Bil","Tarikh","Hari","Bulan","Masa","Aktiviti","Kategori","Catatan"],
+    [1,"08/01/2027","Jumaat","Januari","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [2,"15/01/2027","Jumaat","Januari","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [3,"12/02/2027","Jumaat","Februari","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [4,"17/02/2027","Rabu","Februari","9 - 11 pagi","Mesyuarat Kluster HKL","Kluster","Bersama wakil HKL & IPR"],
+    [5,"19/02/2027","Jumaat","Februari","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [6,"23/02/2027","Selasa","Februari","TBC","Jamuan Berbuka Puasa Peringkat Unit","Sambutan & Sosial","Dalam bulan Ramadan"],
+    [7,"26/03/2027","Jumaat","Mac","11.00 - 5.00 ptg","Mesyuarat Unit Bil. 1/2027","Mesyuarat","Sambutan Hari Raya Aidilfitri\nPencatit Minit : Cik Preeshaa & Pn Faeqa"],
+    [8,"09/04/2027","Jumaat","April","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [9,"16/04/2027","Jumaat","April","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [10,"22/04/2027","Khamis","April","TBC","Kursus Bahasa Isyarat","Kursus","Anjuran bersama PFKL"],
+    [11,"30/04/2027","Jumaat","April","TBC","Mesyuarat Pengurusan Bil 1/2027","Mesyuarat","Pencatit Minit : Pn Amirah"],
+    [12,"07/05/2027","Jumaat","Mei","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-1"],
+    [13,"14/05/2027","Jumaat","Mei","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [14,"11/06/2027","Jumaat","Jun","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [15,"18/06/2027","Jumaat","Jun","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [16,"25/06/2027","Jumaat","Jun","TBC","Mesyuarat Unit Bil. 2/2027","Mesyuarat","Pencatit Minit : Cik Haziqah & Cik Irdianie"],
+    [17,"09/07/2027","Jumaat","Julai","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [18,"16/07/2027","Jumaat","Julai","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [19,"22/07/2027","Khamis","Julai","TBC","Kursus Pediatrik","Kursus","Bersama PFKL"],
+    [20,"06/08/2027","Jumaat","Ogos","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-1"],
+    [21,"13/08/2027","Jumaat","Ogos","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [22,"19/08/2027","Khamis","Ogos","TBC","Kursus Kesihatan Wanita","Kursus","Bersama persatuan dan kluster"],
+    [23,"27/08/2027","Jumaat","Ogos","3:00 - 4:00 ptg","Merdeka FunRobic","Sambutan & Sosial","Anjuran bersama PFKL"],
+    [24,"02/09/2027","Khamis","September","TBC","Physio Day (peringkat unit)","Sambutan & Sosial",null],
+    [25,"08/09/2027","Rabu","September","TBC","Sambutan World Physio Day","Sambutan & Sosial","IOI Putrajaya"],
+    [26,"17/09/2027","Jumaat","September","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [27,"24/09/2027","Jumaat","September","TBC","Mesyuarat Unit Bil. 3/2027","Mesyuarat","Pencatit Minit : Cik Shafika & En Muen"],
+    [28,"08/10/2027","Jumaat","Oktober","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [29,"15/10/2027","Jumaat","Oktober","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-3"],
+    [30,"21/10/2027","Khamis","Oktober","9 - 11 pagi","Mesyuarat Kluster HKL","Kluster","Bersama wakil HKL & IPR"],
+    [31,"22/10/2027","Jumaat","Oktober","TBC","Majlis Perpisahan Pn Lim Khee Li","Sambutan & Sosial","Makan-makan di WHU; sahkan tarikh bersara/bertukar"],
+    [32,"12/11/2027","Jumaat","November","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [33,"19/11/2027","Jumaat","November","3:00 - 4:00 ptg","CME Unit","CME","bersama Sambutan Hari PPK"],
+    [34,"03/12/2027","Jumaat","Disember","TBC","Mesyuarat Pengurusan Bil 2/2027","Mesyuarat","Pencatit Minit : Pn Izyan"],
+    [35,"10/12/2027","Jumaat","Disember","3:00 - 4:00 ptg","CME Unit","CME","Minggu ke-2"],
+    [36,"17/12/2027","Jumaat","Disember","TBC","Mesyuarat Unit Bil. 4/2027","Mesyuarat","Pencatit Minit : Cik Irdina & Pn Shikin"],
+    // kes tepi: tarikh salah format & aktiviti hilang
+    [37,"31/02/2027","","","","Baris ujian tarikh tak sah","Lain-lain",""],
+    [38,"05/03/2027","Jumaat","Mac","","",null,""],
+    [39,"10/03/2027","Rabu","Mac","8.00 - 4.00 ptg","Lawatan Pengarah ke Unit","Lain-lain","Semua staf diminta hadir"]
+  ];
+
+  const CME = [
+    ["Bil","Tarikh","Hari","Masa","Catatan Takwim","Tajuk CME","Nama Penceramah","Catatan"],
+    [1,"08/01/2027","Jumaat","3:00 - 4:00 ptg","Minggu ke-2","Pengurusan Low Back Pain berasaskan bukti","Pn Siti Hajar",""],
+    [2,"15/01/2027","Jumaat","3:00 - 4:00 ptg","Minggu ke-3","Early Mobilisation di ICU","En Muen",""],
+    [3,"12/02/2027","Jumaat","3:00 - 4:00 ptg","Minggu ke-2",null,null,""],
+    [4,"19/02/2027","Jumaat","3:00 - 4:00 ptg","Minggu ke-3","Pelvic Floor Rehabilitation","Cik Irdina",""],
+    [5,"09/04/2027","Jumaat","3:00 - 4:00 ptg","Minggu ke-2",null,null,""]
+  ];
+
+  const CUTI = [
+    ["Tarikh","Hari","Cuti"],
+    ["01/01/2027","Jumaat","Tahun Baharu"],["22/01/2027","Jumaat","Hari Thaipusam"],
+    ["01/02/2027","Isnin","Hari Wilayah Persekutuan"],["06/02/2027","Sabtu","Tahun Baharu Cina"],
+    ["07/02/2027","Ahad","Tahun Baharu Cina Hari Kedua"],["08/02/2027","Isnin","Cuti ganti Tahun Baharu Cina Hari Kedua"],
+    ["24/02/2027","Rabu","Nuzul Al-Quran"],["10/03/2027","Rabu","Hari Raya Aidilfitri"],
+    ["11/03/2027","Khamis","Hari Raya Aidilfitri Hari Kedua"],["01/05/2027","Sabtu","Hari Pekerja"],
+    ["17/05/2027","Isnin","Hari Raya Haji"],["20/05/2027","Khamis","Hari Wesak"],
+    ["06/06/2027","Ahad","Awal Muharam"],["07/06/2027","Isnin","Hari Keputeraan YDP Agong"],
+    ["08/06/2027","Selasa","Jangkaan cuti ganti Awal Muharam (belum disahkan)"],
+    ["15/08/2027","Ahad","Maulidur Rasul"],["16/08/2027","Isnin","Jangkaan cuti ganti Maulidur Rasul (belum disahkan)"],
+    ["31/08/2027","Selasa","Hari Kebangsaan"],["16/09/2027","Khamis","Hari Malaysia"],
+    ["28/10/2027","Khamis","Deepavali"],["25/12/2027","Sabtu","Hari Krismas"],
+    [null,null,null],
+    ["Sumber: Warta Kerajaan / JPM. Tarikh cuti bergantung kepada pengisytiharan.",null,null]
+  ];
+
+  const DMY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+  function cell(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "number") return { v, f: String(v) };
+    const m = String(v).match(DMY);
+    if (m) return { v: `Date(${+m[3]},${+m[2] - 1},${+m[1]})`, f: v };
+    return { v };
+  }
+  function table(rows) {
+    const [head, ...body] = rows;
+    return {
+      version: "0.6", status: "ok",
+      table: { cols: head.map((h, i) => ({ id: String.fromCharCode(65 + i), label: h, type: "string" })),
+               rows: body.map(r => ({ c: head.map((_, i) => cell(r[i])) })) }
+    };
+  }
+  const notFound = n => Object.assign(new Error(`Invalid sheet: ${n}`), {});
+
+  const SHEETS = {};
+  SHEETS["Takwim 2027"] = SC === "empty" ? [TAKWIM[0]] : SC === "badcols" ? [["Bil","Date","Day","Bulan","Masa","Activity","Kategori","Catatan"], ...TAKWIM.slice(1)] : TAKWIM;
+  if (SC !== "notab") { SHEETS["CME 2027"] = CME; SHEETS["Cuti Umum WP KL 2027"] = CUTI; }
+
+  window.MOCK_GVIZ = function (sheetId, sheet, range) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if (SC === "fail") return reject(new Error("network"));
+        const rows = SHEETS[sheet];
+        if (!rows) return reject(notFound(sheet));
+        resolve(table(rows));
+      }, 250);
+    });
+  };
+})();

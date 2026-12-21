@@ -1,0 +1,56 @@
+/* Paparan Tetapan */
+
+function renderSettings(el) {
+  const last = S.last ? new Date(S.last) : null;
+  const when = last ? `${last.toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" })}, ${last.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" })}` : "—";
+  const mod = (name, on, note) => `<li><span>${name}</span><span class="status ${on ? "is-on" : ""}">${on ? "Bersambung" : "Belum dihubungkan"}</span>${note ? `<small>${note}</small>` : ""}</li>`;
+  const cats = S.cats.length ? S.cats : CAT_ORDER;
+
+  el.innerHTML = `
+  <div class="page-head"><div class="ph-main"><h1 class="ph-title">Tetapan</h1><p class="ph-sub">Tetapan disimpan dalam peranti ini sahaja.</p></div></div>
+  <div class="settings">
+    <section class="card">
+      <div class="card-h"><h2>Kategori dipaparkan</h2></div>
+      <div class="card-b">
+        <p class="muted small">Kategori yang dimatikan tidak akan dipaparkan dalam kalendar dan senarai.</p>
+        <ul class="toggles">${cats.map(k => {
+          const on = !S.off.has(k);
+          return `<li><label class="tg" style="--cc:${cv(k)}"><span class="sw" style="background:${cv(k)}"></span><span class="tg-l">${esc(catLabel(k))}</span>
+            <input type="checkbox" data-act="toggle-cat" data-c="${k}" ${on ? "checked" : ""}><span class="tg-ui" aria-hidden="true"></span></label></li>`;
+        }).join("")}</ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Paparan kalendar lalai</h2></div>
+      <div class="card-b">
+        <div class="seg" role="group" aria-label="Paparan kalendar lalai">
+          <button type="button" data-act="cal-view" data-v="cal" aria-pressed="${S.calView === "cal"}">Kalendar</button>
+          <button type="button" data-act="cal-view" data-v="list" aria-pressed="${S.calView === "list"}">Senarai</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Sumber data</h2></div>
+      <div class="card-b">
+        <dl class="kv">
+          <div><dt>Status</dt><dd>${S.ready ? (S.online ? `<span class="status is-on">Disegerakkan</span>` : `<span class="status is-warn">Luar talian (data simpanan)</span>`) : "Memuatkan…"}</dd></div>
+          <div><dt>Dikemas kini</dt><dd>${when}</dd></div>
+          <div><dt>Auto-refresh</dt><dd>Setiap ${CONFIG.REFRESH_MIN} minit</dd></div>
+          ${S.demo ? `<div><dt>Mod</dt><dd><span class="status is-warn">Demo (data contoh)</span></dd></div>` : ""}
+        </dl>
+        <ul class="modlist">
+          ${mod("Takwim, CME & cuti umum", !!CONFIG.TAKWIM.SHEET_ID)}
+          ${mod("Cuti staf", !!CONFIG.CUTI_STAF.SHEET_ID)}
+          ${mod("Jadual tugasan", !!CONFIG.TUGASAN.SHEET_ID)}
+        </ul>
+        <div class="btn-row">
+          <button type="button" class="btn" data-act="refresh">${ICO.refresh}Muat semula data</button>
+          <a class="btn" href="https://docs.google.com/spreadsheets/d/${CONFIG.TAKWIM.SHEET_ID}/edit" target="_blank" rel="noopener">${ICO.ext}Buka Google Sheet</a>
+          <button type="button" class="btn btn-ghost" data-act="clear-cache">Kosongkan data simpanan</button>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}

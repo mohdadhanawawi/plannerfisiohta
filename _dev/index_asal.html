@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planner Unit Fisioterapi HTA</title>
+<meta name="theme-color" content="#0b3d5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===================== TEMA ===================== */
+:root{
+  --bg:#f3f6f9; --card:#ffffff; --ink:#0f1f2e; --muted:#5b6b7a; --line:#e3e9ef;
+  --brand:#0b3d5c; --brand2:#127a8a; --accent:#f2a93b; --red:#c8323c; --redbg:#fdecee;
+  --radius:16px; --shadow:0 1px 2px rgba(15,31,46,.06),0 6px 20px rgba(15,31,46,.06);
+  /* warna kategori */
+  --c-cme:#2563eb;      --c-cme-bg:#e8efff;
+  --c-mesy:#7c3aed;     --c-mesy-bg:#f1eaff;
+  --c-kursus:#0d9488;   --c-kursus-bg:#e1f6f3;
+  --c-sosial:#e0731d;   --c-sosial-bg:#fff1e4;
+  --c-kluster:#b4235e;  --c-kluster-bg:#fde8f1;
+  --c-lain:#475569;     --c-lain-bg:#eef1f5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ===================== HEADER ===================== */
+header{background:linear-gradient(135deg,var(--brand) 0%,#0e5872 60%,var(--brand2) 100%);color:#fff;padding:18px 0 64px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.brand small{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:600}
+.brand h1{font-size:19px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{display:flex;align-items:center;gap:8px;flex:none}
+.sync-txt{font-size:12px;opacity:.85;text-align:right;line-height:1.3}
+.btn-ref{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.15);display:grid;place-items:center;transition:.2s}
+.btn-ref:hover{background:rgba(255,255,255,.25)}
+.btn-ref svg{width:18px;height:18px}
+.btn-ref.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:5px;vertical-align:1px}
+.dot.off{background:#fbbf24}
+
+/* ===================== NEXT UP ===================== */
+.next{margin-top:-46px;position:relative;z-index:2}
+.next-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.next-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.next-head h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.next-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.nx{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--bg);text-align:left;width:100%;transition:.15s}
+.nx:hover{background:#e9eff5}
+.nx-date{flex:none;width:48px;text-align:center;border-radius:10px;padding:5px 0;color:#fff}
+.nx-date b{display:block;font-size:19px;line-height:1.1}
+.nx-date span{font-size:10.5px;text-transform:uppercase;font-weight:700;letter-spacing:.05em}
+.nx-t{font-weight:700;font-size:14px;line-height:1.3}
+.nx-s{font-size:12px;color:var(--muted)}
+.nx-when{font-size:11px;font-weight:700;color:var(--brand2)}
+
+/* ===================== MONTH BAR ===================== */
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(243,246,249,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:12px 0 8px;margin-top:8px}
+.mnav{display:flex;align-items:center;gap:8px}
+.mnav .arrow{flex:none;width:36px;height:36px;border-radius:10px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.mnav .arrow:disabled{opacity:.35;cursor:default}
+.mnav .arrow svg{width:18px;height:18px}
+.months{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-behavior:smooth;padding:2px}
+.months::-webkit-scrollbar{display:none}
+.mpill{flex:none;padding:7px 12px;border-radius:999px;background:var(--card);font-size:13px;font-weight:600;color:var(--muted);box-shadow:0 1px 2px rgba(0,0,0,.05);position:relative;transition:.15s}
+.mpill .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--line);font-size:11px;color:var(--muted)}
+.mpill.on{background:var(--brand);color:#fff}
+.mpill.on .cnt{background:rgba(255,255,255,.22);color:#fff}
+.mpill.now::before{content:"";position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--card);border:1.5px solid var(--line);color:var(--muted);transition:.15s}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{border-color:currentColor}
+.chip.off{opacity:.45}
+.seg{display:flex;background:var(--card);border-radius:11px;padding:3px;box-shadow:0 1px 2px rgba(0,0,0,.05);flex:none}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--brand);color:#fff}
+
+/* ===================== MONTH TITLE ===================== */
+.mtitle{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 10px;gap:10px}
+.mtitle h2{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.mtitle h2 span{color:var(--muted);font-weight:500}
+.mtitle .sum{font-size:13px;color:var(--muted);text-align:right}
+
+/* ===================== CALENDAR ===================== */
+.cal{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafc;border-bottom:1px solid var(--line)}
+.dow div{padding:8px 4px;text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.dow div.we{color:#94a3b8}
+.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.day{min-height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;position:relative;transition:background .15s;min-width:0}
+.day:nth-child(7n){border-right:0}
+.day:hover{background:#f8fafc}
+.day.pad{background:#fafbfc;cursor:default}
+.day.we{background:#fbfcfd}
+.day.sel{background:#eef6fb;box-shadow:inset 0 0 0 2px var(--brand2)}
+.dn{font-size:13px;font-weight:700;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.day.we .dn{color:#94a3b8}
+.day.today .dn{background:var(--accent);color:#fff}
+.day.hol .dn{color:var(--red)}
+.hol-tag{font-size:10.5px;color:var(--red);background:var(--redbg);border-radius:5px;padding:1px 5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid}
+.dots{display:none;gap:3px;flex-wrap:wrap;margin-top:auto}
+.dots i{width:7px;height:7px;border-radius:50%}
+
+/* day panel (mobile) */
+.daypanel{margin-top:12px;display:none}
+.daypanel.show{display:block}
+.dp-h{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 2px 8px}
+
+/* ===================== LIST ===================== */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:14px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;text-align:left;width:100%;position:relative;overflow:hidden;transition:transform .15s}
+.item:hover{transform:translateY(-1px)}
+.item.past{opacity:.55}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
+.idate{flex:none;width:56px;text-align:center;border-radius:12px;padding:7px 0;background:var(--ccbg);color:var(--cc)}
+.idate b{display:block;font-size:23px;line-height:1.05;font-weight:800}
+.idate span{font-size:11px;font-weight:700;text-transform:uppercase}
+.ibody{min-width:0;flex:1}
+.itop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ccbg);color:var(--cc)}
+.itime{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px}
+.itime svg{width:13px;height:13px}
+.ititle{font-size:16px;font-weight:700;line-height:1.3}
+.inote{font-size:13px;color:var(--muted);margin-top:3px;white-space:pre-line}
+.icme{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:13px}
+.icme b{font-weight:700}
+.icme .empty{color:#94a3b8;font-style:italic}
+.tag-today{font-size:10.5px;font-weight:800;background:var(--accent);color:#fff;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.holrow{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--redbg);color:var(--red);font-size:13px;font-weight:600}
+.holrow b{font-weight:800;min-width:56px;text-align:center}
+
+.empty-state{background:var(--card);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.empty-state b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* ===================== MODAL ===================== */
+.ov{position:fixed;inset:0;background:rgba(15,31,46,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.ov.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:640px){.ov{align-items:center;padding:20px}.sheet{border-radius:22px}}
+.sh-grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}
+.sh-cat{display:inline-block;margin-bottom:8px}
+.sh-title{font-size:21px;font-weight:800;line-height:1.25;margin-bottom:14px}
+.sh-row{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.sh-row svg{width:18px;height:18px;flex:none;color:var(--muted);margin-top:1px}
+.sh-row .lbl{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.sh-row .val{white-space:pre-line;font-weight:500}
+.sh-actions{display:flex;gap:8px;margin-top:16px}
+.sh-actions a,.sh-actions button{flex:1;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none}
+.btn-pri{background:var(--brand);color:#fff}
+.btn-sec{background:var(--bg);color:var(--ink)}
+
+/* ===================== MISC ===================== */
+.banner{margin:10px 0 0;padding:10px 14px;border-radius:12px;font-size:13px;display:none}
+.banner.show{display:block}
+.banner.warn{background:#fff7e6;color:#8a5a00;border:1px solid #f6dca8}
+.banner.err{background:var(--redbg);color:var(--red);border:1px solid #f5c2c7}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--brand2);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:28px 16px 36px}
+footer a{color:var(--brand2);font-weight:600;text-decoration:none}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:700px){
+  .brand h1{font-size:16.5px}
+  .sync-txt{display:none}
+  .day{min-height:58px;padding:4px;align-items:center}
+  .dn{font-size:13px;width:28px;height:28px}
+  .ev,.hol-tag{display:none}
+  .dots{display:flex;justify-content:center;margin-top:2px}
+  .day.hol .dn{background:var(--redbg)}
+  .day.today.hol .dn{background:var(--accent)}
+  .mtitle h2{font-size:21px}
+  .next-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .next-list::-webkit-scrollbar{display:none}
+  .nx{flex:none;width:78%;scroll-snap-align:start}
+  .dow div{font-size:10.5px;padding:7px 0}
+}
+@media(min-width:701px){.daypanel{display:none!important}}
+@media print{
+  header,.toolbar,.next,footer,.daypanel,.banner{display:none!important}
+  body{background:#fff}
+  .cal,.item{box-shadow:none;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hrow">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 15h2M14 15h2M8 18h2"/></svg></div>
+      <div style="min-width:0">
+        <small>Hospital Tunku Azizah</small>
+        <h1 id="appTitle">Planner Unit Fisioterapi</h1>
+      </div>
+    </div>
+    <div class="sync">
+      <div class="sync-txt" id="syncTxt"><span class="dot"></span>Memuatkan…</div>
+      <button class="btn-ref" id="btnRef" title="Muat semula data" aria-label="Muat semula">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="next" id="nextSec">
+    <div class="next-card">
+      <div class="next-head"><h2>Aktiviti Akan Datang</h2></div>
+      <div class="next-list" id="nextList"><div class="loading" style="padding:14px 0"><div class="spinner"></div>Memuatkan data dari Google Sheet…</div></div>
+    </div>
+  </section>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="toolbar" id="toolbar" hidden>
+    <div class="mnav">
+      <button class="arrow" id="prevM" aria-label="Bulan sebelum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="months" id="months"></div>
+      <button class="arrow" id="nextM" aria-label="Bulan seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <div class="row2">
+      <div class="chips" id="chips"></div>
+      <div class="seg" id="seg">
+        <button data-v="cal">Kalendar</button>
+        <button data-v="list">Senarai</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view"></div>
+</main>
+
+<footer>
+  Data dipaparkan terus daripada <a id="srcLink" href="#" target="_blank" rel="noopener">Takwim Unit Fisioterapi HTA (Google Sheet)</a>.<br>
+  Sebarang perubahan dalam sheet akan dipaparkan secara automatik.
+</footer>
+
+<div class="ov" id="ov">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+/* =====================================================================
+   KONFIGURASI — tukar di sini sahaja jika sheet / nama tab berubah
+   ===================================================================== */
+const CONFIG = {
+  SHEET_ID: "1d6u5yUmVVSX27pSnJHGk_Xu-GeeDZUYYOhlbIKPbkhA",
+  TAB_TAKWIM: "Takwim 2027",        // Bil, Tarikh, Hari, Bulan, Masa, Aktiviti, Kategori, Catatan
+  TAB_CME: "CME 2027",              // header di baris 4
+  CME_RANGE: "A4:H",
+  TAB_CUTI: "Cuti Umum WP KL 2027", // Tarikh, Hari, Cuti
+  REFRESH_MIN: 3                    // auto-refresh setiap N minit
+};
+
+/* ===================================================================== */
+const BULAN = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+const BLN3  = ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogos","Sep","Okt","Nov","Dis"];
+const HARI  = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+const CATS = [
+  {k:"cme",     test:/cme/i,                  label:"CME"},
+  {k:"mesy",    test:/mesyuarat/i,            label:"Mesyuarat"},
+  {k:"kursus",  test:/kursus|latihan|bengkel/i,label:"Kursus"},
+  {k:"sosial",  test:/sambutan|sosial|majlis/i,label:"Sambutan & Sosial"},
+  {k:"kluster", test:/kluster/i,              label:"Kluster"},
+];
+function catOf(s){ s=s||""; for(const c of CATS) if(c.test.test(s)) return c.k; return "lain"; }
+const cv = k => `var(--c-${k})`, cbg = k => `var(--c-${k}-bg)`;
+
+const S = {
+  events:[], hols:[], year:null, month:null, view:null, sel:null,
+  off:new Set(), last:null, cats:[], loading:false
+};
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem("hta-planner-"+k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem("hta-planner-"+k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = () => { const t=new Date(); t.setHours(0,0,0,0); return t; };
+
+/* ---------- ambil data Google Sheet (JSONP, tak perlu API key) ---------- */
+let cbN = 0;
+function gviz(sheet, range){
+  return new Promise((resolve, reject)=>{
+    const cb = "__gv"+(++cbN)+"_"+Date.now();
+    const s = document.createElement("script");
+    const t = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 15000);
+    function cleanup(){ clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb] = res => { cleanup(); res && res.status==="error" ? reject(new Error((res.errors||[]).map(e=>e.detailed_message||e.message).join("; ")||"error")) : resolve(res); };
+    let url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(sheet)}`;
+    if(range) url += `&range=${encodeURIComponent(range)}`;
+    url += `&_=${Date.now()}`;
+    s.src = url; s.onerror = ()=>{ cleanup(); reject(new Error("network")); };
+    document.head.appendChild(s);
+  });
+}
+function rowsOf(res){
+  const cols = res.table.cols.map(c => (c.label||"").trim().toLowerCase());
+  return res.table.rows.map(r => {
+    const o = {};
+    cols.forEach((c,i)=>{ const cell = r.c && r.c[i]; o[c] = cell ? cell : null; });
+    return o;
+  });
+}
+const txt = cell => cell ? String(cell.v ?? cell.f ?? "").trim() : "";
+function dateOf(cell){
+  if(!cell) return null;
+  const v = cell.v;
+  if(typeof v==="string"){
+    let m = v.match(/^Date\((\d+),(\d+),(\d+)/);
+    if(m) return new Date(+m[1], +m[2], +m[3]);
+    m = v.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+    if(m) return new Date(+m[3], +m[2]-1, +m[1]);
+  }
+  if(cell.f){ const m = cell.f.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if(m) return new Date(+m[3], +m[2]-1, +m[1]); }
+  return null;
+}
+function pick(o, ...keys){ for(const k of keys){ for(const ok in o){ if(ok===k || ok.startsWith(k)) return o[ok]; } } return null; }
+
+async function load(manual){
+  if(S.loading) return; S.loading = true;
+  $("#btnRef").classList.add("spin");
+  try{
+    const [tk, cme, cuti] = await Promise.all([
+      gviz(CONFIG.TAB_TAKWIM),
+      gviz(CONFIG.TAB_CME, CONFIG.CME_RANGE).catch(()=>null),
+      gviz(CONFIG.TAB_CUTI).catch(()=>null)
+    ]);
+    const cmeMap = {};
+    if(cme) rowsOf(cme).forEach(r=>{
+      const d = dateOf(pick(r,"tarikh")); if(!d) return;
+      cmeMap[ymd(d)] = { tajuk: txt(pick(r,"tajuk")), penceramah: txt(pick(r,"nama penceramah","penceramah")), nota: txt(pick(r,"catatan")) };
+    });
+    const events = [];
+    rowsOf(tk).forEach((r,i)=>{
+      const d = dateOf(pick(r,"tarikh")); const akt = txt(pick(r,"aktiviti"));
+      if(!d || !akt) return;
+      const kat = txt(pick(r,"kategori"));
+      const e = { id:i, date:ymd(d), aktiviti:akt, kategori:kat||"Lain-lain", cat:catOf(kat||akt),
+                  masa:txt(pick(r,"masa")), catatan:txt(pick(r,"catatan")).replace(/^\s*minggu ke-?\s*\d+\s*$/i,"") };
+      if(e.cat==="cme" && cmeMap[e.date]) e.cme = cmeMap[e.date];
+      events.push(e);
+    });
+    events.sort((a,b)=> a.date.localeCompare(b.date) || a.id-b.id);
+    const hols = [];
+    if(cuti) rowsOf(cuti).forEach(r=>{
+      const d = dateOf(pick(r,"tarikh")); const n = txt(pick(r,"cuti"));
+      if(d && n) hols.push({date:ymd(d), nama:n});
+    });
+    apply({events, hols}, new Date().toISOString(), true);
+    store.set("cache", {events, hols, at:new Date().toISOString()});
+    banner();
+  }catch(err){
+    console.warn(err);
+    const c = store.get("cache");
+    if(c && !S.events.length){ apply(c, c.at, false); }
+    if(c || S.events.length){
+      banner("warn", "Tak dapat sambung ke Google Sheet sekarang. Paparan menggunakan data terakhir yang disimpan.");
+      setSync(false);
+    }else{
+      banner("err", "Data tak dapat dimuatkan. Pastikan Google Sheet dikongsi sebagai <b>“Anyone with the link – Viewer”</b> dan sambungan internet aktif.");
+      $("#nextList").innerHTML = `<div class="nx-s" style="padding:6px 2px">Tiada data.</div>`;
+    }
+  }finally{
+    S.loading = false; $("#btnRef").classList.remove("spin");
+  }
+}
+
+function apply(data, at, online){
+  const sig = JSON.stringify(data);
+  const changed = sig !== S._sig; S._sig = sig;
+  S.events = data.events; S.hols = data.hols; S.last = at;
+  const yrs = S.events.map(e=>+e.date.slice(0,4));
+  const yr = yrs.length ? Math.min(...yrs) : new Date().getFullYear();
+  if(S.year===null){
+    S.year = yr;
+    const t = today();
+    const saved = store.get("month");
+    S.month = (t.getFullYear()===yr) ? t.getMonth() : (saved!=null ? saved : 0);
+    S.view = store.get("view") || (window.innerWidth<700 ? "list" : "cal");
+  }
+  S.cats = [...new Set(S.events.map(e=>e.cat))].sort((a,b)=>{
+    const o = ["cme","mesy","kursus","sosial","kluster","lain"]; return o.indexOf(a)-o.indexOf(b);
+  });
+  $("#appTitle").textContent = `Planner Unit Fisioterapi ${S.year}`;
+  document.title = `Planner Unit Fisioterapi HTA ${S.year}`;
+  setSync(online);
+  $("#toolbar").hidden = false;
+  if(changed) renderAll();
+}
+function setSync(online){
+  if(!S.last) return;
+  const d = new Date(S.last);
+  const t = d.toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"});
+  const dd = d.toLocaleDateString("ms-MY",{day:"numeric",month:"short"});
+  $("#syncTxt").innerHTML = `<span class="dot ${online?"":"off"}"></span>${online?"Disegerakkan":"Luar talian"}<br>${dd}, ${t}`;
+}
+function banner(type, html){
+  const b = $("#banner");
+  if(!type){ b.className="banner"; b.innerHTML=""; return; }
+  b.className = `banner show ${type}`; b.innerHTML = html;
+}
+
+/* ---------------------------- RENDER ---------------------------- */
+function renderAll(){ renderNext(); renderMonths(); renderChips(); renderSeg(); renderView(); }
+
+const visible = e => !S.off.has(e.cat);
+const monthEvents = () => S.events.filter(e => +e.date.slice(0,4)===S.year && +e.date.slice(5,7)-1===S.month);
+const holsOn = ds => S.hols.filter(h=>h.date===ds);
+const parse = ds => { const [y,m,d]=ds.split("-").map(Number); return new Date(y,m-1,d); };
+
+function relDay(ds){
+  const diff = Math.round((parse(ds)-today())/864e5);
+  if(diff<0) return "Sudah berlalu";
+  if(diff===0) return "Hari ini";
+  if(diff===1) return "Esok";
+  if(diff<7) return `${diff} hari lagi`;
+  if(diff<14) return "Minggu depan";
+  if(diff<60) return `${Math.round(diff/7)} minggu lagi`;
+  return `${Math.round(diff/30)} bulan lagi`;
+}
+
+function renderNext(){
+  const t = ymd(today());
+  const up = S.events.filter(e=>e.date>=t).slice(0,3);
+  const el = $("#nextList");
+  if(!up.length){ el.innerHTML = `<div class="nx-s" style="padding:6px 2px">Tiada aktiviti akan datang.</div>`; return; }
+  el.innerHTML = up.map(e=>{
+    const d = parse(e.date);
+    return `<button class="nx" data-id="${e.id}">
+      <div class="nx-date" style="background:${cv(e.cat)}"><b>${d.getDate()}</b><span>${BLN3[d.getMonth()]}</span></div>
+      <div style="min-width:0"><div class="nx-when">${relDay(e.date)}</div><div class="nx-t">${esc(e.aktiviti)}</div>
+      <div class="nx-s">${HARI[d.getDay()]}${e.masa && !/tbc/i.test(e.masa)?" · "+esc(e.masa):""}</div></div></button>`;
+  }).join("");
+}
+
+function renderMonths(){
+  const t = today();
+  const el = $("#months");
+  el.innerHTML = BULAN.map((b,i)=>{
+    const n = S.events.filter(e=>+e.date.slice(0,4)===S.year && +e.date.slice(5,7)-1===i && visible(e)).length;
+    const now = t.getFullYear()===S.year && t.getMonth()===i;
+    return `<button class="mpill ${i===S.month?"on":""} ${now?"now":""}" data-m="${i}">${BLN3[i]}<span class="cnt">${n}</span></button>`;
+  }).join("");
+  const on = el.querySelector(".on");
+  if(on) on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  $("#prevM").disabled = S.month===0; $("#nextM").disabled = S.month===11;
+}
+
+function renderChips(){
+  const label = k => (CATS.find(c=>c.k===k)||{label:"Lain-lain"}).label;
+  $("#chips").innerHTML = S.cats.map(k=>{
+    const off = S.off.has(k);
+    return `<button class="chip ${off?"off":"on"}" data-c="${k}" style="color:${cv(k)}"><i style="background:${cv(k)}"></i><span style="color:var(--ink)">${label(k)}</span></button>`;
+  }).join("");
+}
+function renderSeg(){ document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on", b.dataset.v===S.view)); }
+
+function renderView(){
+  const ev = monthEvents().filter(visible);
+  const all = monthEvents();
+  const hl = S.hols.filter(h=>+h.date.slice(0,4)===S.year && +h.date.slice(5,7)-1===S.month);
+  const byCat = {}; ev.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+1);
+  const head = `<div class="mtitle"><h2>${BULAN[S.month]} <span>${S.year}</span></h2>
+    <div class="sum">${ev.length} aktiviti${hl.length?` · ${hl.length} cuti umum`:""}</div></div>`;
+  $("#view").innerHTML = head + (S.view==="cal" ? calHTML(ev, hl) : listHTML(ev, hl, all.length));
+}
+
+function calHTML(ev, hl){
+  const first = new Date(S.year, S.month, 1);
+  const days = new Date(S.year, S.month+1, 0).getDate();
+  const lead = (first.getDay()+6)%7; // mula Isnin
+  const t = ymd(today());
+  let cells = "";
+  for(let i=0;i<lead;i++) cells += `<div class="day pad"></div>`;
+  for(let d=1; d<=days; d++){
+    const dt = new Date(S.year, S.month, d), ds = ymd(dt);
+    const es = ev.filter(e=>e.date===ds), hs = holsOn(ds);
+    const we = dt.getDay()===0 || dt.getDay()===6;
+    const cls = ["day", we?"we":"", ds===t?"today":"", hs.length?"hol":"", S.sel===ds?"sel":""].join(" ");
+    cells += `<button class="${cls}" data-d="${ds}" aria-label="${d} ${BULAN[S.month]}">
+      <span class="dn">${d}</span>
+      ${hs.map(h=>`<span class="hol-tag" title="${esc(h.nama)}">${esc(h.nama)}</span>`).join("")}
+      ${es.slice(0,3).map(e=>`<span class="ev" data-id="${e.id}" style="background:${cbg(e.cat)};color:${cv(e.cat)};border-color:${cv(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
+      ${es.length>3?`<span class="nx-s" style="font-size:11px">+${es.length-3} lagi</span>`:""}
+      <span class="dots">${es.map(e=>`<i style="background:${cv(e.cat)}"></i>`).join("")}</span>
+    </button>`;
+  }
+  const tail = (7 - (lead+days)%7)%7;
+  for(let i=0;i<tail;i++) cells += `<div class="day pad"></div>`;
+  const dow = ["Isn","Sel","Rab","Kha","Jum","Sab","Aha"].map((x,i)=>`<div class="${i>4?"we":""}">${x}</div>`).join("");
+
+  // panel hari (mobile)
+  let panel = "";
+  const selIn = S.sel && +S.sel.slice(5,7)-1===S.month && +S.sel.slice(0,4)===S.year;
+  if(selIn){
+    const es = ev.filter(e=>e.date===S.sel), hs = holsOn(S.sel), d = parse(S.sel);
+    panel = `<div class="daypanel show"><div class="dp-h">${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]}</div>
+      <div class="list">${hs.map(holHTML).join("")}${es.map(itemHTML).join("") || (hs.length?"":`<div class="empty-state" style="padding:18px">Tiada aktiviti pada hari ini.</div>`)}</div></div>`;
+  }else if(window.innerWidth<=700){
+    panel = `<div class="daypanel show"><div class="dp-h">Semua aktiviti bulan ini</div><div class="list">${mergedHTML(ev, hl) || `<div class="empty-state">Tiada aktiviti.</div>`}</div></div>`;
+  }
+  return `<div class="cal"><div class="dow">${dow}</div><div class="grid">${cells}</div></div>${panel}`;
+}
+
+function holHTML(h){ const d=parse(h.date); return `<div class="holrow"><b>${d.getDate()} ${BLN3[d.getMonth()]}</b><span>Cuti Umum · ${esc(h.nama)}</span></div>`; }
+function mergedHTML(ev, hl){
+  const items = [...ev.map(e=>({d:e.date, h:itemHTML(e)})), ...hl.map(h=>({d:h.date, h:holHTML(h), hol:1}))];
+  items.sort((a,b)=> a.d.localeCompare(b.d) || (b.hol||0)-(a.hol||0));
+  return items.map(x=>x.h).join("");
+}
+function listHTML(ev, hl, total){
+  if(!ev.length && !hl.length){
+    return `<div class="empty-state"><b>${total?"Tiada aktiviti untuk kategori dipilih":"Tiada aktiviti dirancang"}</b>${total?"Cuba aktifkan semula penapis kategori.":`untuk bulan ${BULAN[S.month]}.`}</div>`;
+  }
+  return `<div class="list">${mergedHTML(ev, hl)}</div>`;
+}
+
+const ICO = {
+  clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  cal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  note:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>`,
+  mic:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,
+  book:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>`,
+  tag:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>`
+};
+
+function itemHTML(e){
+  const d = parse(e.date), t = ymd(today());
+  const past = e.date < t, isToday = e.date===t;
+  const masa = e.masa ? (/^tbc$/i.test(e.masa) ? "Masa akan dimaklumkan" : e.masa) : "";
+  let cme = "";
+  if(e.cme){
+    cme = `<div class="icme">${e.cme.tajuk?`<div><b>Tajuk:</b> ${esc(e.cme.tajuk)}</div>`:`<div class="empty">Tajuk belum diisi</div>`}
+      ${e.cme.penceramah?`<div><b>Penceramah:</b> ${esc(e.cme.penceramah)}</div>`:""}</div>`;
+  }
+  return `<button class="item ${past?"past":""}" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}">
+    <div class="idate"><b>${d.getDate()}</b><span>${HARI[d.getDay()].slice(0,3)}</span></div>
+    <div class="ibody">
+      <div class="itop"><span class="badge">${esc(e.kategori)}</span>${masa?`<span class="itime">${ICO.clock}${esc(masa)}</span>`:""}${isToday?`<span class="tag-today">Hari ini</span>`:""}</div>
+      <div class="ititle">${esc(e.aktiviti)}</div>
+      ${e.catatan?`<div class="inote">${esc(e.catatan)}</div>`:""}
+      ${cme}
+    </div></button>`;
+}
+
+/* ---------------------------- MODAL ---------------------------- */
+function gcalLink(e){
+  const d = parse(e.date);
+  const p = n=>String(n).padStart(2,"0");
+  const base = `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
+  let dates;
+  const m = (e.masa||"").match(/(\d{1,2})(?:[:.](\d{2}))?\s*(pg|pagi|am|ptg|petang|pm)?\s*[-–]\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pg|pagi|am|ptg|petang|pm)?/i);
+  if(m){
+    let h1=+m[1], m1=+(m[2]||0), h2=+m[4], m2=+(m[5]||0);
+    const pm2 = /ptg|petang|pm/i.test(m[6]||""), pm1 = m[3] ? /ptg|petang|pm/i.test(m[3]) : null;
+    if(pm2 && h2<12) h2+=12;
+    if(pm1===true && h1<12) h1+=12;
+    else if(pm1===null && pm2 && h1+12<=h2) h1+=12;
+    dates = `${base}T${p(h1)}${p(m1)}00/${base}T${p(h2)}${p(m2)}00`;
+  }else{
+    const n = new Date(d); n.setDate(n.getDate()+1);
+    dates = `${base}/${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}`;
+  }
+  let details = [e.catatan, e.cme&&e.cme.tajuk?"Tajuk: "+e.cme.tajuk:"", e.cme&&e.cme.penceramah?"Penceramah: "+e.cme.penceramah:""].filter(Boolean).join("\n");
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.aktiviti+" – Unit Fisioterapi HTA")}&dates=${dates}&ctz=Asia/Kuala_Lumpur&details=${encodeURIComponent(details)}`;
+}
+function openEvent(id){
+  const e = S.events.find(x=>x.id==id); if(!e) return;
+  const d = parse(e.date);
+  const masa = e.masa ? (/^tbc$/i.test(e.masa) ? "Akan dimaklumkan (TBC)" : e.masa) : "—";
+  const row = (ic,l,v)=>`<div class="sh-row">${ic}<div><div class="lbl">${l}</div><div class="val">${v}</div></div></div>`;
+  $("#sheet").innerHTML = `<div class="sh-grab"></div>
+    <span class="badge sh-cat" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}">${esc(e.kategori)}</span>
+    <div class="sh-title">${esc(e.aktiviti)}</div>
+    ${row(ICO.cal,"Tarikh",`${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()} <span style="color:var(--muted)">· ${relDay(e.date)}</span>`)}
+    ${row(ICO.clock,"Masa",esc(masa))}
+    ${e.cme?row(ICO.book,"Tajuk CME", e.cme.tajuk?esc(e.cme.tajuk):`<span style="color:#94a3b8;font-style:italic">Belum diisi</span>`):""}
+    ${e.cme?row(ICO.mic,"Penceramah", e.cme.penceramah?esc(e.cme.penceramah):`<span style="color:#94a3b8;font-style:italic">Belum diisi</span>`):""}
+    ${e.catatan?row(ICO.note,"Catatan",esc(e.catatan)):""}
+    <div class="sh-actions">
+      <button class="btn-sec" id="shClose">Tutup</button>
+      <a class="btn-pri" href="${gcalLink(e)}" target="_blank" rel="noopener">+ Google Calendar</a>
+    </div>`;
+  $("#ov").classList.add("show");
+  $("#shClose").onclick = closeSheet;
+}
+function closeSheet(){ $("#ov").classList.remove("show"); }
+
+/* ---------------------------- EVENTS ---------------------------- */
+function setMonth(m){
+  S.month = Math.max(0, Math.min(11, m)); S.sel = null; store.set("month", S.month);
+  renderMonths(); renderView();
+}
+document.addEventListener("click", ev=>{
+  const t = ev.target;
+  const ovEl = $("#ov"); if(t===ovEl){ closeSheet(); return; }
+  const mp = t.closest(".mpill"); if(mp){ setMonth(+mp.dataset.m); return; }
+  const ch = t.closest(".chip"); if(ch){ const k=ch.dataset.c; S.off.has(k)?S.off.delete(k):S.off.add(k); renderChips(); renderMonths(); renderView(); return; }
+  const sg = t.closest("#seg button"); if(sg){ S.view=sg.dataset.v; store.set("view",S.view); S.sel=null; renderSeg(); renderView(); return; }
+  const evc = t.closest(".ev"); if(evc && window.innerWidth>700){ openEvent(evc.dataset.id); return; }
+  const day = t.closest(".day[data-d]");
+  if(day){
+    const ds = day.dataset.d;
+    if(window.innerWidth>700){
+      const es = monthEvents().filter(visible).filter(e=>e.date===ds);
+      if(es.length===1){ openEvent(es[0].id); return; }
+    }
+    S.sel = (S.sel===ds) ? null : ds; renderView();
+    if(S.sel && window.innerWidth<=700){ const p=$(".daypanel"); p && p.scrollIntoView({behavior:"smooth",block:"start"}); }
+    return;
+  }
+  const it = t.closest(".item,.nx"); if(it){ openEvent(it.dataset.id); return; }
+});
+$("#prevM").onclick = ()=>setMonth(S.month-1);
+$("#nextM").onclick = ()=>setMonth(S.month+1);
+$("#btnRef").onclick = ()=>load(true);
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") closeSheet();
+  if($("#ov").classList.contains("show")) return;
+  if(e.key==="ArrowLeft") setMonth(S.month-1);
+  if(e.key==="ArrowRight") setMonth(S.month+1);
+});
+// swipe kiri/kanan untuk tukar bulan
+let sx=null, sy=null;
+$("#view").addEventListener("touchstart", e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+$("#view").addEventListener("touchend", e=>{
+  if(sx===null) return;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.5) setMonth(S.month + (dx<0?1:-1));
+  sx=null;
+}, {passive:true});
+let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>S.events.length&&renderView(),150); });
+
+// auto-refresh
+setInterval(()=>{ if(document.visibilityState==="visible") load(); }, CONFIG.REFRESH_MIN*60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") load(); });
+
+$("#srcLink").href = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit`;
+// papar cache dulu (laju), kemudian ambil data terkini
+(function init(){
+  const c = store.get("cache");
+  if(c && c.events && c.events.length){ apply(c, c.at, false); }
+  load();
+})();
+</script>
+</body>
+</html>

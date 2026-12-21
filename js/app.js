@@ -1,0 +1,209 @@
+/* Router, state, muat data, pengendali tindakan */
+
+const S = {
+  ready: false, loading: false, online: false, demo: false,
+  events: [], hols: [], cats: [], last: null, sig: null,
+  year: null, month: null, sel: null, day: null,
+  calView: null, route: null, off: new Set()
+};
+
+const ROUTES = {
+  "hari-ini": { render: el => renderToday(el),    title: "Hari Ini" },
+  "kalendar": { render: el => renderCalendar(el), title: "Kalendar" },
+  "unit":     { render: el => renderUnit(el),     title: "Unit" },
+  "tetapan":  { render: el => renderSettings(el), title: "Tetapan" }
+};
+// Hari Ini menjadi paparan utama sebaik staf memilih nama (fasa 2)
+const defaultRoute = () => store.get("staf") ? "hari-ini" : "kalendar";
+
+function readRoute() {
+  const r = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
+  return ROUTES[r] ? r : null;
+}
+function onRoute() {
+  const r = readRoute();
+  if (!r) { history.replaceState(null, "", "#/" + defaultRoute()); }
+  const nr = r || defaultRoute();
+  const changed = nr !== S.route;
+  S.route = nr;
+  $$("[data-route]").forEach(a => {
+    const on = a.dataset.route === nr;
+    a.classList.toggle("is-on", on);
+    on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  });
+  document.title = `${ROUTES[nr].title} · Planner Unit Fisioterapi HTA`;
+  render();
+  if (changed) window.scrollTo(0, 0);
+}
+function render() {
+  closeSheet();
+  const el = $("#view");
+  if (S.failed && !S.ready && S.route !== "tetapan") {
+    el.innerHTML = `<div class="state state-empty"><p class="state-t">Data belum dapat dipaparkan.</p>
+      <p>Rujuk mesej di atas, kemudian cuba lagi.</p>
+      <div class="btn-row" style="justify-content:center"><button type="button" class="btn" data-act="refresh">${ICO.refresh}Cuba lagi</button></div></div>`;
+    return;
+  }
+  ROUTES[S.route].render(el);
+}
+
+/* ---------------------------- DATA ---------------------------- */
+async function load() {
+  if (S.loading) return; S.loading = true;
+  $("#btnRef").classList.add("is-spin");
+  try {
+    const data = await fetchTakwim();
+    const at = new Date().toISOString();
+    apply(data, at, true);
+    store.set("cache", { ...data, at });
+    banner();
+  } catch (err) {
+    console.warn("[Planner] gagal memuatkan:", err);
+    const c = store.get("cache");
+    if (c && !S.ready) apply(c, c.at, false);
+    if (S.ready) {
+      S.online = false; setSync();
+      banner("warn", "Tak dapat sambung ke Google Sheet. Paparan menggunakan data terakhir yang disimpan.");
+    } else {
+      banner("err", /lajur/.test(err.message)
+        ? `Format sheet berubah: ${esc(err.message)}. Semak nama header dalam Google Sheet.`
+        : `Data tak dapat dimuatkan. Pastikan Google Sheet dikongsi sebagai <b>Anyone with the link – Viewer</b> dan sambungan internet aktif.`);
+      S.failed = true;
+      $("#syncTxt").textContent = "Tiada sambungan"; $("#syncDot").className = "sync-dot is-off";
+      render();
+    }
+  } finally {
+    S.loading = false; $("#btnRef").classList.remove("is-spin");
+  }
+}
+
+function apply(data, at, online) {
+  const sig = JSON.stringify([data.events, data.hols]);
+  const changed = sig !== S.sig || !S.ready; S.sig = sig;
+  S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
+  if (S.year === null) {
+    const yrs = S.events.map(e => yOf(e.date));
+    S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();
+    const t = today(), saved = store.get("month");
+    S.month = t.getFullYear() === S.year ? t.getMonth() : (saved != null ? saved : 0);
+  }
+  S.cats = [...new Set(S.events.map(e => e.cat))].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b));
+  S.ready = true; S.failed = false;
+  setSync();
+  if (changed) render();
+}
+
+function setSync() {
+  const el = $("#syncTxt"), dot = $("#syncDot");
+  if (!S.last) return;
+  const d = new Date(S.last);
+  const tm = d.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
+  const dd = d.toLocaleDateString("ms-MY", { day: "numeric", month: "short" });
+  const isToday = ymd(d) === ymd(new Date());
+  el.textContent = S.online ? `Dikemas kini ${tm}` : `Luar talian · data ${isToday ? tm : dd + ", " + tm}`;
+  dot.className = "sync-dot " + (S.online ? "is-on" : "is-off");
+  $("#btnRef").title = S.online ? `Disegerakkan ${dd}, ${tm}. Tekan untuk muat semula.` : "Luar talian. Tekan untuk cuba lagi.";
+}
+
+function banner(type, html) {
+  const b = $("#banner");
+  if (!type) { b.hidden = true; b.innerHTML = ""; return; }
+  b.className = `banner banner-${type}`; b.innerHTML = html; b.hidden = false;
+}
+
+/* ---------------------------- TINDAKAN ---------------------------- */
+const ACT = {
+  "open":       el => openEvent(el.dataset.id),
+  "close":      () => closeSheet(),
+  "month":      el => setMonth(+el.dataset.m),
+  "month-prev": () => setMonth(S.month - 1),
+  "month-next": () => setMonth(S.month + 1),
+  "month-now":  () => setMonth(today().getMonth()),
+  "cal-view":   el => { S.calView = el.dataset.v; store.set("view", S.calView); S.sel = null; render(); },
+  "toggle-cat": el => { const k = el.dataset.c; S.off.has(k) ? S.off.delete(k) : S.off.add(k); store.set("off", [...S.off]); render(); },
+  "day":        el => clickDay(el.dataset.d),
+  "day-clear":  () => { S.sel = null; render(); },
+  "day-prev":   () => setDay(addDays(S.day || todayStr(), -1)),
+  "day-next":   () => setDay(addDays(S.day || todayStr(), 1)),
+  "day-today":  () => setDay(todayStr()),
+  "print":      () => window.print(),
+  "refresh":    () => load(),
+  "clear-cache":() => { if (confirm("Kosongkan data dan tetapan yang disimpan dalam peranti ini?")) { store.clearAll(); location.reload(); } }
+};
+
+document.addEventListener("click", ev => {
+  if (ev.target === $("#ov")) { closeSheet(); return; }
+  const el = ev.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) { if (el.tagName !== "INPUT") ev.preventDefault(); fn(el); }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeSheet(); return; }
+  if (sheetOpen()) { if (e.key === "Tab") trapFocus(e); return; }
+  if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const dir = e.key === "ArrowLeft" ? -1 : 1;
+  if (S.route === "kalendar") setMonth(S.month + dir);
+  else if (S.route === "hari-ini") setDay(addDays(S.day || todayStr(), dir));
+});
+function trapFocus(e) {
+  const f = $$("#sheet button, #sheet a[href]");
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+/* swipe kiri/kanan: tukar bulan (Kalendar) atau hari (Hari Ini) */
+let sx = null, sy = null;
+const viewEl = () => $("#view");
+document.addEventListener("touchstart", e => {
+  if (!viewEl().contains(e.target) || e.target.closest(".mstrip,.filters")) { sx = null; return; }
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const dir = dx < 0 ? 1 : -1;
+  if (S.route === "kalendar") setMonth(S.month + dir);
+  else if (S.route === "hari-ini") setDay(addDays(S.day || todayStr(), dir));
+}, { passive: true });
+
+let _rz;
+mq.addEventListener ? mq.addEventListener("change", () => S.ready && render()) : window.addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => S.ready && render(), 150); });
+
+window.addEventListener("hashchange", onRoute);
+$("#btnRef").addEventListener("click", () => load());
+setInterval(() => { if (document.visibilityState === "visible") load(); }, CONFIG.REFRESH_MIN * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+
+/* ---------------------------- MULA ---------------------------- */
+(function init() {
+  const q = new URLSearchParams(location.search);
+  S.demo = q.has("demo");
+  if (S.demo) {
+    store.prefix = "hta-planner-demo-";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("today") || "")) Clock.override = q.get("today");
+    document.documentElement.classList.add("is-demo");
+  }
+  S.off = new Set(store.get("off") || []);
+  S.calView = store.get("view") || (isWide() ? "cal" : "list");
+
+  const start = () => {
+    onRoute();
+    const c = store.get("cache");
+    if (c && c.events && c.events.length) apply(c, c.at, false); // papar cache dulu (laju)
+    load();
+  };
+  if (S.demo) {
+    const s = document.createElement("script");
+    s.src = "mock/mock.js";
+    s.onload = start;
+    s.onerror = () => { banner("err", "Fail mock/mock.js tidak dijumpai."); start(); };
+    document.head.appendChild(s);
+  } else start();
+})();
