@@ -115,12 +115,12 @@ Planner baca lajur **A hingga F** sahaja (`CUTI_STAF.RANGE = "A4:F"`). Jadual fo
 | KAWASAN | | INPATIENT, CDRC, WHU atau PPK. Dipaparkan dalam senarai yang bercuti |
 | TARIKH MULA CUTI | ✓ | |
 | TARIKH AKHIR CUTI | | Biar kosong untuk cuti sehari |
-| JENIS CUTI | | CUTI REHAT dipaparkan sebagai "Cuti Rehat". EL, MC AWAM, MC SWASTA, CMAK dan CTRK dipaparkan sebagai "Cuti" sahaja |
+| JENIS CUTI | | Semua jenis dipaparkan dengan nama sebenar (CUTI REHAT dipaparkan sebagai "Cuti Rehat"). Untuk sembunyikan sesuatu jenis, rujuk `SEMBUNYI_JENIS` |
 | STATUS HRMIS CUTI | | Tak dibaca oleh planner |
 
 - **Hari dikira:** hanya hari bekerja. Sabtu, Ahad dan cuti umum tak dikira.
 - **Kursus:** jenis yang mengandungi perkataan *kursus*, *tugas luar* atau *bengkel* dipaparkan sebagai "berkursus".
-- **Jenis tersembunyi:** senarai dalam `CUTI_STAF.SEMBUNYI_JENIS`. Tambah jenis baharu di situ kalau perlu disembunyikan.
+- **Jenis tersembunyi:** `CUTI_STAF.SEMBUNYI_JENIS` kosong buat masa ni, jadi semua jenis dipaparkan. Isi senarai tu, contohnya `["MC AWAM", "MC SWASTA"]`, kalau nak jenis tertentu dipaparkan sebagai "Cuti" sahaja.
 - **Privasi:** jangan tambah lajur sebab cuti dalam tab ni. Sheet dikongsi "Anyone with the link" (rujuk §3).
 
 ### `Tugasan Khas`

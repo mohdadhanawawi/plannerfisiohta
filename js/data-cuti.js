@@ -13,8 +13,8 @@ function cutiLabel(jenis) {
   if (!j) return "Cuti";
   const hide = (CONFIG.CUTI_STAF.SEMBUNYI_JENIS || []).map(x => x.toLowerCase().trim());
   if (hide.some(h => j.toLowerCase() === h || j.toLowerCase().startsWith(h + " "))) return "Cuti";
-  // "CUTI REHAT" -> "Cuti Rehat" (singkatan pendek kekal huruf besar)
-  return j === j.toUpperCase() && /[A-Z]{5}/.test(j) ? j.toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase()) : j;
+  // "CUTI REHAT" -> "Cuti Rehat"; singkatan (EL, MC AWAM, CMAK, CTRK) kekal seperti dalam sheet
+  return /^CUTI\s/.test(j) && j === j.toUpperCase() ? j.toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase()) : j;
 }
 
 function parseCuti(res) {
