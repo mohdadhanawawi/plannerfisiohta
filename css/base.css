@@ -223,3 +223,12 @@ svg { display: block; flex: none; }
   .only-lg { display: none !important; }
   .only-sm { display: block; }
 }
+
+/* =====================================================================
+   SKALA PAPARAN: besarkan keseluruhan UI supaya mudah dibaca
+   (zoom = tulisan, butang & ruang membesar sekata; cetak tidak terjejas)
+   ===================================================================== */
+@media screen and (max-width: 720px) { html { zoom: 1.08; } }
+@media screen and (min-width: 721px) { html { zoom: 1.12; } }
+@media screen and (min-width: 1500px) { html { zoom: 1.25; } }
+@media screen and (min-width: 1900px) { html { zoom: 1.4; } }

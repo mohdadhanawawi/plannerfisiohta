@@ -461,3 +461,5 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .wk-b.is-to { --cc: var(--c-timeoff); color: var(--c-timeoff); font-weight: 500; }
 @media print { .to-tag { display: flex !important; font-size: 7.5pt; } }
 .torow .hr-body { flex-direction: column; align-items: flex-start; gap: 1px; }
+
+@media screen and (max-width: 720px) { .oc-tag, .to-tag { display: none; } }
