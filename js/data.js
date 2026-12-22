@@ -8,7 +8,7 @@ const CATS = [
 ];
 const CAT_ORDER = ["cme", "mesy", "kursus", "sosial", "kluster", "lain"];
 function catOf(s) { s = s || ""; for (const c of CATS) if (c.test.test(s)) return c.k; return "lain"; }
-const catLabel = k => k === "khas" ? "Tugasan khas" : (CATS.find(c => c.k === k) || { label: "Lain-lain" }).label;
+const catLabel = k => k === "khas" ? "Tugasan khas" : k === "oncall" ? "Oncall" : (CATS.find(c => c.k === k) || { label: "Lain-lain" }).label;
 const cv  = k => `var(--c-${k})`;
 const cbg = k => `var(--c-${k}-bg)`;
 
@@ -123,12 +123,13 @@ function matchStaf(name, source) {
 async function fetchTakwim() {
   const C = CONFIG.TAKWIM;
   const soft = tab => err => { warn(tab, `tak dapat dibaca (${err.message})`); return null; };
-  const [tk, cme, cuti, stf, khs] = await Promise.all([
+  const [tk, cme, cuti, stf, khs, onc] = await Promise.all([
     gviz(C.SHEET_ID, C.TAB),
     gviz(C.SHEET_ID, C.TAB_CME, C.CME_RANGE).catch(soft(C.TAB_CME)),
     gviz(C.SHEET_ID, C.TAB_CUTI_UMUM).catch(soft(C.TAB_CUTI_UMUM)),
     C.TAB_STAF ? gviz(C.SHEET_ID, C.TAB_STAF).catch(soft(C.TAB_STAF)) : null,
-    CONFIG.TUGASAN_KHAS && CONFIG.TUGASAN_KHAS.TAB ? gviz(C.SHEET_ID, CONFIG.TUGASAN_KHAS.TAB).catch(soft(CONFIG.TUGASAN_KHAS.TAB)) : null
+    CONFIG.TUGASAN_KHAS && CONFIG.TUGASAN_KHAS.TAB ? gviz(C.SHEET_ID, CONFIG.TUGASAN_KHAS.TAB).catch(soft(CONFIG.TUGASAN_KHAS.TAB)) : null,
+    oncallOn() ? gviz(C.SHEET_ID, CONFIG.ONCALL.TAB, CONFIG.ONCALL.RANGE || "").catch(soft(CONFIG.ONCALL.TAB)) : null
   ]);
   // Nota: gviz memulangkan tab PERTAMA jika nama tab tiada — semakan header mengesan kes ini
   const safe = (fn, res, tab, fb) => { if (!res) return fb; try { return fn(res); } catch (e) { if (tab !== CONFIG.TUGASAN_KHAS.TAB) warn(tab, e.message); return fb; } };
@@ -137,6 +138,7 @@ async function fetchTakwim() {
     events: parseTakwim(tk, safe(parseCme, cme, C.TAB_CME, {})),
     hols: safe(parseHols, cuti, C.TAB_CUTI_UMUM, []),
     staf,                                  // null = tab Staf tiada / tak dapat dibaca
-    khas: safe(parseKhas, khs, CONFIG.TUGASAN_KHAS.TAB, null) // null = tab Tugasan Khas belum wujud
+    khas: safe(parseKhas, khs, CONFIG.TUGASAN_KHAS.TAB, null), // null = tab Tugasan Khas belum wujud
+    oncall: oncallOn() ? safe(parseOncall, onc, CONFIG.ONCALL.TAB, null) : null
   };
 }

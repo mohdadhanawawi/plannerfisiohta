@@ -190,6 +190,22 @@
   if (SC !== "notab") { SHEETS["CME 2027"] = CME; SHEETS["Cuti Umum WP KL 2027"] = CUTI; }
   if (SC !== "notab" && SC !== "nostaf") SHEETS["Staf"] = STAF;
   if (SC !== "notab" && SC !== "nokhas") SHEETS["Tugasan Khas"] = KHAS;
+  // Tab ONCALL: Sabtu/Ahad & cuti umum; NAMA PETUGAS ONCALL = nama penuh; CATATAN = staf pengganti
+  const ONCALL = [
+    ["BULAN","TARIKH","HARI","NAMA PETUGAS ONCALL","CATATAN"],
+    ["Februari","06/02/2027","Sabtu","Nur Amirah binti Zulkifli",""],
+    ["Februari","07/02/2027","Ahad","Nur Amirah binti Zulkifli",""],
+    ["Februari","08/02/2027","Isnin","Lim Khee Li",""],
+    ["Februari","13/02/2027","Sabtu","Siti Hajar binti Hassan",""],
+    ["Februari","14/02/2027","Ahad","Siti Hajar binti Hassan","Nur Izyan binti Kamal"],
+    ["Februari","20/02/2027","Sabtu","Preeshaa a/p Murugan",""],
+    ["Februari","21/02/2027","Ahad","Preeshaa a/p Murugan",""],
+    ["Februari","24/02/2027","Rabu","Siti Hajar binti Hassan",""],
+    ["Februari","27/02/2027","Sabtu","Ahmad Hafiz bin Yusof",""],
+    ["Februari","28/02/2027","Ahad","",""],
+    ["Mac","06/03/2027","Sabtu","",""]
+  ];
+  if (SC !== "notab" && SC !== "nooncall") SHEETS["ONCALL"] = ONCALL;
 
   window.MOCK_GVIZ = function (sheetId, sheet, range) {
     return new Promise((resolve, reject) => {

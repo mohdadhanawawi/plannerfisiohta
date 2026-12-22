@@ -22,7 +22,7 @@ function renderSettings(el) {
   const last = S.last ? new Date(S.last) : null;
   const when = last ? `${last.toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" })}, ${last.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" })}` : "—";
   const mod = (name, on, note) => `<li><span>${name}</span><span class="status ${on ? "is-on" : ""}">${on ? "Bersambung" : "Belum dihubungkan"}</span>${note ? `<small>${note}</small>` : ""}</li>`;
-  const cats = (S.cats.length ? S.cats : CAT_ORDER).concat(S.khas && S.khas.length ? ["khas"] : []);
+  const cats = (S.cats.length ? S.cats : CAT_ORDER).concat(S.khas && S.khas.length ? ["khas"] : [], S.oncall && S.oncall.list.length ? ["oncall"] : []);
 
   el.innerHTML = `
   <div class="page-head"><div class="ph-main"><h1 class="ph-title">Tetapan</h1><p class="ph-sub">Tetapan disimpan dalam peranti ini sahaja.</p></div></div>
@@ -66,6 +66,7 @@ function renderSettings(el) {
           ${mod("Senarai staf", !!S.staf, S.staf ? `${S.staf.filter(s => s.aktif).length} staf aktif` : `Tab "${esc(CONFIG.TAKWIM.TAB_STAF)}" tiada dalam Google Sheet takwim`)}
           ${mod("Cuti staf", !!S.cuti && !S.cutiErr, !cutiOn() ? "" : S.cutiErr ? "Sambungan gagal — paparan guna data terakhir" : S.cuti ? `${S.cuti.length} rekod` : "")}
           ${mod("Tugasan khas", !!S.khas, S.khas ? `${S.khas.length} rekod${khasApiOn() ? "" : " · panel admin belum disediakan"}` : `Tab "${esc(CONFIG.TUGASAN_KHAS.TAB)}" belum wujud`)}
+          ${mod("Jadual oncall", !!S.oncall, !oncallOn() ? "" : S.oncall ? (S.oncall.list.length ? `${S.oncall.list.length} daripada ${S.oncall.slots} tarikh diisi` : `${S.oncall.slots} tarikh, nama petugas belum diisi`) : `Tab "${esc(CONFIG.ONCALL.TAB)}" tiada atau header tidak sepadan`)}
           ${mod("Jadual kawasan klinikal", !!CONFIG.TUGASAN.SHEET_ID, "KIV")}
         </ul>
         <div class="btn-row">

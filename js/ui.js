@@ -44,10 +44,21 @@ function holHTML(h, opt = {}) {
   </div>`;
 }
 
-function mergedHTML(ev, hl, kh) {
+/* Baris oncall (senarai) */
+function ocRowHTML(o, opt = {}) {
+  const d = parseYmd(o.date);
+  return `<div class="ocrow${isMyOncall(o) ? " is-mine" : ""}">
+    ${opt.noDate ? "" : `<span class="hr-date"><b>${d.getDate()}</b><span>${HARI3[d.getDay()]}</span></span>`}
+    <span class="hr-body"><span class="hr-name">${ICO.phone}${esc(o.ringkas)}${isMyOncall(o) ? ` <span class="muted">(anda)</span>` : ""}</span>
+    <span class="hr-lbl">Oncall${o.asalR ? ` · menggantikan ${esc(o.asalR)}` : ""}</span></span>
+  </div>`;
+}
+
+function mergedHTML(ev, hl, kh, oc) {
   const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 })),
-    ...(kh || []).map(x => ({ d: x.d, h: khasItemHTML(x.k, { all: true, dateOf: x.d }) }))];
-  rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0));
+    ...(kh || []).map(x => ({ d: x.d, h: khasItemHTML(x.k, { all: true, dateOf: x.d }) })),
+    ...(oc || []).map(o => ({ d: o.date, h: ocRowHTML(o), oc: 1 }))];
+  rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0) || (b.oc || 0) - (a.oc || 0));
   return rows.map(x => x.h).join("");
 }
 
