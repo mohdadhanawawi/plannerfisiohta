@@ -99,6 +99,7 @@ function gridHTML(ev, hl) {
       ${kh.map(k => `<span class="ev ev-khas${isMine(k) ? " is-mine" : ""}" data-act="open-khas" data-id="${esc(k.id)}" title="${isMine(k) ? "Tugasan anda" : "Tugasan khas"}: ${esc(k.tajuk)} (${esc((k.staf || []).map(x => x.nama).join(", "))})">${esc(k.tajuk)}</span>`).join("")}
       ${es.map((e, i) => `<span class="ev${i >= 3 ? " ev-x" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
       ${es.length > 3 ? `<span class="ev-more">+${es.length - 3} lagi</span>` : ""}
+      ${mobileLabelsHTML(hs, es, kh, oc, to)}
       <span class="dots" aria-hidden="true">${oc.map(o => `<i class="dot-oc${isMyOncall(o) ? " is-mine" : ""}"></i>`).join("")}${to.length ? `<i class="dot-to${to.some(isMyTo) ? " is-mine" : ""}"></i>` : ""}${kh.map(() => `<i class="dot-khas"></i>`).join("")}${es.map(e => `<i style="background:${cv(e.cat)}"></i>`).join("")}</span>
     </button>`;
   }
@@ -116,6 +117,24 @@ function gridHTML(ev, hl) {
       <div class="list">${mergedHTML(ev, hl, khasInMonth(S.year, S.month), ocInMonth(), toInMonth()) || emptyHTML("Tiada aktiviti bulan ini.")}</div></div>`;
   }
   return `<div class="cal"><div class="dow">${dow}</div><div class="grid">${cells}</div></div>${panel}`;
+}
+
+/* Label ringkas dalam kotak kalendar phone (desktop guna cip penuh di atas).
+   Keutamaan: cuti umum, aktiviti unit, tugasan khas, oncall, time off. Maksimum 3 baris. */
+function mobileLabelsHTML(hs, es, kh, oc, to) {
+  const it = [
+    ...hs.map(h => ({ t: h.nama, c: "m-hol" })),
+    ...es.map(e => ({ t: e.aktiviti, s: `--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}` })),
+    ...kh.map(k => ({ t: k.tajuk, c: "m-khas" + (isMine(k) ? " is-mine" : "") })),
+    ...oc.map(o => ({ t: o.ringkas, c: "m-oc" + (isMyOncall(o) ? " is-mine" : "") })),
+    ...(to.length ? [{ t: to.length > 1 ? `${to.length} time off` : to[0].ringkas, c: "m-to" + (to.some(isMyTo) ? " is-mine" : "") }] : [])
+  ];
+  if (!it.length) return "";
+  // ringkaskan perkataan panjang yang kerap (ruang kotak phone ~50px); tajuk penuh dalam panel hari
+  const short = t => t.replace(/\bMesyuarat\b/gi, "Mesy.").replace(/\bJawatankuasa\b/gi, "JK");
+  it.forEach(x => { x.t = short(x.t); });
+  const show = it.length > 3 ? it.slice(0, 2) : it;
+  return `<span class="mlabels" aria-hidden="true">${show.map(x => `<span class="ml ${x.c || ""}"${x.s ? ` style="${x.s}"` : ""}>${esc(x.t)}</span>`).join("")}${it.length > 3 ? `<span class="ml-more">+${it.length - 2}</span>` : ""}</span>`;
 }
 
 function dayListHTML(ds, ev) {
