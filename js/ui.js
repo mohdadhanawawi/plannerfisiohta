@@ -114,7 +114,7 @@ function leaveListHTML(list, opt = {}) {
     <span class="pk-av sm${x.kind === "kursus" ? " is-k" : ""}" aria-hidden="true">${esc(initials(x.nama))}</span>
     <span class="lv-n">${esc(x.nama)}${x.key === (S.me && S.me.key) ? ` <span class="muted">(anda)</span>` : ""}</span>
     <span class="lv-t${x.kind === "kursus" ? " is-k" : ""}">${esc(x.label)}</span>
-    ${opt.range === false ? "" : `<span class="lv-r">${esc(cutiRange(x))}</span>`}
+    ${opt.range === false ? "" : `<span class="lv-r">${esc(cutiRange(x))}${x.kawasan ? ` · ${esc(x.kawasan)}` : ""}</span>`}
   </li>`).join("")}</ul>`;
 }
 function alertHTML(al) {

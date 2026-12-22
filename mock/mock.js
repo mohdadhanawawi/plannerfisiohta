@@ -132,7 +132,7 @@
     ["En Adha","22/02/2027","23/02/2027","Tugas Rasmi","Mesyuarat di JKWPKL"],
     [null,null,null,null,null]
   ];
-  if (SC !== "nocuti") { CONFIG.CUTI_STAF.SHEET_ID = "DEMO-CUTI"; CONFIG.CUTI_STAF.TAB = "Cuti Staf 2027"; }
+  if (SC !== "nocuti") { CONFIG.CUTI_STAF.SHEET_ID = "DEMO-CUTI"; CONFIG.CUTI_STAF.TAB = "Cuti Staf 2027"; CONFIG.CUTI_STAF.RANGE = ""; CONFIG.CUTI_STAF.SEMBUNYI_JENIS = ["Cuti Sakit", "Cuti Kecemasan"]; }
 
   // Tab "Tugasan Khas" (biasanya ditulis oleh Apps Script)
   const KHAS = [
