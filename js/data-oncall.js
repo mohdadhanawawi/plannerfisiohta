@@ -32,8 +32,8 @@ function indexOncall() {
   S.oncall.list.forEach(o => {
     const st = matchStaf(o.nama, tab), a = o.asal ? matchStaf(o.asal, tab) : null;
     o.key = st ? st.key : "?" + normName(o.nama);
-    o.ringkas = st ? st.ringkas : o.nama;
-    o.asalR = o.asal ? (a ? a.ringkas : o.asal) : "";
+    o.ringkas = st ? st.ringkas : shortName(o.nama);
+    o.asalR = o.asal ? (a ? a.ringkas : shortName(o.asal)) : "";
     (S.oncallBy[o.date] = S.oncallBy[o.date] || []).push(o);
   });
 }

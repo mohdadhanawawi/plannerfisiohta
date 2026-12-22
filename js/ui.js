@@ -221,7 +221,7 @@ function openPicker(firstTime) {
     <ul class="pick-list" id="pickList">${list.map(s => `
       <li data-q="${esc((s.key + " " + normName(s.penuh)).trim())}"><button type="button" class="pick${s.key === cur ? " is-cur" : ""}" data-act="pick-staf" data-k="${esc(s.key)}">
         <span class="pk-av" aria-hidden="true">${esc(initials(s.ringkas))}</span>
-        <span class="pk-body"><span class="pk-n">${esc(s.ringkas)}</span>${s.penuh || s.jawatan ? `<span class="pk-s">${esc([s.penuh, s.jawatan].filter(Boolean).join(" · "))}</span>` : ""}</span>
+        <span class="pk-body"><span class="pk-n">${esc(s.ringkas)}</span>${s.jawatan ? `<span class="pk-s">${esc(s.jawatan)}</span>` : ""}</span>
         ${s.key === cur ? `<span class="pk-cur">Dipilih</span>` : ""}
       </button></li>`).join("")}
     </ul>
