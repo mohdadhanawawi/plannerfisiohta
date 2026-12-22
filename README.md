@@ -138,6 +138,23 @@ Planner baca lajur **A hingga E** sahaja (`ONCALL.RANGE = "A4:E"`). Jadual "Bila
 - **Hari Ini:** notis "Anda bertugas oncall hari ini", dan kad **Oncall saya** untuk tarikh oncall akan datang.
 - **Unit:** kad **Jadual oncall** untuk 6 tarikh seterusnya.
 
+### Sheet TIMEOFF: tab `Rekod Time Off` (header di **baris 4**)
+Ni sheet berasingan, dan mesti dikongsi dengan tetapan *Anyone with the link → Viewer*. Planner baca lajur **A hingga H** sahaja (`TIMEOFF.RANGE = "A4:H"`). Lajur **Status** (baki KLM) dan **Catatan** tak dibaca langsung.
+
+| Lajur | Wajib | Nota |
+|---|---|---|
+| Nama Staf | ✓ | Dropdown nama penuh. Planner papar Nama Ringkas |
+| Tarikh Time Off | ✓ | |
+| Masa Mula, Masa Akhir | | Format hh:mm (24 jam) |
+| Jumlah Jam Diguna (perpuluhan) | | Kalau kosong, planner kira sendiri daripada masa mula dan masa akhir |
+
+> Baris 5 dalam tab ni ialah baris contoh. Padam atau ganti baris tu, kalau tak ia akan dipaparkan sebagai rekod sebenar.
+
+**Paparan time off:**
+- **Kalendar:** nama staf dipaparkan pada tarikh (maksimum 2, selebihnya "+N time off"). Ada penapis **Time off**.
+- **Hari Ini:** notis "Anda mengambil time off hari ini", lengkap dengan masa.
+- **Unit:** kad **Time off** untuk hari dipilih, dan lajur Time off dalam jadual minggu.
+
 ### `Tugasan Khas`
 Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
 

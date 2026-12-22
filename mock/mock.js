@@ -207,10 +207,22 @@
   ];
   if (SC !== "notab" && SC !== "nooncall") SHEETS["ONCALL"] = ONCALL;
 
+  // Sheet TIMEOFF (berasingan): nama penuh, masa sebagai teks hh:mm
+  const TIMEOFF = [
+    ["Bil","Nama Staf","Jawatan / Gred","Tarikh Time Off","Masa Mula","Masa Akhir","Jumlah Jam Diguna (jam:minit)","Jumlah Jam Diguna (perpuluhan)"],
+    ["1","Siti Hajar binti Hassan","Pegawai Fisioterapi U44","16/02/2027","14:00","16:30","2:30","2.5"],
+    ["2","Nur Izyan binti Kamal","Pegawai Fisioterapi U41","16/02/2027","08:00","09:00","1:00","1"],
+    ["3","Ahmad Hafiz bin Yusof","Juru Fisioterapi U29","16/02/2027","15:00","17:00","2:00","2"],
+    ["4","Farid bin Ismail","Pembantu Perawatan Kesihatan","18/02/2027","16:00","17:00","1:00",""],
+    [null,null,null,null,null,null,null,null]
+  ];
+  if (SC !== "notimeoff") { CONFIG.TIMEOFF.SHEET_ID = "DEMO-TIMEOFF"; CONFIG.TIMEOFF.RANGE = ""; }
+
   window.MOCK_GVIZ = function (sheetId, sheet, range) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (SC === "fail") return reject(new Error("network"));
+        if (sheetId === "DEMO-TIMEOFF") return resolve(table(TIMEOFF));
         if (sheetId === "DEMO-CUTI") return SC === "cutifail" ? reject(new Error("network")) : resolve(table(CUTI_STAF));
         // gviz sebenar: tab tiada -> pulangkan tab PERTAMA (bukan ralat)
         const rows = SHEETS[sheet] || SHEETS["Takwim 2027"];

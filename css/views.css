@@ -441,3 +441,23 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .wk-b.is-oc { --cc: var(--c-oncall); color: var(--c-oncall); font-weight: 500; }
 .up.is-mine .up-t { color: var(--c-oncall); }
 @media print { .oc-tag { display: flex !important; font-size: 7.5pt; } }
+
+/* =====================================================================
+   TIME OFF
+   ===================================================================== */
+.to-tag { display: flex; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.4; color: var(--c-timeoff); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.to-tag svg { width: 12px; height: 12px; flex: none; }
+.to-tag.is-mine { color: #fff; background: var(--c-timeoff); border-radius: 3px; padding: 1px 5px; font-weight: 500; }
+.to-tag.is-more { color: var(--ink-3); }
+.dots i.dot-to { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-timeoff); border-radius: 1px; }
+.dots i.dot-to.is-mine { background: var(--c-timeoff); }
+.torow { display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c-timeoff); border-radius: var(--r); font-size: 13.5px; }
+.torow .hr-date { color: var(--c-timeoff); }
+.torow .hr-name { display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); }
+.torow .hr-name svg { width: 14px; height: 14px; color: var(--c-timeoff); flex: none; }
+.torow.is-mine { background: var(--c-timeoff-bg); }
+.notice-to { background: var(--c-timeoff-bg); border-color: var(--c-timeoff-line); border-left-color: var(--c-timeoff); color: var(--c-timeoff); flex-wrap: nowrap; align-items: flex-start; }
+.notice-to svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.wk-b.is-to { --cc: var(--c-timeoff); color: var(--c-timeoff); font-weight: 500; }
+@media print { .to-tag { display: flex !important; font-size: 7.5pt; } }
+.torow .hr-body { flex-direction: column; align-items: flex-start; gap: 1px; }
