@@ -138,6 +138,23 @@ Planner baca lajur **A hingga E** sahaja (`ONCALL.RANGE = "A4:E"`). Jadual "Bila
 - **Hari Ini:** notis "Anda bertugas oncall hari ini", dan kad **Oncall saya** untuk tarikh oncall akan datang.
 - **Unit:** kad **Jadual oncall** untuk 6 tarikh seterusnya.
 
+### Tab `CME HTA 2027` (header di **baris 4**)
+Senarai staf yang menghadiri CME peringkat hospital. **Satu baris untuk seorang peserta.** Baris yang ada Tarikh, Masa dan Tajuk yang sama dikumpulkan sebagai satu sesi. Planner baca lajur **A hingga E** (`CME_HTA.RANGE = "A4:E"`). Lajur **Catatan** tak dibaca.
+
+| Lajur | Wajib | Nota |
+|---|---|---|
+| Tarikh | ✓ | Isi tarikh pada **setiap** baris peserta |
+| Masa | | Contoh: 8:00 - 9:00 pagi |
+| Tajuk CME | | Kalau kosong, sesi dipaparkan sebagai "CME HTA" |
+| Nama Peserta | ✓ | Dropdown nama penuh. Planner papar Nama Ringkas |
+
+Baris templat yang tiada nama peserta diabaikan.
+
+**Paparan CME HTA:**
+- **Kalendar:** "CME HTA · N staf" pada tarikh. Ada penapis **CME HTA**. Tekan tarikh untuk tengok tajuk, masa dan senarai peserta.
+- **Hari Ini:** notis "Anda menghadiri CME HTA hari ini", dan sesi tu juga keluar dalam kad Aktiviti unit dan Minggu ini.
+- **Unit:** sesi tu keluar dalam kad Aktiviti unit dan dalam jadual Minggu ini di unit.
+
 ### Sheet TIMEOFF: tab `Rekod Time Off` (header di **baris 4**)
 Ni sheet berasingan, dan mesti dikongsi dengan tetapan *Anyone with the link → Viewer*. Planner baca lajur **A hingga H** sahaja (`TIMEOFF.RANGE = "A4:H"`). Lajur **Status** (baki KLM) dan **Catatan** tak dibaca langsung.
 

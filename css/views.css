@@ -527,3 +527,26 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   .fit-cols .stats .st-l { width: 100%; }
   .fit-cols .stats .st-v { font-size: 21px; }
 }
+
+/* =====================================================================
+   CME HTA (peringkat hospital)
+   ===================================================================== */
+.ev.ev-ch { --cc: var(--c-cmehta); --ccbg: var(--c-cmehta-bg); color: var(--c-cmehta); font-weight: 500; }
+.ev.ev-ch.is-mine { background: var(--c-cmehta); color: #fff; }
+.chrow { display: flex; gap: 14px; align-items: flex-start; padding: 9px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c-cmehta); border-radius: var(--r); font-size: 13.5px; }
+.chrow .hr-date { color: var(--c-cmehta); }
+.chrow .hr-body { flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.chrow .hr-name { font-weight: 600; color: var(--ink); }
+.chrow.is-mine { background: var(--c-cmehta-bg); }
+.chrow.is-past { opacity: .7; }
+.ch-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12.5px; color: var(--ink-3); }
+.ch-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--c-cmehta); }
+.ch-tag svg, .ch-meta .it-time svg { width: 13px; height: 13px; }
+.ch-ppl { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+.notice-ch { background: var(--c-cmehta-bg); border-color: var(--c-cmehta-line); border-left-color: var(--c-cmehta); color: var(--c-cmehta); flex-wrap: nowrap; align-items: flex-start; }
+.notice-ch svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.wk-b.is-ch { --cc: var(--c-cmehta); color: var(--c-cmehta); font-weight: 500; }
+@media screen and (max-width: 720px) {
+  .ml.m-ch { --cc: var(--c-cmehta); --ccbg: var(--c-cmehta-bg); color: var(--c-cmehta); }
+  .ml.m-ch.is-mine { background: var(--c-cmehta); color: #fff; }
+}

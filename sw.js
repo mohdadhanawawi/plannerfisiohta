@@ -1,7 +1,7 @@
 /* Service worker: cache app shell sahaja (network-first).
    Data Google Sheet & Apps Script TIDAK pernah dicache di sini —
    data terakhir disimpan oleh app sendiri dalam localStorage. */
-const VERSION = "v9-2026-12-22";
+const VERSION = "v10-2026-12-22";
 const SHELL = "planner-shell-" + VERSION;
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
@@ -11,6 +11,7 @@ const FILES = [
   "./js/data-cuti.js",
   "./js/data-khas.js",
   "./js/data-oncall.js",
+  "./js/data-cmehta.js",
   "./js/data-timeoff.js",
   "./js/data.js",
   "./js/gviz.js",

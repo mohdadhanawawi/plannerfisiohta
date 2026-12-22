@@ -207,6 +207,19 @@
   ];
   if (SC !== "notab" && SC !== "nooncall") SHEETS["ONCALL"] = ONCALL;
 
+  // Tab CME HTA 2027: satu baris = seorang peserta; baris templat (tiada nama) diabaikan
+  const CMEHTA = [
+    ["Bil","Tarikh","Masa","Tajuk CME","Nama Peserta"],
+    [1,"16/02/2027","8:00 - 9:00 pagi","Pengurusan Sepsis di Wad","Siti Hajar binti Hassan"],
+    [2,"16/02/2027","8:00 - 9:00 pagi","Pengurusan Sepsis di Wad","Nur Izyan binti Kamal"],
+    [3,"16/02/2027","8:00 - 9:00 pagi","Pengurusan Sepsis di Wad","Farid bin Ismail"],
+    [4,"24/02/2027","8:00 - 9:00 pagi","","Ahmad Hafiz bin Yusof"],
+    [5,"","8:00 - 9:00 pagi","",""],
+    [6,"","8:00 - 9:00 pagi","",""]
+  ];
+  if (SC !== "notab") SHEETS["CME HTA 2027"] = CMEHTA;
+  CONFIG.CME_HTA.RANGE = "";
+
   // Sheet TIMEOFF (berasingan): nama penuh, masa sebagai teks hh:mm
   const TIMEOFF = [
     ["Bil","Nama Staf","Jawatan / Gred","Tarikh Time Off","Masa Mula","Masa Akhir","Jumlah Jam Diguna (jam:minit)","Jumlah Jam Diguna (perpuluhan)"],
