@@ -49,6 +49,7 @@ function render() {
     return;
   }
   ROUTES[S.route].render(el);
+  requestAnimationFrame(fitCols);
 }
 
 /* ---------------------------- DATA ---------------------------- */

@@ -64,7 +64,19 @@ function fitCal() {
   grid.style.gridAutoRows = h + "px";
   if (side) { side.style.maxHeight = Math.max(240, vh - (side.getBoundingClientRect().top + scrollY) / z - pad) + "px"; }
 }
-let _fc; addEventListener("resize", () => { clearTimeout(_fc); _fc = setTimeout(fitCal, 80); });
+/* PC: Hari Ini & Unit — dua lajur muat satu skrin; setiap lajur skrol sendiri bila kandungan panjang */
+function fitCols() {
+  const cols = $("#view > .cols") || $("#view .cols");
+  const wide = !matchMedia("(max-width: 1020px)").matches;
+  document.documentElement.classList.toggle("fit-cols", !!(cols && wide));
+  if (!cols) return;
+  const parts = [...cols.children].filter(c => c.matches(".col-main, .col-side"));
+  if (!wide) { parts.forEach(c => { c.style.maxHeight = ""; }); return; }
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const vh = innerHeight / z, pad = 16;
+  parts.forEach(c => { c.style.maxHeight = Math.max(260, vh - (c.getBoundingClientRect().top + scrollY) / z - pad) + "px"; });
+}
+let _fc; addEventListener("resize", () => { clearTimeout(_fc); _fc = setTimeout(() => { fitCal(); fitCols(); }, 80); });
 
 function monthStripHTML() {
   const t = today();

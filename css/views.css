@@ -506,3 +506,24 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   .filters { margin-top: 7px; }
   .dow div { padding: 5px 8px; }
 }
+
+/* PC: Hari Ini & Unit muat satu skrin (maxHeight lajur diset oleh fitCols) */
+@media screen and (min-width: 1021px) {
+  .fit-cols .main { padding-bottom: 0; min-height: 0; }
+  .fit-cols .foot { display: none; }
+  .fit-cols .cols > .col-main, .fit-cols .cols > .col-side { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 1px 4px 1px 1px; margin: -1px -4px -1px -1px; }
+}
+@media screen and (min-width: 1021px) and (max-height: 760px) {
+  .fit-cols .main { padding-top: 12px; }
+  .fit-cols .page-head { margin-bottom: 10px; }
+  .fit-cols .ph-title { font-size: 21px; }
+}
+/* PC lebar: kad "Minggu ini" ke lajur tengah (3 lajur) supaya lebih banyak muat tanpa skrol */
+@media screen and (min-width: 1280px) {
+  .fit-cols .cols > .col-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-content: start; align-items: start; }
+  .fit-cols .cols > .col-main > * { grid-column: 1; }
+  .fit-cols .cols > .col-main > :last-child { grid-column: 2; grid-row: 1 / span 20; }
+  .fit-cols .stats .stat { padding: 8px 16px; flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+  .fit-cols .stats .st-l { width: 100%; }
+  .fit-cols .stats .st-v { font-size: 21px; }
+}
