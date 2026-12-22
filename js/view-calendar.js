@@ -38,10 +38,33 @@ function renderCalendar(el) {
     <aside class="cal-side only-lg">${sideHTML(ev)}</aside>
   </div>`;
 
+  requestAnimationFrame(fitCal);
   // pusatkan bulan terpilih dalam jalur (tanpa skrol halaman)
   const strip = $(".mstrip", el), on = $(".mstrip .is-on", el);
   if (strip && on && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
 }
+
+/* PC: muatkan grid kalendar dalam satu skrin (tanpa skrol halaman).
+   Tinggi baris = ruang tinggal di bawah grid hingga bawah tetingkap. Phone tak terlibat. */
+function fitCal() {
+  const cal = $(".cal-layout .cal"), grid = cal && $(".grid", cal);
+  const side = $(".cal-side");
+  if (!grid || matchMedia("(max-width: 1020px)").matches) {
+    if (grid) grid.style.gridAutoRows = "";
+    if (side) side.style.maxHeight = "";
+    return;
+  }
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  // getBoundingClientRect (Chrome baharu) dalam px tetingkap; innerHeight juga — tukar ke px CSS
+  const vh = innerHeight / z;
+  const top = (grid.getBoundingClientRect().top + scrollY) / z;
+  const rows = Math.ceil(grid.children.length / 7);
+  const pad = 16;                                    // ruang bawah
+  const h = Math.max(56, Math.floor((vh - top - pad) / rows));
+  grid.style.gridAutoRows = h + "px";
+  if (side) { side.style.maxHeight = Math.max(240, vh - (side.getBoundingClientRect().top + scrollY) / z - pad) + "px"; }
+}
+let _fc; addEventListener("resize", () => { clearTimeout(_fc); _fc = setTimeout(fitCal, 80); });
 
 function monthStripHTML() {
   const t = today();

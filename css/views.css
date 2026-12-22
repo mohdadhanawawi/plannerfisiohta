@@ -488,3 +488,21 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   .ml-more { font-size: 9.5px; color: var(--ink-3); text-align: center; line-height: 1.2; }
 }
 @media print { .mlabels { display: none !important; } }
+
+/* PC: grid kalendar muat satu skrin (tinggi baris diset oleh fitCal) */
+@media screen and (min-width: 1021px) {
+  .cal-layout .day { min-height: 0; overflow: hidden; }
+  .cal-side { overflow-y: auto; scrollbar-width: thin; }
+  .main:has(.cal-layout .grid) { padding-bottom: 0; min-height: 0; }
+  .main:has(.cal-layout .grid) .foot { display: none; }
+}
+/* PC skrin rendah (cth laptop 1366x768): rapatkan bahagian atas kalendar */
+@media screen and (min-width: 1021px) and (max-height: 760px) {
+  .main:has(.cal-layout .grid) { padding-top: 12px; }
+  .main:has(.cal-layout .grid) .page-head { margin-bottom: 10px; }
+  .main:has(.cal-layout .grid) .ph-title { font-size: 21px; }
+  .main:has(.cal-layout .grid) .cal-top { margin-bottom: 10px; }
+  .ms { padding: 4px 2px 3px; }
+  .filters { margin-top: 7px; }
+  .dow div { padding: 5px 8px; }
+}
