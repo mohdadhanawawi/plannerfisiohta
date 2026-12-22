@@ -54,7 +54,7 @@ function renderUnit(el) {
       </section>` : ""}
       <section class="card">
         <div class="card-h"><h2>Aktiviti unit</h2><span class="card-c">${es.length || ""}</span></div>
-        <div class="card-b">${es.length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit.</p>`}</div>
+        <div class="card-b">${es.length || cmehtaOnDay(ds).length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}${cmehtaOnDay(ds).map(s => chRowHTML(s, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit.</p>`}</div>
       </section>
       ${S.khas ? `<section class="card"><div class="card-h"><h2>Tugasan khas</h2><span class="card-c">${kh.length || ""}</span></div>
         <div class="card-b">${kh.length ? `<div class="list">${kh.map(k => khasItemHTML(k, { noDate: true, all: true })).join("")}</div>` : `<p class="muted">Tiada tugasan khas.</p>`}</div></section>` : ""}
@@ -93,7 +93,7 @@ function unitWeekHTML(ds) {
   const rows = days.map(d => {
     const dd = parseYmd(d), hs = holsOn(d), es = eventsOn(d).filter(visible), lv = cutiOnDay(d), kh = khasOnDay(d), al = cutiAlert(d);
     const act = hs.length ? `<span class="txt-red">${esc(hs.map(h => h.nama).join(", "))}</span>`
-      : es.length ? es.map(e => `<span class="uw-ev" style="--cc:${cv(e.cat)}">${esc(e.aktiviti)}</span>`).join("") : `<span class="muted">—</span>`;
+      : es.length || cmehtaOnDay(d).length ? es.map(e => `<span class="uw-ev" style="--cc:${cv(e.cat)}">${esc(e.aktiviti)}</span>`).join("") + cmehtaOnDay(d).map(x => `<span class="uw-ev" style="--cc:var(--c-cmehta)">CME HTA · ${x.peserta.length} staf</span>`).join("") : `<span class="muted">—</span>`;
     return `<tr class="${d === ds ? "is-sel" : ""}${d === t ? " is-today" : ""}${d < t ? " is-past" : ""}" data-act="unit-go" data-d="${d}" tabindex="0">
       <th scope="row"><b>${dd.getDate()}</b> ${HARI3[dd.getDay()]}</th>
       <td><div class="uw-act">${act}</div></td>

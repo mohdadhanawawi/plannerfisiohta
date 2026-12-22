@@ -21,7 +21,7 @@ function renderToday(el) {
       ${myCardHTML(ds)}
       <section class="card">
         <div class="card-h"><h2>Aktiviti unit</h2><span class="card-c">${es.length || ""}</span></div>
-        <div class="card-b">${es.length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>
+        <div class="card-b">${es.length || cmehtaOnDay(ds).length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}${cmehtaOnDay(ds).map(s => chRowHTML(s, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>
       </section>
       ${myWeekHTML(ds)}
     </div>
@@ -55,6 +55,9 @@ function dayNoticesHTML(ds) {
   }
   myOncallOn(ds).forEach(o => {
     out += `<div class="notice notice-oc">${ICO.phone}<span><b>${ds === t ? "Anda bertugas oncall hari ini" : "Anda dijadualkan bertugas oncall"}</b>${o.asalR ? ` · menggantikan ${esc(o.asalR)}` : ""}</span></div>`;
+  });
+  myCmehtaOn(ds).forEach(s => {
+    out += `<div class="notice notice-ch">${ICO.users}<span><b>${ds === t ? "Anda menghadiri CME HTA hari ini" : "Anda dijadualkan menghadiri CME HTA"}</b>${s.masa ? " · " + esc(s.masa) : ""}${s.tajuk ? " · " + esc(s.tajuk) : ""}</span></div>`;
   });
   myTimeoffOn(ds).forEach(to => {
     out += `<div class="notice notice-to">${ICO.clock}<span><b>${ds === t ? "Anda mengambil time off hari ini" : "Anda dijadualkan time off"}</b>${toWhen(to) ? " · " + esc(toWhen(to)) : ""}</span></div>`;
@@ -90,6 +93,7 @@ function myWeekHTML(ds) {
     const bits = [];
     holsOn(d).forEach(h => bits.push(`<span class="wk-b is-hol">${esc(h.nama)}</span>`));
     myOncallOn(d).forEach(() => bits.push(`<span class="wk-b is-oc">Oncall</span>`));
+    myCmehtaOn(d).forEach(s => bits.push(`<span class="wk-b is-ch">CME HTA${s.masa ? " · " + esc(s.masa) : ""}${s.tajuk ? " · " + esc(s.tajuk) : ""}</span>`));
     myTimeoffOn(d).forEach(to => bits.push(`<span class="wk-b is-to">Time off${toWhen(to) ? " · " + esc(toWhen(to)) : ""}</span>`));
     const lv = myCuti(d);
     if (lv) bits.push(`<span class="wk-b is-lv">${esc(lv.kind === "kursus" ? "Berkursus" : "Bercuti")} · ${esc(lv.label)}</span>`);
