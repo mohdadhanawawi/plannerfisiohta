@@ -1,7 +1,7 @@
 /* =====================================================================
    MODUL CUTI STAF — sheet berasingan, diisi oleh admin/kerani.
    Aktif hanya jika CONFIG.CUTI_STAF.SHEET_ID diisi.
-   Lajur: Nama Staf, Tarikh Mula, Tarikh Tamat, Jenis Cuti
+   Lajur: Nama Staf, Kawasan, Tarikh Mula (Cuti), Tarikh Akhir/Tamat (Cuti), Jenis Cuti
    PRIVASI: lajur Catatan/sebab TIDAK dibaca langsung.
    ===================================================================== */
 const cutiOn = () => !!(CONFIG.CUTI_STAF && CONFIG.CUTI_STAF.SHEET_ID);
@@ -12,20 +12,23 @@ function cutiLabel(jenis) {
   const j = (jenis || "").trim();
   if (!j) return "Cuti";
   const hide = (CONFIG.CUTI_STAF.SEMBUNYI_JENIS || []).map(x => x.toLowerCase().trim());
-  if (hide.some(h => j.toLowerCase().startsWith(h))) return "Cuti";
-  return j;
+  if (hide.some(h => j.toLowerCase() === h || j.toLowerCase().startsWith(h + " "))) return "Cuti";
+  // "CUTI REHAT" -> "Cuti Rehat" (singkatan pendek kekal huruf besar)
+  return j === j.toUpperCase() && /[A-Z]{5}/.test(j) ? j.toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase()) : j;
 }
 
 function parseCuti(res) {
   const tab = CONFIG.CUTI_STAF.TAB || "Cuti Staf";
   requireCols(res, tab, ["nama", "tarikh mula"]);
   const recs = [];
+  // nombor baris sebenar dalam sheet (untuk amaran): baris header + 1
+  const hdr = +((CONFIG.CUTI_STAF.RANGE || "").match(/^[A-Z]+(\d+)/i) || [0, 1])[1];
   rowsOf(res).forEach((r, i) => {
     const nama = txt(pick(r, "nama staf", "nama"));
-    const mc = pick(r, "tarikh mula", "mula"), tc = pick(r, "tarikh tamat", "tamat", "hingga");
+    const mc = pick(r, "tarikh mula", "mula"), tc = pick(r, "tarikh tamat", "tarikh akhir", "tamat", "akhir", "hingga");
     const mula = dateOf(mc), tamat = dateOf(tc) || mula;
     if (!nama && !mula) return;
-    const row = i + 2;
+    const row = i + hdr + 1;
     if (!nama) { warn(tab, `baris ${row}: Nama Staf kosong`); return; }
     if (!mula) { warn(tab, `baris ${row} (${nama}): Tarikh Mula tak sah "${rawTxt(mc)}"`); return; }
     if (rawTxt(tc) && !dateOf(tc)) warn(tab, `baris ${row} (${nama}): Tarikh Tamat tak sah "${rawTxt(tc)}" — dianggap sehari`);
@@ -36,7 +39,7 @@ function parseCuti(res) {
     const half = /separuh|half|\b(pagi|petang)\b/.test(sesiTxt)
       ? (/petang/.test(sesiTxt) ? "petang" : /pagi/.test(sesiTxt) ? "pagi" : "separuh") : null;
     recs.push({
-      row, nama, mula: a, tamat: b,
+      row, nama, mula: a, tamat: b, kawasan: txt(pick(r, "kawasan")),
       kind: KURSUS_RE.test(jenis) ? "kursus" : "cuti",
       // separuh hari: label pendek (masa sesi dipaparkan berasingan)
       label: half && cutiLabel(jenis) !== "Cuti" && !KURSUS_RE.test(jenis) ? "Separuh hari" : cutiLabel(jenis), half
@@ -47,7 +50,7 @@ function parseCuti(res) {
 
 async function fetchCuti() {
   const C = CONFIG.CUTI_STAF;
-  const res = await gviz(C.SHEET_ID, C.TAB || "");
+  const res = await gviz(C.SHEET_ID, C.TAB || "", C.RANGE || "");
   return parseCuti(res);
 }
 
@@ -67,7 +70,7 @@ function indexCuti() {
         (byDay[ds] = byDay[ds] || []).push({
           key: st ? st.key : "?" + normName(rec.nama),
           nama: st ? st.ringkas : rec.nama,
-          known: !!st, kind: rec.kind, label: rec.label, half: rec.half,
+          known: !!st, kind: rec.kind, label: rec.label, half: rec.half, kawasan: rec.kawasan,
           mula: rec.mula, tamat: rec.tamat
         });
       }

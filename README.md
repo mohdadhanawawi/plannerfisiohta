@@ -38,7 +38,7 @@ Hanya fail ni yang perlu disentuh.
 | `TAKWIM.SHEET_ID` | ID Google Sheet takwim, iaitu bahagian antara `/d/` dan `/edit` dalam URL sheet |
 | `TAKWIM.TAB`, `TAB_CME`, `TAB_CUTI_UMUM`, `TAB_STAF` | Nama tab. Mesti **sama tepat** dengan nama tab dalam sheet |
 | `TAKWIM.CME_RANGE` | `A4:H`, sebab header tab CME berada di baris 4 |
-| `CUTI_STAF.SHEET_ID` / `TAB` | Sheet cuti staf (sheet berasingan). Biar kosong `""` kalau belum ada |
+| `CUTI_STAF.SHEET_ID` / `TAB` / `RANGE` | Rekod cuti staf: tab `CUTI` dalam sheet takwim, julat `A4:F`. Biar `SHEET_ID` kosong `""` untuk matikan modul cuti |
 | `CUTI_STAF.SEMBUNYI_JENIS` | Jenis cuti yang dipaparkan sebagai "Cuti" sahaja |
 | `TUGASAN_KHAS.API_URL` | URL web app Apps Script. Rujuk `apps-script/PASANG.md` |
 | `TUGASAN` | Jadual kawasan klinikal. **KIV**, biar kosong dulu |
@@ -106,25 +106,22 @@ Padanan nama abaikan gelaran (Pn, Puan, Cik, En, Encik, Dr, Hj, Hjh, Datin…), 
 
 Nama yang tak dapat dipadankan tetap dipaparkan, dan amaran keluar dalam console browser (F12).
 
-### Sheet cuti staf (sheet berasingan, diisi oleh admin atau kerani)
+### `CUTI` (header di **baris 4**, diisi oleh Penyelia Kawasan atau penyokong cuti)
+Planner baca lajur **A hingga F** sahaja (`CUTI_STAF.RANGE = "A4:F"`). Jadual formula di lajur H dan seterusnya tak dibaca.
+
 | Lajur | Wajib | Nota |
 |---|---|---|
-| Nama Staf | ✓ | Ikut Nama Ringkas dalam tab Staf |
-| Tarikh Mula | ✓ | |
-| Tarikh Tamat | | Biar kosong untuk cuti sehari |
-| Jenis Cuti | | Contohnya Cuti Rehat, Cuti Sakit, Kursus, Tugas Luar. Untuk cuti separuh hari, tulis `Separuh Hari (Pagi)` atau `(Petang)` |
-| Sesi | | Pilihan sahaja: Pagi atau Petang |
-| Catatan | | **Planner tak baca lajur ni langsung**. Tapi tetap jangan tulis sebab cuti di sini (rujuk §3) |
+| NAMA STAF | ✓ | Dropdown nama penuh dari tab Staf. Planner papar Nama Ringkas |
+| KAWASAN | | INPATIENT, CDRC, WHU atau PPK. Dipaparkan dalam senarai yang bercuti |
+| TARIKH MULA CUTI | ✓ | |
+| TARIKH AKHIR CUTI | | Biar kosong untuk cuti sehari |
+| JENIS CUTI | | CUTI REHAT dipaparkan sebagai "Cuti Rehat". EL, MC AWAM, MC SWASTA, CMAK dan CTRK dipaparkan sebagai "Cuti" sahaja |
+| STATUS HRMIS CUTI | | Tak dibaca oleh planner |
 
 - **Hari dikira:** hanya hari bekerja. Sabtu, Ahad dan cuti umum tak dikira.
 - **Kursus:** jenis yang mengandungi perkataan *kursus*, *tugas luar* atau *bengkel* dipaparkan sebagai "berkursus".
-- **Jenis tersembunyi:** jenis dalam `SEMBUNYI_JENIS` (default: Cuti Sakit dan Cuti Kecemasan) dipaparkan sebagai "Cuti" sahaja.
-
-**Cara sambung sheet cuti:**
-1. Kongsi sheet cuti dengan tetapan Anyone with the link → Viewer.
-2. Salin ID sheet ke `CUTI_STAF.SHEET_ID`.
-3. Isi nama tab dalam `CUTI_STAF.TAB`.
-4. Deploy semula.
+- **Jenis tersembunyi:** senarai dalam `CUTI_STAF.SEMBUNYI_JENIS`. Tambah jenis baharu di situ kalau perlu disembunyikan.
+- **Privasi:** jangan tambah lajur sebab cuti dalam tab ni. Sheet dikongsi "Anyone with the link" (rujuk §3).
 
 ### `Tugasan Khas`
 Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
