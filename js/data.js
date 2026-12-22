@@ -86,7 +86,7 @@ function parseStaf(res) {
   requireCols(res, tab, ["nama ringkas"]);
   const out = [], seen = new Set();
   rowsOf(res).forEach((r, i) => {
-    const ringkas = txt(pick(r, "nama ringkas"));
+    const ringkas = shortName(txt(pick(r, "nama ringkas")));
     if (!ringkas) return;
     const key = normName(ringkas);
     if (seen.has(key)) { warn(tab, `nama "${ringkas}" berulang (baris ${i + 2}) — diabaikan`); return; }
@@ -99,6 +99,16 @@ function parseStaf(res) {
     });
   });
   return out;
+}
+
+/* Nama ringkas untuk paparan: buang gelaran (Pn, En, Cik, Dr, Hj...) dan
+   potong pada bin/binti/a/p/a/l/@. Cth "Pn. Nurul Ashikin Binti Razali" -> "Nurul Ashikin". */
+function shortName(n) {
+  let s = String(n || "").replace(/\s+/g, " ").trim();
+  const T = /^(pn|puan|cik|en|encik|tn|tuan|dr|hj|hjh|haji|hajah|prof|ts|ir|datin|dato'?|datuk|sr)\.?\s+/i;
+  let prev; do { prev = s; s = s.replace(T, ""); } while (s !== prev);
+  s = s.split(/\s+(?:bin|binti|bt|bte|b\.|a\/l|a\/p|s\/o|d\/o)\s+|\s*@\s*/i)[0].trim();
+  return s || String(n || "").trim();
 }
 
 /* Cari staf ikut nama dalam sheet cuti/tugasan. Padanan tepat dulu, kemudian

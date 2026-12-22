@@ -69,7 +69,7 @@ function indexCuti() {
       if (!isWeekend(ds) && !holSet.has(ds)) {
         (byDay[ds] = byDay[ds] || []).push({
           key: st ? st.key : "?" + normName(rec.nama),
-          nama: st ? st.ringkas : rec.nama,
+          nama: st ? st.ringkas : shortName(rec.nama),
           known: !!st, kind: rec.kind, label: rec.label, half: rec.half, kawasan: rec.kawasan,
           mula: rec.mula, tamat: rec.tamat
         });

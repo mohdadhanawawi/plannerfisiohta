@@ -11,7 +11,7 @@ function meSettingsHTML() {
       <div class="btn-row"><button type="button" class="btn btn-primary" data-act="pick-open">Pilih nama</button></div>`;
   } else {
     body = `<div class="me-row"><span class="pk-av" aria-hidden="true">${esc(initials(S.me.ringkas))}</span>
-      <div><div class="me-n">${esc(S.me.ringkas)}</div>${S.me.penuh || S.me.jawatan ? `<div class="muted small">${esc([S.me.penuh, S.me.jawatan].filter(Boolean).join(" · "))}</div>` : ""}</div></div>
+      <div><div class="me-n">${esc(S.me.ringkas)}</div>${S.me.jawatan ? `<div class="muted small">${esc(S.me.jawatan)}</div>` : ""}</div></div>
       <div class="btn-row"><button type="button" class="btn" data-act="pick-open">Tukar nama</button>
       <button type="button" class="btn btn-ghost" data-act="pick-clear">Buang pilihan</button></div>`;
   }

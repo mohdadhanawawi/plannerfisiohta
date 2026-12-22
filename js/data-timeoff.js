@@ -49,7 +49,7 @@ function indexTimeoff() {
   S.timeoff.forEach(t => {
     const st = matchStaf(t.nama, tab);
     t.key = st ? st.key : "?" + normName(t.nama);
-    t.ringkas = st ? st.ringkas : t.nama;
+    t.ringkas = st ? st.ringkas : shortName(t.nama);
     (S.toBy[t.date] = S.toBy[t.date] || []).push(t);
   });
 }

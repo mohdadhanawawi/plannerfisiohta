@@ -35,7 +35,7 @@ function indexKhas() {
   S.khas.forEach(k => {
     k.staf = k.names.map(n => {
       const m = matchStaf(n, tab);
-      return m ? { key: m.key, nama: m.ringkas } : { key: "?" + normName(n), nama: n };
+      return m ? { key: m.key, nama: m.ringkas } : { key: "?" + normName(n), nama: shortName(n) };
     });
   });
 }
