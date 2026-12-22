@@ -67,6 +67,10 @@ function filtersHTML() {
     const on = !S.off.has("oncall");
     return `<button type="button" class="fchip${on ? "" : " is-off"}" data-act="toggle-cat" data-c="oncall" aria-pressed="${on}" style="--cc:var(--c-oncall)">
       <span class="fbox" aria-hidden="true"></span>Oncall</button>`;
+  })() : "") + (S.timeoff && S.timeoff.length ? (() => {
+    const on = !S.off.has("timeoff");
+    return `<button type="button" class="fchip${on ? "" : " is-off"}" data-act="toggle-cat" data-c="timeoff" aria-pressed="${on}" style="--cc:var(--c-timeoff)">
+      <span class="fbox" aria-hidden="true"></span>Time off</button>`;
   })() : "");
 }
 
@@ -80,20 +84,22 @@ function gridHTML(ev, hl) {
   for (let d = 1; d <= days; d++) {
     const ds = ymd(new Date(S.year, S.month, d));
     const es = ev.filter(e => e.date === ds), hs = holsOn(ds), kh = calKhasOn(ds), oc = oncallShown() ? oncallOnDay(ds) : [];
+    const to = timeoffShown() ? [...timeoffOnDay(ds)].sort((a, b) => isMyTo(b) - isMyTo(a)) : [];
     const lv = cutiOnDay(ds), al = lv.length ? cutiAlert(ds) : null;
     const cls = ["day", al ? "is-alert" : "",
       isWeekend(ds) ? "is-we" : "", ds === t ? "is-today" : "", ds < t ? "is-past" : "",
       hs.length ? "is-hol" : "", hs.some(h => h.tentative) ? "is-tent" : "", S.sel === ds ? "is-sel" : ""
     ].filter(Boolean).join(" ");
-    const lbl = `${d} ${BULAN[S.month]}${hs.length ? ", cuti umum " + hs.map(h => h.nama).join(", ") : ""}${es.length ? `, ${es.length} aktiviti` : ""}${kh.length ? `, ${kh.length} tugasan khas` : ""}${oc.length ? `, oncall ${oc.map(o => o.ringkas).join(", ")}` : ""}${lv.length ? `, ${lv.length} staf bercuti` : ""}`;
+    const lbl = `${d} ${BULAN[S.month]}${hs.length ? ", cuti umum " + hs.map(h => h.nama).join(", ") : ""}${es.length ? `, ${es.length} aktiviti` : ""}${kh.length ? `, ${kh.length} tugasan khas` : ""}${oc.length ? `, oncall ${oc.map(o => o.ringkas).join(", ")}` : ""}${to.length ? `, ${to.length} time off` : ""}${lv.length ? `, ${lv.length} staf bercuti` : ""}`;
     cells += `<button type="button" class="${cls}" data-act="day" data-d="${ds}" aria-label="${esc(lbl)}">
       <span class="d-top"><span class="dn">${d}</span>${lv.length ? `<span class="lv-b${al ? " is-alert" : ""}" title="${lv.length} staf bercuti / berkursus${al ? ` (${al.pct}%)` : ""}">${ICO.person}${lv.length}</span>` : ""}</span>
       ${hs.map(h => `<span class="hol-tag" title="${esc(h.nama)}${h.tentative ? " (belum disahkan)" : ""}">${esc(h.nama)}</span>`).join("")}
       ${oc.map(o => `<span class="oc-tag${isMyOncall(o) ? " is-mine" : ""}" title="Oncall: ${esc(oncallName(o))}">${ICO.phone}${esc(o.ringkas)}</span>`).join("")}
+      ${to.slice(0, 2).map(t => `<span class="to-tag${isMyTo(t) ? " is-mine" : ""}" title="Time off: ${esc(t.ringkas)} ${esc(toWhen(t))}">${ICO.clock}${esc(t.ringkas)}</span>`).join("")}${to.length > 2 ? `<span class="to-tag is-more">+${to.length - 2} time off</span>` : ""}
       ${kh.map(k => `<span class="ev ev-khas${isMine(k) ? " is-mine" : ""}" data-act="open-khas" data-id="${esc(k.id)}" title="${isMine(k) ? "Tugasan anda" : "Tugasan khas"}: ${esc(k.tajuk)} (${esc((k.staf || []).map(x => x.nama).join(", "))})">${esc(k.tajuk)}</span>`).join("")}
       ${es.map((e, i) => `<span class="ev${i >= 3 ? " ev-x" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
       ${es.length > 3 ? `<span class="ev-more">+${es.length - 3} lagi</span>` : ""}
-      <span class="dots" aria-hidden="true">${oc.map(o => `<i class="dot-oc${isMyOncall(o) ? " is-mine" : ""}"></i>`).join("")}${kh.map(() => `<i class="dot-khas"></i>`).join("")}${es.map(e => `<i style="background:${cv(e.cat)}"></i>`).join("")}</span>
+      <span class="dots" aria-hidden="true">${oc.map(o => `<i class="dot-oc${isMyOncall(o) ? " is-mine" : ""}"></i>`).join("")}${to.length ? `<i class="dot-to${to.some(isMyTo) ? " is-mine" : ""}"></i>` : ""}${kh.map(() => `<i class="dot-khas"></i>`).join("")}${es.map(e => `<i style="background:${cv(e.cat)}"></i>`).join("")}</span>
     </button>`;
   }
   const tail = (7 - (lead + days) % 7) % 7;
@@ -107,7 +113,7 @@ function gridHTML(ev, hl) {
     panel = `<div class="daypanel only-sm" id="daypanel"><h2 class="sec-t">${fmtDay(S.sel)}</h2>${dayListHTML(S.sel, ev)}</div>`;
   } else {
     panel = `<div class="daypanel only-sm"><h2 class="sec-t">Semua aktiviti bulan ini</h2>
-      <div class="list">${mergedHTML(ev, hl, khasInMonth(S.year, S.month), ocInMonth()) || emptyHTML("Tiada aktiviti bulan ini.")}</div></div>`;
+      <div class="list">${mergedHTML(ev, hl, khasInMonth(S.year, S.month), ocInMonth(), toInMonth()) || emptyHTML("Tiada aktiviti bulan ini.")}</div></div>`;
   }
   return `<div class="cal"><div class="dow">${dow}</div><div class="grid">${cells}</div></div>${panel}`;
 }
@@ -124,22 +130,27 @@ function dayListHTML(ds, ev) {
       ${leaveListHTML(lv, { empty: isWeekend(ds) || hs.length ? "Hari tidak bekerja." : "Tiada staf bercuti." })}`;
   }
   const oc = oncallShown() ? oncallOnDay(ds) : [];
+  const tos = timeoffShown() ? timeoffOnDay(ds) : [];
+  const toh = tos.length ? `<h3 class="sub-t">Time off <span class="muted">${tos.length}</span></h3><div class="list">${tos.map(t => toRowHTML(t, { noDate: true })).join("")}</div>` : "";
   const och = oc.length ? `<h3 class="sub-t">Oncall</h3><div class="list">${oc.map(o => ocRowHTML(o, { noDate: true })).join("")}</div>` : "";
-  return `<div class="list">${body || `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>${och}${khh}${lvh}`;
+  return `<div class="list">${body || `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>${och}${khh}${lvh}${toh}`;
 }
 
+function toInMonth() {
+  return timeoffShown() ? S.timeoff.filter(t => yOf(t.date) === S.year && mOf(t.date) === S.month) : [];
+}
 function ocInMonth() {
   return oncallShown() ? S.oncall.list.filter(o => yOf(o.date) === S.year && mOf(o.date) === S.month) : [];
 }
 
 function listViewHTML(ev, hl, total) {
-  const kh = khasInMonth(S.year, S.month), oc = ocInMonth();
-  if (!ev.length && !hl.length && !kh.length && !oc.length) {
+  const kh = khasInMonth(S.year, S.month), oc = ocInMonth(), to = toInMonth();
+  if (!ev.length && !hl.length && !kh.length && !oc.length && !to.length) {
     return total
       ? emptyHTML("Tiada aktiviti untuk kategori dipilih.", "Aktifkan semula penapis kategori di atas.")
       : emptyHTML("Tiada aktiviti dirancang.", `Takwim untuk bulan ${BULAN[S.month]} masih kosong.`);
   }
-  return `<div class="list">${mergedHTML(ev, hl, kh, oc)}</div>`;
+  return `<div class="list">${mergedHTML(ev, hl, kh, oc, to)}</div>`;
 }
 
 function sideHTML(ev) {
@@ -182,7 +193,7 @@ function setMonth(m) {
 function clickDay(ds) {
   if (isWide()) {
     const es = eventsOn(ds).filter(visible);
-    if (es.length === 1 && !holsOn(ds).length && !cutiOnDay(ds).length && !calKhasOn(ds).length && !(oncallShown() && oncallOnDay(ds).length)) { openEvent(es[0].id); return; }
+    if (es.length === 1 && !holsOn(ds).length && !cutiOnDay(ds).length && !calKhasOn(ds).length && !(oncallShown() && oncallOnDay(ds).length) && !(timeoffShown() && timeoffOnDay(ds).length)) { openEvent(es[0].id); return; }
   }
   S.sel = S.sel === ds ? null : ds;
   render();

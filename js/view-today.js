@@ -56,6 +56,9 @@ function dayNoticesHTML(ds) {
   myOncallOn(ds).forEach(o => {
     out += `<div class="notice notice-oc">${ICO.phone}<span><b>${ds === t ? "Anda bertugas oncall hari ini" : "Anda dijadualkan bertugas oncall"}</b>${o.asalR ? ` · menggantikan ${esc(o.asalR)}` : ""}</span></div>`;
   });
+  myTimeoffOn(ds).forEach(to => {
+    out += `<div class="notice notice-to">${ICO.clock}<span><b>${ds === t ? "Anda mengambil time off hari ini" : "Anda dijadualkan time off"}</b>${toWhen(to) ? " · " + esc(toWhen(to)) : ""}</span></div>`;
+  });
   const others = oncallOnDay(ds).filter(o => !isMyOncall(o));
   const ocTxt = others.length ? ` Petugas oncall: <b>${esc(others.map(oncallName).join(", "))}</b>.` : "";
   if (hs.length) {
@@ -87,6 +90,7 @@ function myWeekHTML(ds) {
     const bits = [];
     holsOn(d).forEach(h => bits.push(`<span class="wk-b is-hol">${esc(h.nama)}</span>`));
     myOncallOn(d).forEach(() => bits.push(`<span class="wk-b is-oc">Oncall</span>`));
+    myTimeoffOn(d).forEach(to => bits.push(`<span class="wk-b is-to">Time off${toWhen(to) ? " · " + esc(toWhen(to)) : ""}</span>`));
     const lv = myCuti(d);
     if (lv) bits.push(`<span class="wk-b is-lv">${esc(lv.kind === "kursus" ? "Berkursus" : "Bercuti")} · ${esc(lv.label)}</span>`);
     myKhasOn(d).forEach(k => bits.push(`<span class="wk-b is-khas">${esc(k.tajuk)}${k.masa ? ` · ${esc(k.masa)}` : ""}</span>`));

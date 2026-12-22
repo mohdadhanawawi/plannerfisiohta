@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {},
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false,
   year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
@@ -56,12 +56,15 @@ async function load() {
   if (S.loading) return; S.loading = true;
   $("#btnRef").classList.add("is-spin");
   try {
-    const [data, cuti] = await Promise.all([
+    const [data, cuti, to] = await Promise.all([
       fetchTakwim(),
-      cutiOn() ? fetchCuti().catch(e => { warn(CONFIG.CUTI_STAF.TAB || "Cuti Staf", `tak dapat dibaca (${e.message})`); return undefined; }) : null
+      cutiOn() ? fetchCuti().catch(e => { warn(CONFIG.CUTI_STAF.TAB || "Cuti Staf", `tak dapat dibaca (${e.message})`); return undefined; }) : null,
+      timeoffOn() ? fetchTimeoff().catch(e => { warn(CONFIG.TIMEOFF.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null
     ]);
     S.cutiErr = cuti === undefined;
     data.cuti = cuti === undefined ? S.cuti : cuti;   // gagal: kekalkan data cuti terakhir
+    S.toErr = to === undefined;
+    data.timeoff = to === undefined ? S.timeoff : to;
     const at = new Date().toISOString();
     apply(data, at, true);
     store.set("cache", { ...data, at });
@@ -87,7 +90,7 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
@@ -98,6 +101,8 @@ function apply(data, at, online) {
   indexKhas();
   S.oncall = data.oncall && Array.isArray(data.oncall.list) ? data.oncall : null;
   indexOncall();
+  S.timeoff = timeoffOn() && Array.isArray(data.timeoff) ? data.timeoff : null;
+  indexTimeoff();
   if (S.year === null) {
     const yrs = S.events.map(e => yOf(e.date));
     S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();

@@ -24,6 +24,8 @@ const CONFIG = {
   // Kosongkan API_URL = staf masih nampak tugasan, tetapi panel admin tidak aktif.
   // Jadual oncall: tab ONCALL dalam sheet takwim, header baris 4, lajur A-E
   ONCALL: { TAB: "ONCALL", RANGE: "A4:E" },
+  // Rekod time off: sheet TIMEOFF berasingan. Julat A4:H sahaja (Status & Catatan tidak dibaca)
+  TIMEOFF: { SHEET_ID: "17-PYAXfRbAi01hdM7f7UxIJj92ltTS6mSmyTFAQDQWc", TAB: "Rekod Time Off", RANGE: "A4:H" },
   TUGASAN_KHAS: { TAB: "Tugasan Khas", API_URL: "https://script.google.com/macros/s/AKfycbwmnpX_gWAESVC65reC5zajrb6uzi3HlNjt4CTbBqd49emOgYTsfptZ_sc2-oiftqfB/exec" },
   KAWASAN: ["INPATIENT", "CDRC", "WHU", "PPK"],
   AMBANG_CUTI_PERATUS: 30,

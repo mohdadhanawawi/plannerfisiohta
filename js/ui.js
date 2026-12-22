@@ -54,10 +54,11 @@ function ocRowHTML(o, opt = {}) {
   </div>`;
 }
 
-function mergedHTML(ev, hl, kh, oc) {
+function mergedHTML(ev, hl, kh, oc, to) {
   const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 })),
     ...(kh || []).map(x => ({ d: x.d, h: khasItemHTML(x.k, { all: true, dateOf: x.d }) })),
-    ...(oc || []).map(o => ({ d: o.date, h: ocRowHTML(o), oc: 1 }))];
+    ...(oc || []).map(o => ({ d: o.date, h: ocRowHTML(o), oc: 1 })),
+    ...(to || []).map(t => ({ d: t.date, h: toRowHTML(t) }))];
   rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0) || (b.oc || 0) - (a.oc || 0));
   return rows.map(x => x.h).join("");
 }

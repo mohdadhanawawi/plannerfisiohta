@@ -62,9 +62,19 @@ function renderUnit(el) {
     </div>
     <aside class="col-side">
       ${unitLeaveCardHTML(ds)}
+      ${unitTimeoffCardHTML(ds)}
       ${unitOncallCardHTML(ds)}
     </aside>
   </div>`;
+}
+
+/* Time off pada tarikh dipaparkan */
+function unitTimeoffCardHTML(ds) {
+  if (!timeoffOn() || (!S.timeoff && !S.toErr)) return "";
+  const list = timeoffOnDay(ds);
+  return `<section class="card"><div class="card-h"><h2>Time off</h2><span class="card-c">${list.length || ""}</span></div>
+    ${list.length ? `<div class="card-b"><div class="list">${list.map(t => toRowHTML(t, { noDate: true })).join("")}</div></div>` : `<p class="muted pad">Tiada time off.</p>`}
+    ${S.toErr ? `<div class="card-f txt-amber">Sambungan gagal: data time off mungkin tidak terkini.</div>` : ""}</section>`;
 }
 
 /* Jadual oncall akan datang (bermula tarikh dipaparkan) */
@@ -89,10 +99,11 @@ function unitWeekHTML(ds) {
       <td><div class="uw-act">${act}</div></td>
       ${S.cuti ? `<td class="num${al ? " is-alert" : ""}">${hs.length ? "—" : lv.length}${al ? ` <span class="uw-pct">${al.pct}%</span>` : ""}</td>` : ""}
       ${S.khas ? `<td class="num">${kh.length || "—"}</td>` : ""}
+      ${S.timeoff ? `<td class="num">${timeoffOnDay(d).length || "—"}</td>` : ""}
     </tr>`;
   }).join("");
   return `<section class="card"><div class="card-h"><h2>Minggu ini di unit</h2><span class="card-c">${weekTitle(days)}</span></div>
     <div class="tbl-wrap"><table class="uw">
-      <thead><tr><th scope="col">Hari</th><th scope="col">Aktiviti</th>${S.cuti ? `<th scope="col" class="num">Bercuti${n ? ` <span class="muted">/ ${n}</span>` : ""}</th>` : ""}${S.khas ? `<th scope="col" class="num">Tugasan khas</th>` : ""}</tr></thead>
+      <thead><tr><th scope="col">Hari</th><th scope="col">Aktiviti</th>${S.cuti ? `<th scope="col" class="num">Bercuti${n ? ` <span class="muted">/ ${n}</span>` : ""}</th>` : ""}${S.khas ? `<th scope="col" class="num">Tugasan khas</th>` : ""}${S.timeoff ? `<th scope="col" class="num">Time off</th>` : ""}</tr></thead>
       <tbody>${rows}</tbody></table></div></section>`;
 }
