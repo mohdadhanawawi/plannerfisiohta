@@ -123,6 +123,21 @@ Planner baca lajur **A hingga F** sahaja (`CUTI_STAF.RANGE = "A4:F"`). Jadual fo
 - **Jenis tersembunyi:** `CUTI_STAF.SEMBUNYI_JENIS` kosong buat masa ni, jadi semua jenis dipaparkan. Isi senarai tu, contohnya `["MC AWAM", "MC SWASTA"]`, kalau nak jenis tertentu dipaparkan sebagai "Cuti" sahaja.
 - **Privasi:** jangan tambah lajur sebab cuti dalam tab ni. Sheet dikongsi "Anyone with the link" (rujuk §3).
 
+### `ONCALL` (header di **baris 4**)
+Planner baca lajur **A hingga E** sahaja (`ONCALL.RANGE = "A4:E"`). Jadual "Bilangan Oncall" di lajur H dan seterusnya tak dibaca.
+
+| Lajur | Wajib | Nota |
+|---|---|---|
+| BULAN, HARI | | Formula. Tak dibaca, sebab hari dikira sendiri daripada tarikh |
+| TARIKH | ✓ | Sabtu, Ahad dan cuti umum |
+| NAMA PETUGAS ONCALL | ✓ | Dropdown nama penuh dari tab Staf. Kalau kosong, tarikh tu tak dipaparkan |
+| CATATAN | | Nama staf pengganti. Kalau diisi, pengganti dipaparkan sebagai petugas, dengan nota "menggantikan …" |
+
+**Paparan oncall:**
+- **Kalendar:** nama petugas dipaparkan pada setiap tarikh. Ada penapis **Oncall**.
+- **Hari Ini:** notis "Anda bertugas oncall hari ini", dan kad **Oncall saya** untuk tarikh oncall akan datang.
+- **Unit:** kad **Jadual oncall** untuk 6 tarikh seterusnya.
+
 ### `Tugasan Khas`
 Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
 

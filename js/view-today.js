@@ -27,6 +27,7 @@ function renderToday(el) {
     </div>
     <aside class="col-side">
       ${myUpcomingCardHTML(ds)}
+      ${myOncallCardHTML(ds)}
       <section class="card">
         <div class="card-h"><h2>Akan datang</h2><a class="card-link" href="#/kalendar">Kalendar</a></div>
         ${upcomingHTML(4)}
@@ -52,11 +53,16 @@ function dayNoticesHTML(ds) {
   if (mine) {
     out += `<div class="notice notice-blue">${ICO.person}<span><b>${ds === t ? "Anda" : "Anda dijadualkan"} ${mine.kind === "kursus" ? "berkursus / bertugas luar" : "bercuti"}${ds === t ? " hari ini" : ""}</b> · ${esc(mine.label)} · ${esc(cutiRange(mine))}</span></div>`;
   }
+  myOncallOn(ds).forEach(o => {
+    out += `<div class="notice notice-oc">${ICO.phone}<span><b>${ds === t ? "Anda bertugas oncall hari ini" : "Anda dijadualkan bertugas oncall"}</b>${o.asalR ? ` · menggantikan ${esc(o.asalR)}` : ""}</span></div>`;
+  });
+  const others = oncallOnDay(ds).filter(o => !isMyOncall(o));
+  const ocTxt = others.length ? ` Petugas oncall: <b>${esc(others.map(oncallName).join(", "))}</b>.` : "";
   if (hs.length) {
     out += hs.map(h => `<div class="notice notice-red${h.tentative ? " is-tentative" : ""}">
-      <b>Cuti umum${h.tentative ? " (belum disahkan)" : ""}</b><span>${esc(h.nama)}</span></div>`).join("");
-  } else if (isWeekend(ds)) {
-    out += `<div class="notice"><b>Hujung minggu</b><span>Tiada tugasan klinikal berjadual.</span></div>`;
+      <b>Cuti umum${h.tentative ? " (belum disahkan)" : ""}</b><span>${esc(h.nama)}${ocTxt}</span></div>`).join("");
+  } else if (isWeekend(ds) && !(myOncallOn(ds).length && !others.length)) {
+    out += `<div class="notice"><b>Hujung minggu</b><span>${ocTxt ? ocTxt.trim() : "Tiada tugasan klinikal berjadual."}</span></div>`;
   }
   return out;
 }
@@ -80,6 +86,7 @@ function myWeekHTML(ds) {
   const rows = days.map(d => {
     const bits = [];
     holsOn(d).forEach(h => bits.push(`<span class="wk-b is-hol">${esc(h.nama)}</span>`));
+    myOncallOn(d).forEach(() => bits.push(`<span class="wk-b is-oc">Oncall</span>`));
     const lv = myCuti(d);
     if (lv) bits.push(`<span class="wk-b is-lv">${esc(lv.kind === "kursus" ? "Berkursus" : "Bercuti")} · ${esc(lv.label)}</span>`);
     myKhasOn(d).forEach(k => bits.push(`<span class="wk-b is-khas">${esc(k.tajuk)}${k.masa ? ` · ${esc(k.masa)}` : ""}</span>`));
@@ -107,6 +114,14 @@ function myUpcomingCardHTML(ds) {
         ${k.masa || k.tempat ? `<span class="up-s">${esc([k.masa, k.tempat].filter(Boolean).join(" · "))}</span>` : ""}</span>
       </button></li>`;
     }).join("")}</ul></section>`;
+}
+
+/* Kad oncall saya akan datang */
+function myOncallCardHTML(ds) {
+  if (!S.me || !S.oncall || !S.oncall.list.length) return "";
+  const up = oncallFrom(addDays(ds, 1), 4, true);
+  return `<section class="card"><div class="card-h"><h2>Oncall saya</h2><span class="card-c">${up.length || ""}</span></div>
+    ${oncallListHTML(up, { mine: true, empty: "Tiada oncall dijadualkan untuk anda." })}</section>`;
 }
 
 /* Kad "Tugasan saya" — identiti staf + tugasan (tugasan disambung dalam fasa 4) */

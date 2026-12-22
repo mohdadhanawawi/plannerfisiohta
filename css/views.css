@@ -421,3 +421,23 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   .wk-row { padding: 10px 14px; }
   .uw th, .uw td { padding: 8px 10px; }
 }
+
+/* =====================================================================
+   ONCALL
+   ===================================================================== */
+.oc-tag { display: flex; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.4; color: var(--c-oncall); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.oc-tag svg { width: 12px; height: 12px; flex: none; }
+.oc-tag.is-mine { color: #fff; background: var(--c-oncall); border-radius: 3px; padding: 1px 5px; }
+.dots i.dot-oc { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-oncall); }
+.dots i.dot-oc.is-mine { background: var(--c-oncall); }
+.ocrow { display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c-oncall); border-radius: var(--r); font-size: 13.5px; }
+.ocrow .hr-date { color: var(--c-oncall); }
+.ocrow .hr-name { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.ocrow .hr-name svg { width: 14px; height: 14px; color: var(--c-oncall); flex: none; }
+.ocrow.is-mine { background: var(--c-oncall-bg); }
+.notice-oc { background: var(--c-oncall-bg); border-color: var(--c-oncall-line); border-left-color: var(--c-oncall); color: var(--c-oncall); flex-wrap: nowrap; align-items: flex-start; }
+.notice-oc svg, .notice-blue svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.notice-oc svg { color: var(--c-oncall); }
+.wk-b.is-oc { --cc: var(--c-oncall); color: var(--c-oncall); font-weight: 500; }
+.up.is-mine .up-t { color: var(--c-oncall); }
+@media print { .oc-tag { display: flex !important; font-size: 7.5pt; } }

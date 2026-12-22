@@ -38,6 +38,7 @@ function renderUnit(el) {
     <div class="ph-actions">${dayNavHTML(ds, "unit")}</div>
   </div>
   ${holsOn(ds).map(h => `<div class="notice notice-red${h.tentative ? " is-tentative" : ""}"><b>Cuti umum${h.tentative ? " (belum disahkan)" : ""}</b><span>${esc(h.nama)}</span></div>`).join("")}
+  ${oncallOnDay(ds).length ? `<div class="notice notice-oc">${ICO.phone}<span><b>Oncall:</b> ${esc(oncallOnDay(ds).map(oncallName).join(", "))}</span></div>` : ""}
   <div class="stats">
     ${stat("Staf aktif", n || "—", S.staf ? "" : "Tab Staf belum ada")}
     ${stat("Hadir (anggaran)", avail == null ? "—" : avail, avail == null ? (nonWork ? "Hari tidak bekerja" : !S.cuti ? "Rekod cuti belum dihubungkan" : "") : `${Math.round(avail / n * 100)}% staf`)}
@@ -61,8 +62,19 @@ function renderUnit(el) {
     </div>
     <aside class="col-side">
       ${unitLeaveCardHTML(ds)}
+      ${unitOncallCardHTML(ds)}
     </aside>
   </div>`;
+}
+
+/* Jadual oncall akan datang (bermula tarikh dipaparkan) */
+function unitOncallCardHTML(ds) {
+  if (!oncallOn()) return "";
+  if (!S.oncall) return `<section class="card"><div class="card-h"><h2>Jadual oncall</h2></div>
+    <div class="card-b"><p class="muted">Tab ${esc(CONFIG.ONCALL.TAB)} tak dapat dibaca.</p></div></section>`;
+  const up = oncallFrom(ds, 6);
+  return `<section class="card"><div class="card-h"><h2>Jadual oncall</h2><a class="card-link" href="#/kalendar">Kalendar</a></div>
+    ${oncallListHTML(up, { empty: S.oncall.list.length ? "Tiada oncall selepas tarikh ini." : "Nama petugas oncall belum diisi dalam tab " + esc(CONFIG.ONCALL.TAB) + "." })}</section>`;
 }
 
 /* Jadual minggu untuk Ketua Unit: aktiviti, bilangan bercuti, tugasan khas */
