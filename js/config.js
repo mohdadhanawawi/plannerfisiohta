@@ -14,10 +14,10 @@ const CONFIG = {
   // Kosongkan SHEET_ID = modul tidak aktif (tiada ralat dipaparkan)
   // Rekod cuti: tab CUTI dalam sheet takwim yang sama. Header di baris 4, lajur A-F sahaja
   // (lajur H dan seterusnya ialah jadual formula, tidak dibaca).
-  // SEMBUNYI_JENIS: dipaparkan sebagai "Cuti" sahaja (privasi).
+  // SEMBUNYI_JENIS: jenis yang dipaparkan sebagai "Cuti" sahaja (privasi).
   CUTI_STAF: {
     SHEET_ID: "1d6u5yUmVVSX27pSnJHGk_Xu-GeeDZUYYOhlbIKPbkhA", TAB: "CUTI", RANGE: "A4:F",
-    SEMBUNYI_JENIS: ["EL", "MC AWAM", "MC SWASTA", "CMAK", "CTRK", "Cuti Sakit", "Cuti Kecemasan"]
+    SEMBUNYI_JENIS: []   // kosong = semua jenis dipapar. Contoh: ["MC AWAM", "MC SWASTA", "EL"]
   },
   TUGASAN:   { SHEET_ID: "", TAB: "" },   // jadual kawasan klinikal (KIV)
   // Tugasan khas: tab dalam sheet takwim + URL web app Apps Script (apps-script/Code.gs)
