@@ -40,17 +40,17 @@ function renderSettings(el) {
     </section>
 
     </div>
-    <section class="card">
-      <div class="card-h"><h2>Kategori dipaparkan</h2></div>
+    ${isAdmin() ? `<section class="card">
+      <div class="card-h"><h2>Kategori dipaparkan</h2><span class="card-c">Admin</span></div>
       <div class="card-b">
-        <p class="muted small">Kategori yang dimatikan tidak akan dipaparkan dalam kalendar dan senarai.</p>
+        <p class="muted small">Kategori yang dimatikan disembunyikan dalam kalendar dan senarai pada peranti ini sahaja. Staf sentiasa nampak semua kategori.</p>
         <ul class="toggles">${cats.map(k => {
           const on = !S.off.has(k);
           return `<li><label class="tg" style="--cc:${cv(k)}"><span class="sw" style="background:${cv(k)}"></span><span class="tg-l">${esc(catLabel(k))}</span>
             <input type="checkbox" data-act="toggle-cat" data-c="${k}" ${on ? "checked" : ""}><span class="tg-ui" aria-hidden="true"></span></label></li>`;
         }).join("")}</ul>
       </div>
-    </section>
+    </section>` : ""}
 
     <section class="card">
       <div class="card-h"><h2>Sumber data</h2></div>

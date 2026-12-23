@@ -88,7 +88,12 @@ function monthStripHTML() {
   }).join("");
 }
 
+/* Staf: penapis jadi petunjuk warna sahaja (tak boleh dimatikan). Admin: boleh tapis. */
 function filtersHTML() {
+  const h = filtersHTML0();
+  return isAdmin() ? h : h.replace(/<button type="button" class="fchip[^"]*" data-act="toggle-cat" data-c="[^"]*" aria-pressed="[^"]*"/g, '<span class="fchip is-legend"').replace(/<\/button>/g, "</span>");
+}
+function filtersHTML0() {
   if (!S.cats.length) return "";
   return `<span class="f-lbl">Kategori</span>` + S.cats.map(k => {
     const on = !S.off.has(k);

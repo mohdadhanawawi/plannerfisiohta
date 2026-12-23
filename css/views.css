@@ -550,3 +550,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   .ml.m-ch { --cc: var(--c-cmehta); --ccbg: var(--c-cmehta-bg); color: var(--c-cmehta); }
   .ml.m-ch.is-mine { background: var(--c-cmehta); color: #fff; }
 }
+/* Staf: penapis sebagai petunjuk warna (tiada tanda semak) */
+.fchip.is-legend { cursor: default; }
+.fchip.is-legend .fbox { width: 10px; height: 10px; border-radius: 2px; }
+.fchip.is-legend .fbox::after { display: none; }
