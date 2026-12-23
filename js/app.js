@@ -170,7 +170,7 @@ const ACT = {
   "month-next": () => setMonth(S.month + 1),
   "month-now":  () => setMonth(today().getMonth()),
   "cal-view":   el => { S.calView = el.dataset.v; store.set("view", S.calView); S.sel = null; render(); },
-  "toggle-cat": el => { const k = el.dataset.c; S.off.has(k) ? S.off.delete(k) : S.off.add(k); store.set("off", [...S.off]); render(); },
+  "toggle-cat": el => { if (!isAdmin()) { render(); return; } const k = el.dataset.c; S.off.has(k) ? S.off.delete(k) : S.off.add(k); store.set("off", [...S.off]); render(); },
   "day":        el => clickDay(el.dataset.d),
   "day-clear":  () => { S.sel = null; render(); },
   "day-prev":   () => setDay(addDays(S.day || todayStr(), -1)),
@@ -186,7 +186,7 @@ const ACT = {
   "pick-open":  () => openPicker(false),
   "open-khas":  el => openKhas(el.dataset.id),
   "adm-del":    el => deleteKhas(el.dataset.id),
-  "adm-logout": () => { admPin.set(""); ADM.keep = false; render(); },
+  "adm-logout": () => { admPin.set(""); ADM.keep = false; syncOff(); render(); },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
   "pick-clear": () => clearStaf(),
@@ -264,7 +264,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
     if (/^\d{4}-\d{2}-\d{2}$/.test(q.get("today") || "")) Clock.override = q.get("today");
     document.documentElement.classList.add("is-demo");
   }
-  S.off = new Set(store.get("off") || []);
+  syncOff();                                   // staf: semua kategori sentiasa dipapar
   S.calView = store.get("view") || (isWide() ? "cal" : "list");
 
   const start = () => {

@@ -2,6 +2,9 @@
    PANEL ADMIN — cipta / padam tugasan khas (#/admin, dilindungi PIN)
    PIN disimpan dalam sessionStorage sahaja (hilang bila tab ditutup).
    ===================================================================== */
+// Admin = PIN sah dalam sesi ini. Hanya admin boleh sembunyikan kategori.
+const isAdmin = () => !!admPin.get();
+function syncOff() { S.off = new Set(isAdmin() ? (store.get("off") || []) : []); }
 const ADM = { keep: false, sel: new Set(), busy: false, showPast: false };
 const admPin = {
   get() { try { return sessionStorage.getItem("hta-admin-pin") || ""; } catch (e) { return ""; } },
@@ -97,7 +100,7 @@ function bindPin() {
     const pin = $("#pinIn").value.trim(), err = $("#pinErr"), btn = $("#pinBtn");
     if (!pin) return;
     btn.disabled = true; btn.textContent = "Menyemak…"; err.hidden = true;
-    try { await khasApi("ping", { pin }); admPin.set(pin); ADM.keep = false; render(); }
+    try { await khasApi("ping", { pin }); admPin.set(pin); ADM.keep = false; syncOff(); render(); }
     catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; btn.textContent = "Masuk"; }
   });
 }
@@ -192,7 +195,7 @@ async function submitKhas(ev) {
     toast("Tugasan disimpan.");
     setTimeout(load, 2500);
   } catch (e) {
-    if (/PIN/.test(e.message)) admPin.set("");
+    if (/PIN/.test(e.message)) { admPin.set(""); syncOff(); }
     err.textContent = e.message; err.hidden = false;
     if (!admPin.get()) { ADM.keep = false; setTimeout(render, 1200); }
   } finally {
@@ -211,7 +214,7 @@ async function deleteKhas(id) {
     toast("Tugasan dipadam.");
     setTimeout(load, 2500);
   } catch (e) {
-    if (/PIN/.test(e.message)) { admPin.set(""); ADM.keep = false; render(); }
+    if (/PIN/.test(e.message)) { admPin.set(""); ADM.keep = false; syncOff(); render(); }
     toast(e.message, true);
   }
 }
