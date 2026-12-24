@@ -554,3 +554,14 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .fchip.is-legend { cursor: default; }
 .fchip.is-legend .fbox { width: 10px; height: 10px; border-radius: 2px; }
 .fchip.is-legend .fbox::after { display: none; }
+
+/* Edit tugasan khas */
+.adm-btns { display: flex; gap: 2px; flex: none; }
+.adm-edit { color: var(--brand-2, var(--brand)); }
+.adm-list li.is-editing { background: var(--brand-tint, #e8eef5); box-shadow: inset 3px 0 0 var(--brand); }
+.adm-form.is-editing { box-shadow: 0 0 0 2px var(--brand); }
+.adm-form.is-editing #fHead::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-right: 8px; vertical-align: middle; }
+.att-cur { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); font-size: 13px; }
+.att-cur > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.att-cur svg { width: 14px; height: 14px; flex: none; }
+.att-cur a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

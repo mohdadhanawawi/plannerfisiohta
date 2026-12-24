@@ -192,6 +192,7 @@ const ACT = {
   "pick-open":  () => openPicker(false),
   "open-khas":  el => openKhas(el.dataset.id),
   "adm-del":    el => deleteKhas(el.dataset.id),
+  "adm-edit": el => startEditKhas(el.dataset.id),
   "adm-logout": () => { admPin.set(""); ADM.keep = false; render(); },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },

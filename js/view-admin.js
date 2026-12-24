@@ -17,7 +17,7 @@ async function saveHidden(next, prev) {
     if (/PIN/.test(e.message)) { admPin.set(""); render(); }
   }
 }
-const ADM = { keep: false, sel: new Set(), busy: false, showPast: false };
+const ADM = { keep: false, sel: new Set(), busy: false, showPast: false, editId: null, extra: {} };
 const admPin = {
   get() { try { return sessionStorage.getItem("hta-admin-pin") || ""; } catch (e) { return ""; } },
   set(v) { try { v ? sessionStorage.setItem("hta-admin-pin", v) : sessionStorage.removeItem("hta-admin-pin"); } catch (e) {} }
@@ -48,7 +48,7 @@ function renderAdmin(el) {
   el.innerHTML = head + `
   <div class="adm">
     <form class="card adm-form" id="admForm" novalidate>
-      <div class="card-h"><h2>Tugasan baharu</h2></div>
+      <div class="card-h"><h2 id="fHead">Tugasan baharu</h2></div>
       <div class="card-b">
         <div class="fld"><label for="fTajuk">Tajuk <span class="req">*</span></label>
           <input id="fTajuk" class="inp" maxlength="200" required placeholder="cth. Mesyuarat Jawatankuasa Kualiti HTA"></div>
@@ -75,6 +75,7 @@ function renderAdmin(el) {
         </div>
         <div class="fld"><label for="fCatatan">Catatan</label><textarea id="fCatatan" class="inp" rows="2" maxlength="500" placeholder="cth. Bawa laporan KPI suku tahun"></textarea></div>
         <div class="fld"><span class="lbl">Lampiran (jemputan / memo)</span>
+          <div class="att-cur" id="attCur" hidden></div>
           <label class="drop" id="drop"><input type="file" id="fFail" accept="application/pdf,image/jpeg,image/png">
             <span class="drop-t" id="dropT">Pilih fail PDF, JPG atau PNG <span class="muted">(maks ${10} MB)</span></span></label>
           <p class="hint">${ICO.alert}<span>Lampiran boleh dibuka oleh sesiapa yang ada pautan. <b>Jangan muat naik dokumen TERHAD/SULIT atau maklumat pesakit.</b></span></p>
@@ -82,7 +83,7 @@ function renderAdmin(el) {
         <p class="form-err" id="fErr" role="alert" hidden></p>
       </div>
       <div class="card-f adm-actions">
-        <button type="reset" class="btn btn-ghost">Kosongkan</button>
+        <button type="reset" class="btn btn-ghost" id="fReset">Kosongkan</button>
         <button type="submit" class="btn btn-primary" id="fSubmit">Simpan tugasan</button>
       </div>
     </form>
@@ -122,13 +123,16 @@ function admListHTML() {
   const all = (S.khas || []).filter(k => ADM.showPast || k.tamat >= t);
   if (!S.khas) return `<p class="muted pad">Tab "${esc(CONFIG.TUGASAN_KHAS.TAB)}" belum wujud. Ia akan dicipta automatik selepas tugasan pertama disimpan.</p>`;
   if (!all.length) return `<p class="muted pad">${S.khas.length ? "Tiada tugasan akan datang." : "Belum ada tugasan."}</p>`;
-  return `<ul class="adm-list">${all.map(k => `<li class="${k.tamat < t ? "is-past" : ""}">
+  return `<ul class="adm-list">${all.map(k => `<li class="${k.tamat < t ? "is-past" : ""}${k.id === ADM.editId ? " is-editing" : ""}">
     <button type="button" class="adm-it" data-act="open-khas" data-id="${esc(k.id)}">
       <span class="adm-d">${esc(khasWhen(k))}</span>
       <span class="adm-t">${esc(k.tajuk)}${k.lampiran ? ` <span class="att">${ICO.clip}</span>` : ""}</span>
       <span class="adm-s">${esc(k.staf ? k.staf.map(x => x.nama).join(", ") : k.names.join(", "))}</span>
     </button>
-    <button type="button" class="btn btn-ghost btn-sm adm-del" data-act="adm-del" data-id="${esc(k.id)}" aria-label="Padam ${esc(k.tajuk)}">Padam</button>
+    <span class="adm-btns">
+      <button type="button" class="btn btn-ghost btn-sm adm-edit" data-act="adm-edit" data-id="${esc(k.id)}" aria-label="Edit ${esc(k.tajuk)}">Edit</button>
+      <button type="button" class="btn btn-ghost btn-sm adm-del" data-act="adm-del" data-id="${esc(k.id)}" aria-label="Padam ${esc(k.tajuk)}">Padam</button>
+    </span>
   </li>`).join("")}</ul>`;
 }
 
@@ -136,7 +140,7 @@ function bindAdminForm() {
   const f = $("#admForm"), list = $("#stfList"), q = $("#stfQ");
   const syncSel = () => {
     const box = $("#stfSel");
-    const names = [...ADM.sel].map(k => (S.staf.find(s => s.key === k) || { ringkas: k }).ringkas);
+    const names = [...ADM.sel].map(selName);
     box.innerHTML = names.length
       ? `<span class="muted small">${names.length} dipilih:</span>` + [...ADM.sel].map((k, i) => `<button type="button" class="tok" data-k="${esc(k)}" aria-label="Buang ${esc(names[i])}">${esc(names[i])}<span aria-hidden="true">×</span></button>`).join("")
       : `<span class="muted small">Belum ada staf dipilih.</span>`;
@@ -165,9 +169,11 @@ function bindAdminForm() {
   });
   $("#admPast").addEventListener("change", e => { ADM.showPast = e.target.checked; $("#admList").innerHTML = admListHTML(); });
   f.addEventListener("reset", () => setTimeout(() => {
-    ADM.sel.clear(); $$("input[type=checkbox]", list).forEach(c => c.checked = false); syncSel();
+    ADM.sel.clear(); ADM.extra = {}; $$("input[type=checkbox]", list).forEach(c => c.checked = false); syncSel();
     $("#fFail").dispatchEvent(new Event("change")); $("#fErr").hidden = true;
+    setEditMode(null);
   }));
+  ADM.syncSel = syncSel;
   f.addEventListener("input", () => { $("#fErr").hidden = true; });
   list.addEventListener("change", () => { $("#fErr").hidden = true; });
   f.addEventListener("submit", submitKhas);
@@ -180,7 +186,8 @@ async function submitKhas(ev) {
   const v = id => $(id).value.trim();
   const data = { tajuk: v("#fTajuk"), tarikh: v("#fTarikh"), tamat: v("#fTamat"), masa: v("#fMasa"), tempat: v("#fTempat"),
     catatan: v("#fCatatan"), oleh: S.me ? S.me.ringkas : "",
-    staf: [...ADM.sel].map(k => (S.staf.find(s => s.key === k) || { ringkas: k }).ringkas) };
+    staf: [...ADM.sel].map(selName) };
+  const editId = ADM.editId, buang = !!($("#attDel") && $("#attDel").checked);
   const fail = $("#fFail").files[0];
   const problems = [];
   if (!data.tajuk) problems.push("Tajuk wajib diisi.");
@@ -195,24 +202,66 @@ async function submitKhas(ev) {
   ADM.busy = true; btn.disabled = true; btn.textContent = fail ? "Memuat naik…" : "Menyimpan…";
   try {
     const file = fail ? await readFileB64(fail) : null;
-    const r = await khasApi("create", { pin: admPin.get(), data, file });
+    const r = editId
+      ? await khasApi("update", { pin: admPin.get(), id: editId, data, file, buang })
+      : await khasApi("create", { pin: admPin.get(), data, file });
     // papar segera; data penuh dimuat semula sebentar lagi
     S.khas = S.khas || [];
-    S.khas.push({ id: r.id, mula: data.tarikh, tamat: data.tamat || data.tarikh, masa: data.masa, tajuk: data.tajuk, tempat: data.tempat,
-      names: data.staf, lampiran: r.lampiran || "", fail: r.fail || "", catatan: data.catatan, oleh: data.oleh });
+    const old = editId ? S.khas.find(x => x.id === editId) : null;
+    const rec = { id: r.id || editId, mula: data.tarikh, tamat: data.tamat || data.tarikh, masa: data.masa, tajuk: data.tajuk, tempat: data.tempat,
+      names: data.staf, lampiran: r.lampiran || "", fail: r.fail || "", catatan: data.catatan, oleh: old ? old.oleh : data.oleh };
+    if (old) Object.assign(old, rec); else S.khas.push(rec);
     S.khas.sort((x, y) => x.mula.localeCompare(y.mula));
     indexKhas();
     $("#admForm").reset();
     $("#admList").innerHTML = admListHTML();
-    toast("Tugasan disimpan.");
+    toast(editId ? "Perubahan disimpan." : "Tugasan disimpan.");
     setTimeout(load, 2500);
   } catch (e) {
     if (/PIN/.test(e.message)) admPin.set("");
-    err.textContent = e.message; err.hidden = false;
+    err.textContent = /Tindakan tidak sah/.test(e.message) ? "Apps Script perlu dikemas kini (deploy versi baharu) sebelum tugasan boleh diedit." : e.message; err.hidden = false;
     if (!admPin.get()) { ADM.keep = false; setTimeout(render, 1200); }
   } finally {
-    ADM.busy = false; btn.disabled = false; btn.textContent = "Simpan tugasan";
+    ADM.busy = false; btn.disabled = false; btn.textContent = ADM.editId ? "Simpan perubahan" : "Simpan tugasan";
   }
+}
+
+/* ---------- Edit tugasan ---------- */
+const selName = k => (S.staf.find(s => s.key === k) || { ringkas: ADM.extra[k] || k }).ringkas;
+
+function setEditMode(k) {
+  ADM.editId = k ? k.id : null;
+  $("#fHead").textContent = k ? "Edit tugasan" : "Tugasan baharu";
+  $("#fSubmit").textContent = k ? "Simpan perubahan" : "Simpan tugasan";
+  $("#fReset").textContent = k ? "Batal edit" : "Kosongkan";
+  $("#admForm").classList.toggle("is-editing", !!k);
+  const cur = $("#attCur");
+  if (k && k.lampiran) {
+    cur.innerHTML = `<span>${ICO.clip}Lampiran sedia ada: <a href="${esc(k.lampiran)}" target="_blank" rel="noopener">${esc(k.fail || "Buka lampiran")}</a></span>
+      <label class="mini-tg"><input type="checkbox" id="attDel"> Buang lampiran</label>`;
+    cur.hidden = false;
+  } else { cur.innerHTML = ""; cur.hidden = true; }
+  $("#dropT").innerHTML = k && k.lampiran ? `Pilih fail baharu untuk <b>ganti</b> lampiran <span class="muted">(PDF, JPG atau PNG, maks 10 MB)</span>` : `Pilih fail PDF, JPG atau PNG <span class="muted">(maks 10 MB)</span>`;
+  $("#admList").innerHTML = admListHTML();
+}
+
+function startEditKhas(id) {
+  const k = (S.khas || []).find(x => x.id === id), f = $("#admForm");
+  if (!k || !f) return;
+  closeSheet();
+  f.reset();
+  setTimeout(() => {
+    $("#fTajuk").value = k.tajuk || ""; $("#fTarikh").value = k.mula || "";
+    $("#fTamat").value = k.tamat && k.tamat !== k.mula ? k.tamat : "";
+    $("#fMasa").value = k.masa || ""; $("#fTempat").value = k.tempat || ""; $("#fCatatan").value = k.catatan || "";
+    ADM.sel = new Set(); ADM.extra = {};
+    (k.staf || []).forEach(x => { ADM.sel.add(x.key); if (x.key[0] === "?") ADM.extra[x.key] = x.nama; });
+    $$("#stfList input[type=checkbox]").forEach(c => { c.checked = ADM.sel.has(c.value); });
+    ADM.syncSel();
+    setEditMode(k);
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#fTajuk").focus({ preventScroll: true });
+  }, 0);
 }
 
 async function deleteKhas(id) {

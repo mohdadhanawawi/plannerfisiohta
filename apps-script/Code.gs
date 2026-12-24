@@ -38,6 +38,7 @@ function doPost(e) {
       case "ping":   out = { ok: true }; break;
       case "create": out = withLock_(function () { return create_(req.data || {}, req.file); }); break;
       case "delete": out = withLock_(function () { return remove_(String(req.id || "")); }); break;
+      case "update": out = withLock_(function () { return update_(String(req.id || ""), req.data || {}, req.file, !!req.buang); }); break;
       case "settings": out = withLock_(function () { return settings_(req.sembunyi); }); break;
       default: throw new Error("Tindakan tidak sah.");
     }
@@ -127,7 +128,8 @@ function toDate_(s) {
   return Utilities.parseDate(m[1] + "-" + m[2] + "-" + m[3] + " 12:00", tz, "yyyy-MM-dd HH:mm");
 }
 
-function create_(d, file) {
+// Semak & bersihkan medan borang (dikongsi create_ dan update_)
+function fields_(d) {
   var tajuk = clean_(d.tajuk, 200);
   var mula = toDate_(d.tarikh);
   var tamat = d.tamat ? toDate_(d.tamat) : null;
@@ -137,26 +139,55 @@ function create_(d, file) {
   if (tamat && tamat < mula) throw new Error("Tarikh tamat sebelum tarikh mula.");
   if (!staf.length) throw new Error("Pilih sekurang-kurangnya seorang staf.");
   if (staf.length > 150) throw new Error("Terlalu ramai staf dipilih.");
+  return { tajuk: tajuk, mula: mula, tamat: tamat, staf: staf };
+}
 
-  var url = "", fname = "";
-  if (file && file.b64) {
-    var mime = String(file.mime || "");
-    if (CFG.MIME_OK.indexOf(mime) < 0) throw new Error("Jenis fail tidak dibenarkan. Guna PDF, JPG atau PNG.");
-    var bytes = Utilities.base64Decode(file.b64);
-    if (bytes.length > CFG.MAX_MB * 1024 * 1024) throw new Error("Fail melebihi " + CFG.MAX_MB + " MB.");
-    fname = clean_(file.name, 120).replace(/[\\/:*?"<>|]/g, "_") || "lampiran";
-    var stamp = Utilities.formatDate(mula, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), "yyyyMMdd");
-    var f = folder_().createFile(Utilities.newBlob(bytes, mime, stamp + " - " + fname));
-    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    url = f.getUrl();
-  }
+// Muat naik lampiran ke folder Drive; pulangkan { url, fname }
+function upload_(file, mula) {
+  var mime = String(file.mime || "");
+  if (CFG.MIME_OK.indexOf(mime) < 0) throw new Error("Jenis fail tidak dibenarkan. Guna PDF, JPG atau PNG.");
+  var bytes = Utilities.base64Decode(file.b64);
+  if (bytes.length > CFG.MAX_MB * 1024 * 1024) throw new Error("Fail melebihi " + CFG.MAX_MB + " MB.");
+  var fname = clean_(file.name, 120).replace(/[\\/:*?"<>|]/g, "_") || "lampiran";
+  var stamp = Utilities.formatDate(mula, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), "yyyyMMdd");
+  var f = folder_().createFile(Utilities.newBlob(bytes, mime, stamp + " - " + fname));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { url: f.getUrl(), fname: fname };
+}
 
+function trashFile_(url) {
+  var m = String(url || "").match(/\/d\/([\w-]+)/);
+  if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) {} }
+}
+
+function create_(d, file) {
+  var v = fields_(d);
+  var up = file && file.b64 ? upload_(file, v.mula) : { url: "", fname: "" };
   var id = "K" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyMMddHHmmss") + Math.floor(Math.random() * 90 + 10);
-  var row = [id, mula, tamat || "", clean_(d.masa, 60), tajuk, clean_(d.tempat, 200), staf.join(", "),
-             url, fname, clean_(d.catatan, 500), clean_(d.oleh, 80), new Date()];
-  var sh = sheet_();
-  sh.appendRow(row);
-  return { ok: true, id: id, lampiran: url, fail: fname };
+  var row = [id, v.mula, v.tamat || "", clean_(d.masa, 60), v.tajuk, clean_(d.tempat, 200), v.staf.join(", "),
+             up.url, up.fname, clean_(d.catatan, 500), clean_(d.oleh, 80), new Date()];
+  sheet_().appendRow(row);
+  return { ok: true, id: id, lampiran: up.url, fail: up.fname };
+}
+
+// Kemas kini tugasan sedia ada. Lampiran: fail baharu = ganti; buang = padam; selain itu kekal.
+// "Dicipta Oleh" dan "Dicipta Pada" tidak diubah.
+function update_(id, d, file, buang) {
+  if (!id) throw new Error("ID tiada.");
+  var v = fields_(d);
+  var sh = sheet_(), vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    if (String(vals[i][0]) !== id) continue;
+    var url = String(vals[i][7] || ""), fname = String(vals[i][8] || "");
+    if (file && file.b64) {
+      var up = upload_(file, v.mula);            // muat naik dahulu; padam lama hanya jika berjaya
+      trashFile_(url); url = up.url; fname = up.fname;
+    } else if (buang) { trashFile_(url); url = ""; fname = ""; }
+    sh.getRange(i + 1, 2, 1, 9).setValues([[v.mula, v.tamat || "", clean_(d.masa, 60), v.tajuk, clean_(d.tempat, 200),
+      v.staf.join(", "), url, fname, clean_(d.catatan, 500)]]);
+    return { ok: true, id: id, lampiran: url, fail: fname };
+  }
+  throw new Error("Rekod tidak dijumpai (mungkin sudah dipadam).");
 }
 
 function remove_(id) {
@@ -165,8 +196,7 @@ function remove_(id) {
   var vals = sh.getDataRange().getValues();
   for (var i = 1; i < vals.length; i++) {
     if (String(vals[i][0]) === id) {
-      var m = String(vals[i][7] || "").match(/\/d\/([\w-]+)/);
-      if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) {} }
+      trashFile_(vals[i][7]);
       sh.deleteRow(i + 1);
       return { ok: true };
     }

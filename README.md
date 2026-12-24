@@ -210,6 +210,14 @@ Persediaan backend dibuat sekali sahaja. Ikut `apps-script/PASANG.md`.
 
 ---
 
+
+### Edit tugasan
+Dalam **Senarai tugasan**, tekan **Edit** pada tugasan yang nak diubah. Butang Edit juga ada dalam butiran tugasan. Borang akan diisi dengan data sedia ada.
+- Semua medan boleh diubah, termasuk tarikh dan staf terlibat.
+- **Lampiran:** pilih fail baharu untuk **ganti** lampiran lama, atau tanda **Buang lampiran** untuk padam terus. Fail lama dalam Drive akan dipadam.
+- "Dicipta Oleh" dan "Dicipta Pada" tak berubah bila tugasan diedit.
+- Tekan **Batal edit** untuk keluar tanpa simpan.
+
 ## 6. Paparan
 
 | Tab | Isi |
