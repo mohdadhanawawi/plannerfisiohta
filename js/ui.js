@@ -21,7 +21,7 @@ function itemHTML(e, opt = {}) {
   if (e.cme) {
     cme = `<span class="it-cme">
       <span class="ic-row"><span class="ic-k">Tajuk</span><span class="ic-v">${e.cme.tajuk ? esc(e.cme.tajuk) : `<span class="muted-i">Belum diisi</span>`}</span></span>
-      ${e.cme.penceramah ? `<span class="ic-row"><span class="ic-k">Penceramah</span><span class="ic-v">${esc(e.cme.penceramah)}</span></span>` : ""}
+      ${e.cme.penceramah ? `<span class="ic-row"><span class="ic-k">Penceramah</span><span class="ic-v">${esc(spkName(e.cme.penceramah))}</span></span>` : ""}
     </span>`;
   }
   const d = parseYmd(e.date);
@@ -73,7 +73,7 @@ function upcomingHTML(n) {
     return `<li><button type="button" class="up" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)}">
       <span class="up-date"><b>${d.getDate()}</b><span>${BLN3[d.getMonth()]}</span></span>
       <span class="up-body"><span class="up-when">${relDay(e.date)} · ${HARI[d.getDay()]}</span><span class="up-t">${esc(e.aktiviti)}</span>
-      ${e.masa && !isTBC(e.masa) ? `<span class="up-s">${esc(e.masa)}</span>` : ""}</span>
+      ${(e.masa && !isTBC(e.masa)) || (e.cme && e.cme.penceramah) ? `<span class="up-s">${esc([e.masa && !isTBC(e.masa) ? e.masa : "", e.cme && e.cme.penceramah ? "Penceramah: " + spkName(e.cme.penceramah) : ""].filter(Boolean).join(" · "))}</span>` : ""}</span>
     </button></li>`;
   }).join("")}</ul>`;
 }
@@ -151,7 +151,7 @@ function gcalLink(e) {
     const n = new Date(d); n.setDate(n.getDate() + 1);
     dates = `${base}/${n.getFullYear()}${pad2(n.getMonth() + 1)}${pad2(n.getDate())}`;
   }
-  const details = [e.catatan, e.cme && e.cme.tajuk ? "Tajuk: " + e.cme.tajuk : "", e.cme && e.cme.penceramah ? "Penceramah: " + e.cme.penceramah : ""].filter(Boolean).join("\n");
+  const details = [e.catatan, e.cme && e.cme.tajuk ? "Tajuk: " + e.cme.tajuk : "", e.cme && e.cme.penceramah ? "Penceramah: " + spkName(e.cme.penceramah) : ""].filter(Boolean).join("\n");
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.aktiviti + " – Unit Fisioterapi HTA")}&dates=${dates}&ctz=Asia/Kuala_Lumpur&details=${encodeURIComponent(details)}`;
 }
 
@@ -171,7 +171,7 @@ function openEvent(id) {
     ${row(ICO.cal, "Tarikh", `${fmtLong(e.date)} <span class="muted">· ${relDay(e.date)}</span>${hs.length ? `<br><span class="txt-red">Cuti umum: ${esc(hs[0].nama)}</span>` : ""}`)}
     ${row(ICO.clock, "Masa", esc(masa))}
     ${e.cme ? row(ICO.book, "Tajuk CME", e.cme.tajuk ? esc(e.cme.tajuk) : `<span class="muted-i">Belum diisi</span>`) : ""}
-    ${e.cme ? row(ICO.mic, "Penceramah", e.cme.penceramah ? esc(e.cme.penceramah) : `<span class="muted-i">Belum diisi</span>`) : ""}
+    ${e.cme ? row(ICO.mic, "Penceramah", e.cme.penceramah ? esc(spkName(e.cme.penceramah)) : `<span class="muted-i">Belum diisi</span>`) : ""}
     ${e.catatan ? row(ICO.note, "Catatan", esc(e.catatan)) : ""}
     ${S.cuti && cutiOnDay(e.date).length ? (() => {
       const lv = cutiOnDay(e.date), al = cutiAlert(e.date);

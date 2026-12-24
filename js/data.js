@@ -36,6 +36,13 @@ function parseCme(res) {
   return map;
 }
 
+/* Nama penceramah: nama ringkas jika staf unit (tanpa amaran jika penceramah luar) */
+function spkName(n) {
+  if (!n) return "";
+  const k = normName(n), st = (S.staf || []).find(s => s.key === k || (s.penuh && normName(s.penuh) === k));
+  return st ? st.ringkas : shortName(n);
+}
+
 function parseTakwim(res, cmeMap) {
   const tab = CONFIG.TAKWIM.TAB;
   requireCols(res, tab, ["tarikh", "aktiviti"]);

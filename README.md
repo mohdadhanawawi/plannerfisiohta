@@ -79,7 +79,7 @@ Tarikh boleh dalam format tarikh Google Sheet atau teks `dd/mm/yyyy`.
 | Masa | | Contoh `9 - 11 pagi`. Kalau masa belum ditetapkan, tulis `TBC` |
 | Catatan | | Catatan seperti "Minggu ke-7" diabaikan secara automatik |
 
-### `CME 2027` (header di **baris 4**)
+### `CME Unit 2027` (header di **baris 4**)
 | Lajur | Wajib |
 |---|---|
 | Tarikh | ✓ |
