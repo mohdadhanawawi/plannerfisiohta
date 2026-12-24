@@ -6,7 +6,7 @@ const CONFIG = {
   TAKWIM: {
     SHEET_ID: "1d6u5yUmVVSX27pSnJHGk_Xu-GeeDZUYYOhlbIKPbkhA",
     TAB: "Takwim 2027",                 // Bil, Tarikh, Hari, Bulan, Masa, Aktiviti, Kategori, Catatan
-    TAB_CME: "CME 2027",                // header di baris 4
+    TAB_CME: "CME Unit 2027",           // header di baris 4
     CME_RANGE: "A4:H",
     TAB_CUTI_UMUM: "Cuti Umum WP KL 2027", // Tarikh, Hari, Cuti
     TAB_STAF: "Staf"                    // Nama Ringkas, Nama Penuh, Jawatan, Aktif
