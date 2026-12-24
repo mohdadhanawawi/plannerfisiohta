@@ -162,6 +162,16 @@
         SHEETS["Tetapan Planner"] = [["Kunci","Nilai","Dikemas Kini"], ["sembunyi_kategori", (payload.sembunyi || []).join(","), "24/12/2026"]];
         return ok({ ok: true, sembunyi: payload.sembunyi });
       }
+      if (action === "update") {
+        const i = KHAS.findIndex(r => r[0] === payload.id);
+        if (i < 1) return no(new Error("Rekod tidak dijumpai (mungkin sudah dipadam)."));
+        const d = payload.data, f = payload.file, dm = x => x ? x.split("-").reverse().join("/") : "";
+        let url = KHAS[i][7], fname = KHAS[i][8];
+        if (f) { url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime })); fname = f.name; }
+        else if (payload.buang) { url = ""; fname = ""; }
+        KHAS[i] = [payload.id, dm(d.tarikh), dm(d.tamat), d.masa, d.tajuk, d.tempat, d.staf.join(", "), url, fname, d.catatan, KHAS[i][10], KHAS[i][11]];
+        return ok({ ok: true, id: payload.id, lampiran: url, fail: fname });
+      }
       if (action === "delete") {
         const i = KHAS.findIndex(r => r[0] === payload.id);
         if (i < 1) return no(new Error("Rekod tidak dijumpai (mungkin sudah dipadam)."));

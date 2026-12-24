@@ -116,7 +116,7 @@ function openKhas(id) {
       ${k.lampiran ? `<a class="btn" href="${esc(k.lampiran)}" target="_blank" rel="noopener">${ICO.ext}Buka lampiran</a>` : `<button type="button" class="btn" data-act="close">Tutup</button>`}
       <a class="btn btn-primary" href="${gcalLink(ev)}" target="_blank" rel="noopener">Tambah ke Google Calendar</a>
     </div>
-    ${S.route === "admin" && khasApiOn() && admPin.get() ? `<div class="sh-admin"><button type="button" class="btn btn-ghost btn-sm txt-red" data-act="adm-del" data-id="${esc(k.id)}">Padam tugasan ini</button></div>` : ""}`;
+    ${S.route === "admin" && khasApiOn() && admPin.get() ? `<div class="sh-admin"><button type="button" class="btn btn-sm" data-act="adm-edit" data-id="${esc(k.id)}">Edit tugasan ini</button><button type="button" class="btn btn-ghost btn-sm txt-red" data-act="adm-del" data-id="${esc(k.id)}">Padam tugasan ini</button></div>` : ""}`;
   showSheet("event");
 }
 
