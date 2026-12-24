@@ -172,6 +172,15 @@ Ni sheet berasingan, dan mesti dikongsi dengan tetapan *Anyone with the link →
 - **Hari Ini:** notis "Anda mengambil time off hari ini", lengkap dengan masa.
 - **Unit:** kad **Time off** untuk hari dipilih, dan lajur Time off dalam jadual minggu.
 
+### `Tetapan Planner` (dicipta sendiri oleh Apps Script)
+Tab ni simpan kategori yang admin sembunyikan untuk **semua staf**. Admin tak perlu cipta atau isi tab ni secara manual. Ia dicipta bila admin tukar penapis kategori buat kali pertama (Tetapan → log masuk admin → Kategori dipaparkan).
+
+| Kunci | Nilai |
+|---|---|
+| sembunyi_kategori | contoh `sosial,timeoff` (kosong = semua kategori dipaparkan) |
+
+Kunci kategori: `cme`, `mesy`, `kursus`, `sosial`, `kluster`, `lain`, `khas` (Tugasan khas), `oncall`, `timeoff`, `cmehta`. Staf tak boleh ubah penapis. Kalau tab ni dipadam, semua kategori dipaparkan semula.
+
 ### `Tugasan Khas`
 Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
 

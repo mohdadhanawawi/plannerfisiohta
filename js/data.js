@@ -137,17 +137,29 @@ function matchStaf(name, source) {
   return m || null;
 }
 
+/* Tab "Tetapan Planner" (Kunci | Nilai). Tab tiada -> gviz pulang tab pertama -> requireCols gagal -> null */
+function parseTetapan(res) {
+  requireCols(res, CONFIG.TETAPAN.TAB, ["kunci", "nilai"]);
+  const out = { hidden: [] };
+  rowsOf(res).forEach(r => {
+    if (txt(pick(r, "kunci")).trim().toLowerCase() === "sembunyi_kategori")
+      out.hidden = txt(pick(r, "nilai")).split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  });
+  return out;
+}
+
 async function fetchTakwim() {
   const C = CONFIG.TAKWIM;
   const soft = tab => err => { warn(tab, `tak dapat dibaca (${err.message})`); return null; };
-  const [tk, cme, cuti, stf, khs, onc, chs] = await Promise.all([
+  const [tk, cme, cuti, stf, khs, onc, chs, tet] = await Promise.all([
     gviz(C.SHEET_ID, C.TAB),
     gviz(C.SHEET_ID, C.TAB_CME, C.CME_RANGE).catch(soft(C.TAB_CME)),
     gviz(C.SHEET_ID, C.TAB_CUTI_UMUM).catch(soft(C.TAB_CUTI_UMUM)),
     C.TAB_STAF ? gviz(C.SHEET_ID, C.TAB_STAF).catch(soft(C.TAB_STAF)) : null,
     CONFIG.TUGASAN_KHAS && CONFIG.TUGASAN_KHAS.TAB ? gviz(C.SHEET_ID, CONFIG.TUGASAN_KHAS.TAB).catch(soft(CONFIG.TUGASAN_KHAS.TAB)) : null,
     oncallOn() ? gviz(C.SHEET_ID, CONFIG.ONCALL.TAB, CONFIG.ONCALL.RANGE || "").catch(soft(CONFIG.ONCALL.TAB)) : null,
-    cmehtaOn() ? gviz(C.SHEET_ID, CONFIG.CME_HTA.TAB, CONFIG.CME_HTA.RANGE || "").catch(soft(CONFIG.CME_HTA.TAB)) : null
+    cmehtaOn() ? gviz(C.SHEET_ID, CONFIG.CME_HTA.TAB, CONFIG.CME_HTA.RANGE || "").catch(soft(CONFIG.CME_HTA.TAB)) : null,
+    CONFIG.TETAPAN ? gviz(C.SHEET_ID, CONFIG.TETAPAN.TAB).catch(() => null) : null
   ]);
   // Nota: gviz memulangkan tab PERTAMA jika nama tab tiada — semakan header mengesan kes ini
   const safe = (fn, res, tab, fb) => { if (!res) return fb; try { return fn(res); } catch (e) { if (tab !== CONFIG.TUGASAN_KHAS.TAB) warn(tab, e.message); return fb; } };
@@ -158,6 +170,7 @@ async function fetchTakwim() {
     staf,                                  // null = tab Staf tiada / tak dapat dibaca
     khas: safe(parseKhas, khs, CONFIG.TUGASAN_KHAS.TAB, null), // null = tab Tugasan Khas belum wujud
     oncall: oncallOn() ? safe(parseOncall, onc, CONFIG.ONCALL.TAB, null) : null,
-    cmehta: cmehtaOn() ? safe(parseCmeHta, chs, CONFIG.CME_HTA.TAB, null) : null
+    cmehta: cmehtaOn() ? safe(parseCmeHta, chs, CONFIG.CME_HTA.TAB, null) : null,
+    tetapan: tet ? (() => { try { return parseTetapan(tet); } catch (e) { return null; } })() : null  // null = tab belum wujud
   };
 }

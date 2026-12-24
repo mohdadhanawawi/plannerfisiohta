@@ -91,7 +91,10 @@ function monthStripHTML() {
 /* Staf: penapis jadi petunjuk warna sahaja (tak boleh dimatikan). Admin: boleh tapis. */
 function filtersHTML() {
   const h = filtersHTML0();
-  return isAdmin() ? h : h.replace(/<button type="button" class="fchip[^"]*" data-act="toggle-cat" data-c="[^"]*" aria-pressed="[^"]*"/g, '<span class="fchip is-legend"').replace(/<\/button>/g, "</span>");
+  if (isAdmin()) return h;
+  // staf: buang kategori yang disembunyikan admin, baki jadi petunjuk warna
+  return h.replace(/<button type="button" class="fchip is-off"[\s\S]*?<\/button>/g, "")
+    .replace(/<button type="button" class="fchip[^"]*" data-act="toggle-cat" data-c="[^"]*" aria-pressed="[^"]*"/g, '<span class="fchip is-legend"').replace(/<\/button>/g, "</span>");
 }
 function filtersHTML0() {
   if (!S.cats.length) return "";

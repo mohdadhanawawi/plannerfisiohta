@@ -41,9 +41,9 @@ function renderSettings(el) {
 
     </div>
     ${isAdmin() ? `<section class="card">
-      <div class="card-h"><h2>Kategori dipaparkan</h2><span class="card-c">Admin</span></div>
+      <div class="card-h"><h2>Kategori dipaparkan</h2><span class="card-c">Admin · semua staf</span></div>
       <div class="card-b">
-        <p class="muted small">Kategori yang dimatikan disembunyikan dalam kalendar dan senarai pada peranti ini sahaja. Staf sentiasa nampak semua kategori.</p>
+        <p class="muted small">Kategori yang dimatikan disembunyikan dalam kalendar dan senarai untuk <b>semua staf</b>. Perubahan disimpan dalam tab ${esc(CONFIG.TETAPAN.TAB)} dan sampai ke peranti staf dalam masa kira-kira 3 minit.</p>
         <ul class="toggles">${cats.map(k => {
           const on = !S.off.has(k);
           return `<li><label class="tg" style="--cc:${cv(k)}"><span class="sw" style="background:${cv(k)}"></span><span class="tg-l">${esc(catLabel(k))}</span>

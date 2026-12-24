@@ -70,3 +70,13 @@ PIN ini hanya disimpan dalam Apps Script. PIN tidak ada dalam kod planner dan ti
   - Lajur **Staf** diisi dengan Nama Ringkas, dipisahkan koma.
   - Jangan ubah lajur **ID**.
 - **Padam tugasan:** padam melalui planner (butang Padam). Cara ini turut memadam lampiran dari Drive. Jika baris dipadam terus dalam sheet, fail lampiran akan tertinggal dalam folder Drive.
+
+## Kemas kini kod (selepas planner ditambah baik)
+
+Bila `apps-script/Code.gs` berubah (contohnya bila penapis kategori untuk semua staf ditambah), kemas kini kod tanpa tukar URL:
+
+1. Buka **Extensions → Apps Script** dan tampal semula seluruh isi `Code.gs` yang terbaru, kemudian klik **Save**.
+2. **Deploy → Manage deployments**, klik ikon pensel ✏️, pilih **Version: New version**, kemudian klik **Deploy**.
+3. Jangan pilih "New deployment". Pilihan tu akan beri URL baharu, dan planner masih guna URL lama.
+
+Kalau planner papar "Apps Script perlu dikemas kini", maknanya langkah di atas belum dibuat.
