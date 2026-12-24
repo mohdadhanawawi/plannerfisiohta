@@ -158,6 +158,10 @@
         KHAS.push([id, dm(d.tarikh), dm(d.tamat), d.masa, d.tajuk, d.tempat, d.staf.join(", "), url, f ? f.name : "", d.catatan, d.oleh, ""]);
         return ok({ ok: true, id, lampiran: url, fail: f ? f.name : "" });
       }
+      if (action === "settings") {
+        SHEETS["Tetapan Planner"] = [["Kunci","Nilai","Dikemas Kini"], ["sembunyi_kategori", (payload.sembunyi || []).join(","), "24/12/2026"]];
+        return ok({ ok: true, sembunyi: payload.sembunyi });
+      }
       if (action === "delete") {
         const i = KHAS.findIndex(r => r[0] === payload.id);
         if (i < 1) return no(new Error("Rekod tidak dijumpai (mungkin sudah dipadam)."));

@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {},
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [],
   year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
@@ -91,7 +91,7 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
@@ -104,6 +104,8 @@ function apply(data, at, online) {
   indexOncall();
   S.timeoff = timeoffOn() && Array.isArray(data.timeoff) ? data.timeoff : null;
   indexTimeoff();
+  S.hidden = data.tetapan ? data.tetapan.hidden : [];
+  syncOff();
   S.cmehta = data.cmehta && Array.isArray(data.cmehta.list) ? data.cmehta : null;
   indexCmeHta();
   if (S.year === null) {
@@ -170,7 +172,11 @@ const ACT = {
   "month-next": () => setMonth(S.month + 1),
   "month-now":  () => setMonth(today().getMonth()),
   "cal-view":   el => { S.calView = el.dataset.v; store.set("view", S.calView); S.sel = null; render(); },
-  "toggle-cat": el => { if (!isAdmin()) { render(); return; } const k = el.dataset.c; S.off.has(k) ? S.off.delete(k) : S.off.add(k); store.set("off", [...S.off]); render(); },
+  "toggle-cat": el => {
+    if (!isAdmin()) { render(); return; }
+    const k = el.dataset.c, prev = [...(S.hidden || [])];
+    saveHidden(prev.includes(k) ? prev.filter(x => x !== k) : prev.concat(k), prev);
+  },
   "day":        el => clickDay(el.dataset.d),
   "day-clear":  () => { S.sel = null; render(); },
   "day-prev":   () => setDay(addDays(S.day || todayStr(), -1)),
@@ -186,7 +192,7 @@ const ACT = {
   "pick-open":  () => openPicker(false),
   "open-khas":  el => openKhas(el.dataset.id),
   "adm-del":    el => deleteKhas(el.dataset.id),
-  "adm-logout": () => { admPin.set(""); ADM.keep = false; syncOff(); render(); },
+  "adm-logout": () => { admPin.set(""); ADM.keep = false; render(); },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
   "pick-clear": () => clearStaf(),

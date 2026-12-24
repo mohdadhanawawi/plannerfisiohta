@@ -26,6 +26,8 @@ const CONFIG = {
   ONCALL: { TAB: "ONCALL", RANGE: "A4:E" },
   // CME HTA (peringkat hospital): satu baris = seorang peserta. Julat A-E (lajur Catatan tak dibaca)
   CME_HTA: { TAB: "CME HTA 2027", RANGE: "A4:E" },
+  // Tetapan untuk semua staf (dicipta oleh Apps Script bila admin simpan kali pertama)
+  TETAPAN: { TAB: "Tetapan Planner" },
   // Rekod time off: sheet TIMEOFF berasingan. Julat A4:H sahaja (Status & Catatan tidak dibaca)
   TIMEOFF: { SHEET_ID: "17-PYAXfRbAi01hdM7f7UxIJj92ltTS6mSmyTFAQDQWc", TAB: "Rekod Time Off", RANGE: "A4:H" },
   TUGASAN_KHAS: { TAB: "Tugasan Khas", API_URL: "https://script.google.com/macros/s/AKfycbwmnpX_gWAESVC65reC5zajrb6uzi3HlNjt4CTbBqd49emOgYTsfptZ_sc2-oiftqfB/exec" },

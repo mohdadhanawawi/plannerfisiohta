@@ -4,7 +4,19 @@
    ===================================================================== */
 // Admin = PIN sah dalam sesi ini. Hanya admin boleh sembunyikan kategori.
 const isAdmin = () => !!admPin.get();
-function syncOff() { S.off = new Set(isAdmin() ? (store.get("off") || []) : []); }
+// Kategori tersembunyi ditetapkan admin untuk SEMUA staf (tab Tetapan Planner)
+function syncOff() { S.off = new Set(S.hidden || []); }
+async function saveHidden(next, prev) {
+  S.hidden = next; syncOff(); render();
+  try {
+    await khasApi("settings", { pin: admPin.get(), sembunyi: next });
+    toast(next.length ? "Disimpan. Kategori disembunyikan untuk semua staf." : "Disimpan. Semua kategori dipaparkan untuk semua staf.");
+  } catch (e) {
+    S.hidden = prev; syncOff(); render();
+    toast(/Tindakan tidak sah/.test(e.message) ? "Apps Script perlu dikemas kini (deploy versi baharu) sebelum tetapan ini boleh disimpan." : e.message, true);
+    if (/PIN/.test(e.message)) { admPin.set(""); render(); }
+  }
+}
 const ADM = { keep: false, sel: new Set(), busy: false, showPast: false };
 const admPin = {
   get() { try { return sessionStorage.getItem("hta-admin-pin") || ""; } catch (e) { return ""; } },
@@ -100,7 +112,7 @@ function bindPin() {
     const pin = $("#pinIn").value.trim(), err = $("#pinErr"), btn = $("#pinBtn");
     if (!pin) return;
     btn.disabled = true; btn.textContent = "Menyemak…"; err.hidden = true;
-    try { await khasApi("ping", { pin }); admPin.set(pin); ADM.keep = false; syncOff(); render(); }
+    try { await khasApi("ping", { pin }); admPin.set(pin); ADM.keep = false; render(); }
     catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; btn.textContent = "Masuk"; }
   });
 }
@@ -195,7 +207,7 @@ async function submitKhas(ev) {
     toast("Tugasan disimpan.");
     setTimeout(load, 2500);
   } catch (e) {
-    if (/PIN/.test(e.message)) { admPin.set(""); syncOff(); }
+    if (/PIN/.test(e.message)) admPin.set("");
     err.textContent = e.message; err.hidden = false;
     if (!admPin.get()) { ADM.keep = false; setTimeout(render, 1200); }
   } finally {
@@ -214,7 +226,7 @@ async function deleteKhas(id) {
     toast("Tugasan dipadam.");
     setTimeout(load, 2500);
   } catch (e) {
-    if (/PIN/.test(e.message)) { admPin.set(""); ADM.keep = false; syncOff(); render(); }
+    if (/PIN/.test(e.message)) { admPin.set(""); ADM.keep = false; render(); }
     toast(e.message, true);
   }
 }

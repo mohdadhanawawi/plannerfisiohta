@@ -38,6 +38,7 @@ function doPost(e) {
       case "ping":   out = { ok: true }; break;
       case "create": out = withLock_(function () { return create_(req.data || {}, req.file); }); break;
       case "delete": out = withLock_(function () { return remove_(String(req.id || "")); }); break;
+      case "settings": out = withLock_(function () { return settings_(req.sembunyi); }); break;
       default: throw new Error("Tindakan tidak sah.");
     }
   } catch (err) {
@@ -82,6 +83,26 @@ function sheet_() {
     sh.getRange("D:D").setNumberFormat("@");          // Masa sebagai teks (elak tukar jadi jam)
   }
   return sh;
+}
+
+/* Tetapan planner untuk semua staf (tab "Tetapan Planner": Kunci | Nilai | Dikemas Kini).
+   sembunyi_kategori = senarai kunci kategori dipisah koma, cth "sosial,timeoff". */
+function settings_(list) {
+  var keys = (Array.isArray(list) ? list : []).map(function (k) { return String(k || "").trim().toLowerCase(); })
+    .filter(function (k) { return /^[a-z0-9_-]{1,30}$/.test(k); }).slice(0, 40);
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), name = "Tetapan Planner";
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, 3).setValues([["Kunci", "Nilai", "Dikemas Kini"]]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+    sh.getRange("A:B").setNumberFormat("@");
+  }
+  var vals = sh.getDataRange().getValues(), row = 0;
+  for (var i = 1; i < vals.length; i++) if (String(vals[i][0]).trim() === "sembunyi_kategori") { row = i + 1; break; }
+  if (!row) row = Math.max(2, sh.getLastRow() + 1);
+  sh.getRange(row, 1, 1, 3).setValues([["sembunyi_kategori", keys.join(","), new Date()]]);
+  return { ok: true, sembunyi: keys };
 }
 
 function folder_() {
