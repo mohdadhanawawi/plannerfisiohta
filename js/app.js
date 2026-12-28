@@ -96,7 +96,7 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
@@ -115,6 +115,8 @@ function apply(data, at, online) {
   indexCmeHta();
   S.roster = rosterOn() && Array.isArray(data.roster) ? data.roster : null;
   indexRoster();
+  S.gantian = gantianOn() && Array.isArray(data.gantian) ? data.gantian : null;
+  indexGantian();
   if (S.year === null) {
     const yrs = S.events.map(e => yOf(e.date));
     S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();
@@ -203,6 +205,9 @@ const ACT = {
   "adm-del":    el => deleteKhas(el.dataset.id),
   "adm-edit": el => startEditKhas(el.dataset.id),
   "adm-logout": () => { admPin.set(""); ADM.keep = false; render(); },
+  "adm-mode": el => { location.hash = el.dataset.v === "gantian" ? "#/admin?t=gantian" : "#/admin"; },
+  "gn-step": el => { GN.ds = gnStep(GN.ds || gnDefault(), +el.dataset.dir); render(); },
+  "gn-go": el => { GN.ds = el.dataset.ds; render(); window.scrollTo(0, 0); },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
   "pick-clear": () => clearStaf(),

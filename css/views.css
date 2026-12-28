@@ -643,3 +643,44 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 @media (max-width: 720px) { .jd-hint { display: block; } }
 .jd-brk { flex-direction: column; gap: 6px; }
 .jd-brk small { font-size: 9.5px; font-weight: 600; color: #6b5f1a; white-space: nowrap; }
+
+/* =====================================================================
+   TUGASAN GANTIAN
+   ===================================================================== */
+.ph-actions .adm-tabs { margin-right: 4px; }
+.gn-h { flex-wrap: wrap; gap: 10px; }
+.gn-nav { display: flex; align-items: center; gap: 6px; }
+.gn-date { width: 160px; height: 34px; }
+.gn-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 500; }
+.gn-count { color: var(--green, #2e7d4f); }
+.gn-count.is-open { color: var(--amber); }
+.gn-p { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.gn-p:first-child { border-top: 0; }
+.gn-ph { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+.gn-ph .muted { font-size: 12px; letter-spacing: .04em; }
+.gn-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gn-rows li { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(170px, 230px); gap: 10px; align-items: center; padding: 8px 10px 8px 12px;
+  border-radius: var(--r); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--tone, #c9ebb6); }
+.gn-rows li.t-rawat { --tone: #8fcf6f; } .gn-rows li.t-klinik { --tone: #5fbf97; } .gn-rows li.t-hidro { --tone: #6fb0de; }
+.gn-rows li.t-urus { --tone: #a497d8; } .gn-rows li.t-mesy { --tone: #e79a75; } .gn-rows li.t-selia { --tone: #d3b45c; }
+.gn-rows li.t-pantau { --tone: #e8d42a; } .gn-rows li.t-dok { --tone: #d996ab; }
+.gn-rows li.is-open { background: var(--amber-tint, #fff8e8); }
+.gn-sel { height: 34px; padding: 0 8px; font-size: 13px; }
+.gn-rows li.is-done .gn-sel { border-color: var(--brand); font-weight: 500; }
+.gn-card .hint { margin: 0; border-top: 1px solid var(--line); padding-top: 10px; padding-bottom: 12px; }
+.gn-badge { display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--brand); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; vertical-align: 1px; }
+.rt-list li.is-ganti { background: var(--brand-tint, #eef3f8); }
+.gn-cover { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.gn-cover li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); }
+.gn-cover b { font-weight: 500; white-space: nowrap; }
+.gn-x { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.gn-to { color: var(--brand); font-weight: 500; }
+.gn-none { color: var(--amber); font-weight: 500; }
+@media (max-width: 760px) {
+  .gn-rows li { grid-template-columns: 78px minmax(0, 1fr); }
+  .gn-rows li .gn-sel { grid-column: 1 / -1; height: 40px; font-size: 16px; }
+  .gn-date { width: 150px; font-size: 16px; }
+  .ph-actions { flex-wrap: wrap; }
+}
+.gn-rows li.is-done { background: var(--surface, #fff); }
+.adm-s.txt-amber { color: var(--amber); margin: 0; font-weight: 500; }

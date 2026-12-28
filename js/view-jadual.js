@@ -194,21 +194,26 @@ function cartaHTML(p) {
 /* ---------- Kad "Jadual rutin" untuk Hari Ini ---------- */
 function myRosterHTML(ds) {
   if (!rosterOn() || !S.me || !S.roster) return "";
-  const own = S.rosterBy[S.me.key];
-  if (!own || !own.length) return "";
+  const own = S.rosterBy[S.me.key] || [];
+  const gi = gantianOn() ? myGantiItems(ds) : [];
+  if (!own.length && !gi.length) return "";
   const d = parseYmd(ds), wk = d.getDay() === 0 || d.getDay() === 6;
   const link = `<a class="card-link" href="#/jadual?staf=${encodeURIComponent(S.me.key)}">Carta penuh</a>`;
   let body;
   if (wk) body = `<p class="muted">Tiada jadual rutin pada hujung minggu.</p>`;
   else if (holsOn(ds).length) body = `<p class="muted">Cuti umum. Tiada jadual rutin.</p>`;
-  else if (myCuti(ds)) body = `<p class="muted">Anda ${myCuti(ds).kind === "kursus" ? "berkursus / bertugas luar" : "bercuti"} pada hari ini.</p>`;
+  else if (myCuti(ds) && !(myCuti(ds).half && myCuti(ds).half !== "separuh")) body = `<p class="muted">Anda ${myCuti(ds).kind === "kursus" ? "berkursus / bertugas luar" : "bercuti"} pada hari ini.</p>${myCoverHTML(ds)}`;
   else {
-    const dw = d.getDay() || 7;
-    const list = myRosterOn(ds).map(x => { const sg = splitBreaks(x.from, x.to, dw); return sg.length ? { ...x, from: sg[0][0], to: sg[sg.length - 1][1] } : x; });
-    body = list.length ? `<ul class="rt-list">${list.map(x => `<li class="${jdTone(x.aktiviti)}">
+    const dw = d.getDay() || 7, lv = myCuti(ds);
+    const list = myRosterOn(ds).filter(x => !lv || (lv.half === "pagi" ? x.from >= 780 : x.from < 780))
+      .map(x => { const sg = splitBreaks(x.from, x.to, dw); return sg.length ? { ...x, from: sg[0][0], to: sg[sg.length - 1][1] } : x; })
+      .concat(gi).sort((a, b) => a.from - b.from || (a.ganti ? 1 : 0) - (b.ganti ? 1 : 0));
+    body = list.length ? `<ul class="rt-list">${list.map(x => `<li class="${jdTone(x.aktiviti)}${x.ganti ? " is-ganti" : ""}">
         <span class="rt-t">${esc(slotName(x.from))}<small>${hm12(x.from)}–${hm12(x.to)}</small></span>
-        <span class="rt-a"><b>${esc(x.aktiviti)}</b>${x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>`
-      : rosterOutside(own, ds);
+        <span class="rt-a"><b>${x.ganti ? `<span class="gn-badge">Gantian</span> ` : ""}${esc(x.aktiviti)}</b>${x.ganti
+          ? `<small>${esc([`Menggantikan ${x.untuk}`, x.lokasi].filter(Boolean).join(" · "))}</small>`
+          : x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>${lv ? myCoverHTML(ds) : ""}`
+      : own.length ? rosterOutside(own, ds) : `<p class="muted">Tiada jadual rutin pada hari ini.</p>`;
   }
   return `<section class="card"><div class="card-h"><h2>Jadual rutin</h2>${link}</div><div class="card-b">${body}</div></section>`;
 }
@@ -240,7 +245,8 @@ function unitRosterHTML(ds) {
   return `<section class="card"><div class="card-h"><h2>Jadual rutin ikut kawasan</h2><a class="card-link" href="#/jadual">Carta</a></div>
     <div class="rt-areas">${ks.map(k => `<div class="rt-area"><h3>${esc(k)}</h3>
       <table class="rt-tbl"><thead><tr><th>Staf</th><th>Pagi</th><th>Petang</th></tr></thead><tbody>
-      ${groups[k].map(g => `<tr${g.lv ? ` class="is-off"` : ""}><th><a href="#/jadual?staf=${encodeURIComponent(g.p.key)}">${esc(g.p.ringkas)}</a></th>
-        ${g.lv ? `<td colspan="2"><span class="lv-tag">${g.lv.kind === "kursus" ? "Berkursus / tugas luar" : "Bercuti"}</span></td>` : `<td>${act(g.am)}</td><td>${act(g.pm)}</td>`}</tr>`).join("")}
+      ${groups[k].map(g => `<tr${g.lv ? ` class="is-off"` : ""}><th><a href="#/jadual?staf=${encodeURIComponent(g.p.key)}">${esc(g.p.ringkas)}</a>${g.lv && gantianOn() ? `<br><span class="lv-tag">${g.lv.kind === "kursus" ? "Tugas luar" : "Bercuti"}${g.lv.half && g.lv.half !== "separuh" ? ` (${esc(g.lv.half)})` : ""}</span>` : ""}</th>
+        ${g.lv && gantianOn() ? `<td>${g.lv.half === "petang" ? act(g.am) : unitCoverCell(ds, g.p.key, g.am)}</td><td>${g.lv.half === "pagi" ? act(g.pm) : unitCoverCell(ds, g.p.key, g.pm)}</td>`
+          : g.lv ? `<td colspan="2"><span class="lv-tag">${g.lv.kind === "kursus" ? "Berkursus / tugas luar" : "Bercuti"}</span></td>` : `<td>${act(g.am)}</td><td>${act(g.pm)}</td>`}</tr>`).join("")}
       </tbody></table></div>`).join("")}</div></section>`;
 }
