@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [],
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false,
   year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
@@ -13,6 +13,7 @@ const ROUTES = {
   "hari-ini": { render: el => renderToday(el),    title: "Hari Ini" },
   "kalendar": { render: el => renderCalendar(el), title: "Kalendar" },
   "unit":     { render: el => renderUnit(el),     title: "Unit" },
+  "jadual":   { render: el => renderJadual(el),   title: "Jadual" },
   "tetapan":  { render: el => renderSettings(el), title: "Tetapan" },
   "admin":    { render: el => renderAdmin(el),    title: "Admin" }
 };
@@ -29,6 +30,7 @@ function onRoute() {
   const nr = r || defaultRoute();
   const changed = nr !== S.route;
   S.route = nr;
+  document.documentElement.dataset.route = nr;
   if (changed) ADM.keep = false;
   $$("[data-route]").forEach(a => {
     const on = a.dataset.route === (nr === "admin" ? "tetapan" : nr);
@@ -57,11 +59,14 @@ async function load() {
   if (S.loading) return; S.loading = true;
   $("#btnRef").classList.add("is-spin");
   try {
-    const [data, cuti, to] = await Promise.all([
+    const [data, cuti, to, ros] = await Promise.all([
       fetchTakwim(),
       cutiOn() ? fetchCuti().catch(e => { warn(CONFIG.CUTI_STAF.TAB || "Cuti Staf", `tak dapat dibaca (${e.message})`); return undefined; }) : null,
-      timeoffOn() ? fetchTimeoff().catch(e => { warn(CONFIG.TIMEOFF.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null
+      timeoffOn() ? fetchTimeoff().catch(e => { warn(CONFIG.TIMEOFF.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null,
+      rosterOn() ? fetchRoster().catch(e => { warn(CONFIG.ROSTER.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null
     ]);
+    S.rosterErr = ros === undefined;
+    data.roster = ros === undefined ? S.roster : ros;
     S.cutiErr = cuti === undefined;
     data.cuti = cuti === undefined ? S.cuti : cuti;   // gagal: kekalkan data cuti terakhir
     S.toErr = to === undefined;
@@ -91,7 +96,7 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
@@ -108,6 +113,8 @@ function apply(data, at, online) {
   syncOff();
   S.cmehta = data.cmehta && Array.isArray(data.cmehta.list) ? data.cmehta : null;
   indexCmeHta();
+  S.roster = rosterOn() && Array.isArray(data.roster) ? data.roster : null;
+  indexRoster();
   if (S.year === null) {
     const yrs = S.events.map(e => yOf(e.date));
     S.year = yrs.length ? Math.min(...yrs) : today().getFullYear();
@@ -189,6 +196,8 @@ const ACT = {
   "unit-go":    el => setUnitDay(el.dataset.d),
   "print":      () => window.print(),
   "refresh":    () => load(),
+  "jd-print":   () => printJadual(false),
+  "jd-print-all": () => printJadual(true),
   "pick-open":  () => openPicker(false),
   "open-khas":  el => openKhas(el.dataset.id),
   "adm-del":    el => deleteKhas(el.dataset.id),

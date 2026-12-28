@@ -245,11 +245,34 @@
   ];
   if (SC !== "notimeoff") { CONFIG.TIMEOFF.SHEET_ID = "DEMO-TIMEOFF"; CONFIG.TIMEOFF.RANGE = ""; }
 
+  /* ---- Jadual roster (format sheet JADUAL) ---- */
+  const ROSTER = [["ID_Rekod","Sesi","Tarikh_Mula","Tarikh_Tamat","ID_Staf","Nama_Penuh","Nama_Panggilan","Jawatan","Kawasan","Hari","Hari_No","Slot","Masa","Aktiviti","Lokasi","Kekerapan","Catatan"]];
+  const HR = ["ISNIN","SELASA","RABU","KHAMIS","JUMAAT"];
+  const addR = (nama, jaw, kaw, plan) => plan.forEach(([d, slot, akt, lok, kek, cat]) => {
+    ROSTER.push(["R" + String(ROSTER.length).padStart(4, "0"), "1/2027", "2027-01-01", "2027-06-30", "", nama, nama, jaw, kaw, HR[d - 1], String(d), slot,
+      slot === "AM" ? "08:00-13:00" : "14:00-17:00", akt, lok || "", kek || "Setiap minggu", cat || ""]);
+  });
+  const wk = (am, pm, lok) => [1, 2, 3, 4, 5].flatMap(d => [[d, "AM", am, lok], [d, "PM", pm, lok]]);
+  addR("Siti Hajar", "Pegawai Fisioterapi U44", "CDRC", [
+    [1, "AM", "KLINIK HEMOFILIA", "Klinik"], [1, "AM", "PEDIATRIK MUSKULOSKELETAL & KARDIORESPIRATORI", "CDC 3"], [1, "PM", "PENGURUSAN"],
+    [2, "AM", "PENGURUSAN"], [2, "PM", "PENGURUSAN"], [3, "AM", "PEDIATRIK MUSKULOSKELETAL & KARDIORESPIRATORI", "CDC 3"], [3, "PM", "PENGURUSAN"],
+    [4, "AM", "PENGURUSAN"], [4, "PM", "MUSCLE CLINIC", "Klinik", "Minggu 1 & 2"], [4, "PM", "PENGURUSAN", "", "Minggu 3 & 4"],
+    [5, "AM", "PEDIATRIK MUSKULOSKELETAL & KARDIORESPIRATORI", "CDC 3"], [5, "PM", "PENGURUSAN"]]);
+  addR("Izyan", "Pegawai Fisioterapi U41", "CDRC", wk("PEDIATRIK HIDROTERAPI", "PEDIATRIK HIDROTERAPI", "HIDRO 1").concat([[1, "AM", "KLINIK BURN", "Klinik"], [5, "PM", "TUGAS BUKAN KLINIKAL"]])
+    .filter(x => !(x[0] === 5 && x[1] === "PM" && x[2] === "PEDIATRIK HIDROTERAPI")));
+  addR("Amirah", "Pegawai Fisioterapi U41", "WAD", wk("RAWATAN PESAKIT DALAM", "RAWATAN PESAKIT DALAM", "PICU, 9A, 9B").concat([[1, "AM", "KLINIK PALIATIF", "Klinik", "1 kali sebulan", "Minggu lain: rawatan wad"]]));
+  addR("Muen", "Pegawai Fisioterapi U41", "CDRC", wk("PENYELENGGARAAN KAWASAN & LINEN", "PENYELENGGARAAN KAWASAN & LINEN", "CDRC (HIDROTERAPI)")
+    .map(x => x[0] === 5 && x[1] === "PM" ? [5, "PM", "PEMBERSIHAN PERALATAN & STOR (2.45-5.00 PM)", "CDRC (HIDROTERAPI)"] : x));
+  addR("Shafika", "Pegawai Fisioterapi U41", "WHU", wk("KESIHATAN WANITA", "KLINIK STAF", "WHU 2"));
+  addR("Pemegang Kosong", "", "WHU", [[2, "AM", "KESIHATAN WANITA"]]);   // nama tiada dalam tab Staf (ujian amaran)
+  if (SC !== "noroster") { CONFIG.ROSTER.SHEET_ID = "DEMO-ROSTER"; CONFIG.ROSTER.RANGE = ""; }
+
   window.MOCK_GVIZ = function (sheetId, sheet, range) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (SC === "fail") return reject(new Error("network"));
         if (sheetId === "DEMO-TIMEOFF") return resolve(table(TIMEOFF));
+        if (sheetId === "DEMO-ROSTER") return SC === "rosterfail" ? reject(new Error("network")) : resolve(table(ROSTER));
         if (sheetId === "DEMO-CUTI") return SC === "cutifail" ? reject(new Error("network")) : resolve(table(CUTI_STAF));
         // gviz sebenar: tab tiada -> pulangkan tab PERTAMA (bukan ralat)
         const rows = SHEETS[sheet] || SHEETS["Takwim 2027"];

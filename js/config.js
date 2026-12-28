@@ -31,6 +31,17 @@ const CONFIG = {
   // Rekod time off: sheet TIMEOFF berasingan. Julat A4:H sahaja (Status & Catatan tidak dibaca)
   TIMEOFF: { SHEET_ID: "17-PYAXfRbAi01hdM7f7UxIJj92ltTS6mSmyTFAQDQWc", TAB: "Rekod Time Off", RANGE: "A4:H" },
   TUGASAN_KHAS: { TAB: "Tugasan Khas", API_URL: "https://script.google.com/macros/s/AKfycbwmnpX_gWAESVC65reC5zajrb6uzi3HlNjt4CTbBqd49emOgYTsfptZ_sc2-oiftqfB/exec" },
+  // Jadual roster (Carta Penggunaan Masa): sheet roster berasingan, tab JADUAL (satu baris = satu aktiviti)
+  ROSTER: {
+    SHEET_ID: "1uAUq2N2iG2-dwvI5LLsZm9hwPjOBr-2zkbB8NSwU6ls", TAB: "JADUAL",
+    TAJUK: "CARTA PENGGUNAAN MASA KAKITANGAN UNIT FISIOTERAPI, HOSPITAL TUNKU AZIZAH",
+    REHAT: [["TEA BREAK", "10:30", "11:00"], ["REHAT", "13:00", "14:00"]],
+    // Penyelia dalam carta: ikut nama staf dahulu, kemudian ikut kawasan. Nama = Nama Ringkas tab Staf.
+    PENYELIA: {
+      STAF: { "Siti Hajar": "Adha", "Izyan": "Siti Hajar", "Selvi": "Siti Hajar", "Amirah": "Siti Hajar", "Adha": "" },
+      KAWASAN: { "CDRC": "Izyan", "WHU": "Selvi", "WAD": "Amirah" }
+    }
+  },
   KAWASAN: ["INPATIENT", "CDRC", "WHU", "PPK"],
   AMBANG_CUTI_PERATUS: 30,
   REFRESH_MIN: 3

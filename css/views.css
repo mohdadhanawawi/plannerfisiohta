@@ -565,3 +565,79 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .att-cur > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .att-cur svg { width: 14px; height: 14px; flex: none; }
 .att-cur a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* =====================================================================
+   JADUAL — Carta Penggunaan Masa
+   ===================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.jd-actions { flex-wrap: wrap; gap: 8px; }
+.jd-pick select { min-width: 190px; height: 38px; padding: 0 10px; }
+.jd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.carta { min-width: 960px; padding: 18px 20px 16px; color: #1d2430; }
+.jd-title { text-align: center; font-size: 15px; font-weight: 600; letter-spacing: .02em; text-decoration: underline; text-underline-offset: 4px; margin: 0 0 14px; }
+.jd-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; margin-bottom: 12px; font-size: 12px; }
+.jd-m { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: baseline; }
+.jd-m span { color: var(--ink-3); }
+.jd-m span::after { content: " :"; }
+.jd-m b { font-weight: 500; }
+.jd-grid { display: grid; border: 1px solid #8f99a6; background: #fff; font-size: 10px; }
+.jd-h0, .jd-h { grid-row: 1; background: #f1f3f5; border-bottom: 1px solid #8f99a6; padding: 6px 4px; white-space: nowrap; }
+.jd-h0 { grid-column: 1; font-size: 12px; font-weight: 600; }
+.jd-h { position: relative; font-size: 12px; font-weight: 600; }
+.jd-h.is-half { font-size: 9px; font-weight: 400; color: var(--ink-3); padding-top: 9px; }
+.jd-h i { position: absolute; right: 2px; top: 6px; font-style: normal; font-size: 12px; font-weight: 600; color: #1d2430; }
+.jd-day { grid-column: 1; display: flex; align-items: center; padding: 0 10px; font-size: 12.5px; font-weight: 500; background: #e4e3f7; border-top: 1px solid #8f99a6; border-right: 1px solid #8f99a6; }
+.jd-bg { border-top: 1px solid #8f99a6; background: #fbfbfc; }
+.jd-b { z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 3px; text-align: center;
+  border: .5px solid rgba(29, 36, 48, .28); line-height: 1.2; overflow: hidden; min-width: 0; }
+.jd-b b { font-weight: 500; font-size: 9.5px; word-break: break-word; }
+.jd-b small { font-size: 8.5px; color: rgba(29, 36, 48, .72); }
+.jd-b .jd-f { font-style: italic; }
+.jd-b.is-narrow { writing-mode: vertical-rl; transform: rotate(180deg); padding: 3px 1px; }
+.jd-brk { z-index: 2; display: flex; align-items: center; justify-content: center; background: #fffbd1; border-left: .5px solid #8f99a6; border-right: .5px solid #8f99a6; border-top: 1px solid #8f99a6; }
+.jd-brk span { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .25em; font-weight: 700; font-size: 18px; color: #1d2430; }
+.jd-brk.is-tea span { font-size: 11px; letter-spacing: .1em; }
+.jd-notes { margin-top: 10px; font-size: 11px; color: var(--ink-2); }
+.jd-notes p { margin: 2px 0; }
+.jd-all { display: none; }
+/* warna ikut jenis aktiviti */
+.t-rawat  { background: #c9ebb6; }
+.t-klinik { background: #b5e3cf; }
+.t-hidro  { background: #c3dff3; }
+.t-urus   { background: #ddd6f2; }
+.t-mesy   { background: #f5c8b2; }
+.t-pantau { background: #fff27d; }
+.t-dok    { background: #f2d2dc; }
+.t-selia  { background: #f1e2b3; }
+
+/* Kad Jadual rutin (Hari Ini) */
+.rt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rt-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; padding: 8px 12px; border-radius: var(--r); background: none; border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--tone, #c9ebb6); }
+.rt-list li.t-rawat { --tone: #8fcf6f; } .rt-list li.t-klinik { --tone: #5fbf97; } .rt-list li.t-hidro { --tone: #6fb0de; }
+.rt-list li.t-urus { --tone: #a497d8; } .rt-list li.t-mesy { --tone: #e79a75; } .rt-list li.t-selia { --tone: #d3b45c; }
+.rt-list li.t-pantau { --tone: #e8d42a; } .rt-list li.t-dok { --tone: #d996ab; }
+.rt-t { display: flex; flex-direction: column; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.rt-t small, .rt-a small { font-weight: 400; color: var(--ink-3); font-size: 12px; }
+.rt-a { display: flex; flex-direction: column; min-width: 0; }
+.rt-a b { font-weight: 500; font-size: 13.5px; }
+
+/* Kad Jadual rutin ikut kawasan (Unit) */
+.rt-areas { display: grid; gap: 0; }
+.rt-area { padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.rt-area:first-child { border-top: 0; }
+.rt-area h3 { font-size: 12px; letter-spacing: .06em; color: var(--ink-3); margin: 0 0 6px; }
+.rt-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rt-tbl th, .rt-tbl td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-top: 1px solid var(--line); }
+.rt-tbl thead th { border-top: 0; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+.rt-tbl tbody th { font-weight: 500; white-space: nowrap; width: 1%; padding-right: 14px; }
+.rt-tbl tbody th a { color: inherit; }
+.rt-tbl small { color: var(--ink-3); }
+.rt-tbl tr.is-off td, .rt-tbl tr.is-off th { color: var(--ink-3); }
+.lv-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--amber-tint, #fff4dc); font-size: 11.5px; }
+@media (max-width: 720px) {
+  .jd-actions { width: 100%; }
+  .jd-pick { flex: 1 1 100%; } .jd-pick select { width: 100%; }
+  .rt-list li { grid-template-columns: 78px 1fr; }
+}
+.jd-hint { display: none; margin: 0 0 8px; }
+@media (max-width: 720px) { .jd-hint { display: block; } }

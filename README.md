@@ -155,6 +155,24 @@ Baris templat yang tiada nama peserta diabaikan.
 - **Hari Ini:** notis "Anda menghadiri CME HTA hari ini", dan sesi tu juga keluar dalam kad Aktiviti unit dan Minggu ini.
 - **Unit:** sesi tu keluar dalam kad Aktiviti unit dan dalam jadual Minggu ini di unit.
 
+### Sheet ROSTER: tab `JADUAL` (Carta Penggunaan Masa)
+Sheet berasingan (`CONFIG.ROSTER.SHEET_ID`), header di baris 1. Satu baris = satu aktiviti seorang staf pada satu hari dan slot.
+
+| Lajur | Contoh | Nota |
+|---|---|---|
+| Sesi, Tarikh_Mula, Tarikh_Tamat | 1/2027, 2027-01-01, 2027-06-30 | Tempoh dalam carta dan bila jadual aktif |
+| Nama_Panggilan, Nama_Penuh | Siti Hajar | Dipadankan dengan tab Staf |
+| Jawatan, Kawasan | CDRC / WAD / WHU | Dipapar dalam kepala carta |
+| Hari, Hari_No | ISNIN, 1 | |
+| Slot, Masa | AM, 08:00-13:00 | Masa dalam teks aktiviti, cth "(2.45-5.00 PM)", diutamakan |
+| Aktiviti, Lokasi | PEDIATRIK NEUROLOGI, CDC 1 | Warna ikut jenis aktiviti |
+| Kekerapan | Setiap minggu / Minggu 1 & 2 / 1 kali sebulan | Minggu ke-5 dikira minggu ke-4 |
+| Catatan | Pesakit dalam & luar | Dipapar sebagai nota kaki bertanda * |
+
+- Dua aktiviti dalam slot yang sama dipaparkan bertindih (dibahagi menegak), sama macam carta asal.
+- Waktu rehat dan minum ditetapkan dalam `CONFIG.ROSTER.REHAT`. Penyelia dalam carta ditetapkan dalam `CONFIG.ROSTER.PENYELIA` (ikut nama staf dahulu, kemudian ikut kawasan).
+- Dipaparkan di tab **Jadual** (carta penuh, boleh cetak seorang atau semua staf, A4 landskap), kad **Jadual rutin** dalam Hari Ini, dan kad **Jadual rutin ikut kawasan** dalam Unit.
+
 ### Sheet TIMEOFF: tab `Rekod Time Off` (header di **baris 4**)
 Ni sheet berasingan, dan mesti dikongsi dengan tetapan *Anyone with the link → Viewer*. Planner baca lajur **A hingga H** sahaja (`TIMEOFF.RANGE = "A4:H"`). Lajur **Status** (baki KLM) dan **Catatan** tak dibaca langsung.
 
