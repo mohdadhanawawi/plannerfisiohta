@@ -35,7 +35,7 @@ function renderAdmin(el) {
       <button type="button" data-act="adm-mode" data-v="gantian" aria-pressed="${mode === "gantian"}">Tugasan gantian</button></div>` : "";
   const head = `<div class="page-head"><div class="ph-main"><p class="ph-eyebrow">Admin</p>
     <h1 class="ph-title">${mode === "gantian" ? "Tugasan gantian" : "Tugasan khas"}</h1><p class="ph-sub">${mode === "gantian"
-      ? "Tentukan staf yang menggantikan jadual rutin staf yang bercuti."
+      ? "Tentukan staf yang menggantikan jadual rutin staf yang bercuti, bertugas luar atau time off."
       : "Jemputan mesyuarat, wakil unit dan tugasan luar staf."}</p></div>
     ${authed ? `<div class="ph-actions">${tabs}<button type="button" class="btn btn-ghost" data-act="adm-logout">Log keluar admin</button></div>` : ""}</div>`;
 

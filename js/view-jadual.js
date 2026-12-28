@@ -212,7 +212,7 @@ function myRosterHTML(ds) {
         <span class="rt-t">${esc(slotName(x.from))}<small>${hm12(x.from)}–${hm12(x.to)}</small></span>
         <span class="rt-a"><b>${x.ganti ? `<span class="gn-badge">Gantian</span> ` : ""}${esc(x.aktiviti)}</b>${x.ganti
           ? `<small>${esc([`Menggantikan ${x.untuk}`, x.lokasi].filter(Boolean).join(" · "))}</small>`
-          : x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>${lv ? myCoverHTML(ds) : ""}`
+          : x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>${lv || (typeof myTimeoffOn === "function" && myTimeoffOn(ds).length) ? myCoverHTML(ds) : ""}`
       : own.length ? rosterOutside(own, ds) : `<p class="muted">Tiada jadual rutin pada hari ini.</p>`;
   }
   return `<section class="card"><div class="card-h"><h2>Jadual rutin</h2>${link}</div><div class="card-b">${body}</div></section>`;
@@ -248,6 +248,6 @@ function unitRosterHTML(ds) {
       ${groups[k].map(g => `<tr${g.lv ? ` class="is-off"` : ""}><th><a href="#/jadual?staf=${encodeURIComponent(g.p.key)}">${esc(g.p.ringkas)}</a>${g.lv && gantianOn() ? `<br><span class="lv-tag">${g.lv.kind === "kursus" ? "Tugas luar" : "Bercuti"}${g.lv.half && g.lv.half !== "separuh" ? ` (${esc(g.lv.half)})` : ""}</span>` : ""}</th>
         ${g.lv && gantianOn() ? `<td>${g.lv.half === "petang" ? act(g.am) : unitCoverCell(ds, g.p.key, g.am)}</td><td>${g.lv.half === "pagi" ? act(g.pm) : unitCoverCell(ds, g.p.key, g.pm)}</td>`
           : g.lv ? `<td colspan="2"><span class="lv-tag">${g.lv.kind === "kursus" ? "Berkursus / tugas luar" : "Bercuti"}</span></td>`
-          : `<td>${act(g.am)}${gantianOn() ? unitGantiExtra(ds, g.p.key, true) : ""}</td><td>${act(g.pm)}${gantianOn() ? unitGantiExtra(ds, g.p.key, false) : ""}</td>`}</tr>`).join("")}
+          : `<td>${act(g.am)}${gantianOn() ? unitToCover(ds, g.p.key, true) + unitGantiExtra(ds, g.p.key, true) : ""}</td><td>${act(g.pm)}${gantianOn() ? unitToCover(ds, g.p.key, false) + unitGantiExtra(ds, g.p.key, false) : ""}</td>`}</tr>`).join("")}
       </tbody></table></div>`).join("")}</div></section>`;
 }

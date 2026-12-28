@@ -54,13 +54,33 @@ function coverOf(ds, key, x) {
 }
 const myGantiOn = ds => S.me ? gantiOnDay(ds).filter(g => g.gantiS && g.gantiS.key === S.me.key) : [];
 
-/* Slot roster yang perlu diganti pada tarikh: staf bercuti / bertugas luar yang ada jadual rutin.
-   Cuti separuh hari: pagi -> slot pagi sahaja, petang -> slot petang sahaja. */
+/* Staf tidak hadir pada tarikh: cuti / tugas luar, dan time off (ikut jam).
+   Seorang yang bercuti penuh tidak dikira dua kali walaupun ada rekod time off. */
+function absentOn(ds) {
+  const out = cutiOnDay(ds).map(l => ({ ...l, range: cutiRange(l) }));
+  const full = new Set(out.filter(l => !l.half || l.half === "separuh").map(l => l.key));
+  (typeof timeoffOnDay === "function" ? timeoffOnDay(ds) : []).forEach(t => {
+    if (full.has(t.key)) return;
+    const a = toMin(t.mula), b = toMin(t.akhir);
+    out.push({ key: t.key, nama: t.ringkas, known: t.key[0] !== "?", kind: "timeoff", label: "Time off", half: null,
+      from: a, to: b != null && a != null && b > a ? b : null, range: [t.mula && t.akhir ? `${t.mula} – ${t.akhir}` : t.mula || "", toJam(t.jam)].filter(Boolean).join(" · ") });
+  });
+  return out;
+}
+// Slot roster yang terjejas oleh ketidakhadiran: cuti separuh hari ikut sesi; time off ikut jam yang bertindih
+function absentSlots(lv, ds) {
+  return rosterOnDay(lv.key, ds).filter(x => {
+    if (lv.kind === "timeoff") return lv.from == null || lv.to == null || (x.from < lv.to && x.to > lv.from);
+    return lv.half === "pagi" ? x.from < 780 : lv.half === "petang" ? x.from >= 780 : true;
+  });
+}
+
+/* Slot roster yang perlu diganti pada tarikh: staf bercuti / bertugas luar / time off yang ada jadual rutin. */
 function gantiNeeds(ds) {
   if (!S.roster) return [];
   const out = [];
-  cutiOnDay(ds).forEach(lv => {
-    const list = rosterOnDay(lv.key, ds).filter(x => lv.half === "pagi" ? x.from < 780 : lv.half === "petang" ? x.from >= 780 : true);
+  absentOn(ds).forEach(lv => {
+    const list = absentSlots(lv, ds);
     if (!list.length) return;
     const p = rosterStaff().find(s => s.key === lv.key) || { key: lv.key, ringkas: lv.nama, kawasan: "" };
     list.forEach(x => out.push({ p, lv, x, c: coverOf(ds, lv.key, x) }));
