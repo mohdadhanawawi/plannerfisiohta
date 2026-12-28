@@ -37,3 +37,35 @@ html.jd-print-all .jd-all { display: block !important; }
 html.jd-print-all .jd-all .carta { page-break-after: always; break-after: page; }
 html.jd-print-all .jd-all .carta:last-child { page-break-after: auto; break-after: auto; }
 [data-route="jadual"] .jd-hint { display: none !important; }
+
+/* ---- Rekod tugasan gantian (A4 potret, satu hari satu halaman) ---- */
+@page gnrec { size: A4 portrait; margin: 14mm 12mm 12mm; }
+html.gn-printing body > *:not(#gnPrint) { display: none !important; }
+html.gn-printing #gnPrint { display: block !important; }
+.gn-doc { page: gnrec; font-family: inherit; color: #111; font-size: 9.5pt; page-break-after: always; break-after: page; }
+.gn-doc:last-child { page-break-after: auto; break-after: auto; }
+.gd-h { text-align: center; border-bottom: 1.5px solid #123a5e; padding-bottom: 3mm; margin-bottom: 4mm; }
+.gd-t { font-size: 13pt; font-weight: 700; letter-spacing: .03em; color: #123a5e; }
+.gd-s { font-size: 9.5pt; font-weight: 600; margin-top: 1mm; }
+.gd-sub { font-size: 11pt; font-weight: 600; margin-top: 2mm; }
+.gn-doc h3 { font-size: 10pt; margin: 5mm 0 2mm; }
+.gd-meta { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.gd-meta th, .gd-meta td { border: 1px solid #9aa3ad; padding: 1.5mm 2mm; text-align: left; }
+.gd-meta th { width: 22%; background: #eef2f6; font-weight: 600; }
+.gd-tbl { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+.gd-tbl th, .gd-tbl td { border: 1px solid #9aa3ad; padding: 1.4mm 1.8mm; text-align: left; vertical-align: top; }
+.gd-tbl thead th { background: #eef2f6; font-weight: 600; }
+.gd-tbl td:first-child, .gd-tbl th:first-child { width: 7mm; text-align: center; }
+.gd-tbl tr { page-break-inside: avoid; break-inside: avoid; }
+.gd-tbl small { font-size: 7.8pt; color: #444; }
+.gd-main th:last-child, .gd-main td:last-child { width: 30mm; }
+.gd-none td { background: #fff5dc; }
+.gd-empty { border: 1px solid #9aa3ad; padding: 2.5mm; font-style: italic; }
+.gd-note { font-size: 8.5pt; font-style: italic; margin-top: 2mm; }
+.gd-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 10mm; page-break-inside: avoid; break-inside: avoid; }
+.gd-sign p { font-weight: 600; margin: 0 0 14mm; font-size: 9pt; }
+.gd-line { border-bottom: 1px solid #333; margin-bottom: 2mm; }
+.gd-sign dl { display: grid; grid-template-columns: 26mm 1fr; row-gap: 2.5mm; margin: 0; font-size: 8.8pt; }
+.gd-sign dt::after { content: " :"; }
+.gd-sign dd { margin: 0; border-bottom: 1px dotted #888; }
+.gd-f { margin-top: 6mm; font-size: 7.5pt; color: #555; border-top: 1px solid #ccc; padding-top: 1.5mm; }
