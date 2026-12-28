@@ -275,10 +275,7 @@ function unitCoverCell(ds, key, list) {
 const PRINTED_AT = () => { const d = new Date(); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const lvLabel = lv => `${lv.label || (lv.kind === "kursus" ? "Kursus / tugas luar" : "Cuti")}${lv.half && lv.half !== "separuh" ? ` (${lv.half})` : ""}`;
 const gdHead = (t, sub) => `<header class="gd-h"><div class="gd-t">${t}</div><div class="gd-s">UNIT FISIOTERAPI, HOSPITAL TUNKU AZIZAH, KUALA LUMPUR</div>${sub ? `<div class="gd-sub">${sub}</div>` : ""}</header>`;
-const gdSign = () => `<div class="gd-sign">
-  ${["Disediakan oleh (Penyelia kawasan)", "Disahkan oleh (Ketua Unit)"].map(t => `<div><p>${t}</p><div class="gd-line"></div>
-    <dl><dt>Nama</dt><dd></dd><dt>Jawatan / cop</dt><dd></dd><dt>Tarikh</dt><dd></dd></dl></div>`).join("")}</div>`;
-const gdFoot = () => `<footer class="gd-f">Dijana daripada Planner Unit Fisioterapi HTA pada ${PRINTED_AT()}. Sumber: jadual roster (${esc(CONFIG.ROSTER.TAB)}), rekod cuti staf dan tab ${esc(CONFIG.GANTIAN.TAB)}.</footer>`;
+const gdFoot = () => `<footer class="gd-f"><b>Rekod ini dijana secara automatik oleh Planner Unit Fisioterapi HTA pada ${PRINTED_AT()}. Tiada tandatangan diperlukan.</b><br>Sumber: jadual roster (${esc(CONFIG.ROSTER.TAB)}), rekod cuti staf dan tab ${esc(CONFIG.GANTIAN.TAB)}.</footer>`;
 
 function gdDayHTML(ds) {
   const needs = gantiNeeds(ds), lvs = cutiOnDay(ds).filter(l => l.known);
@@ -287,12 +284,12 @@ function gdDayHTML(ds) {
   let bil = 0;
   const rows = needs.flatMap(n => {
     const base = `<td>${esc(n.p.ringkas)}</td><td>${esc(slotName(n.x.from))}<br><small>${spanTxt(n.x, ds)}</small></td><td>${esc(n.x.aktiviti)}${n.x.lokasi ? `<br><small>${esc(n.x.lokasi)}</small>` : ""}</td>`;
-    if (!n.c.gs.length) return [`<tr class="gd-none"><td>${++bil}</td>${base}<td colspan="2"><b>TIADA GANTIAN</b></td><td></td></tr>`];
+    if (!n.c.gs.length) return [`<tr class="gd-none"><td>${++bil}</td>${base}<td colspan="2"><b>TIADA GANTIAN</b></td></tr>`];
     const out = n.c.gs.map(g => {
       const w = n.c.all.length > 1 ? wardsOfGanti(g, n.x) : [];
-      return `<tr><td>${++bil}</td>${base}<td>${esc((S.staf.find(s => s.key === g.gantiS.key) || {}).penuh || g.gantiS.nama)}</td><td>${w.length ? esc(w.join(", ")) : "Semua"}</td><td></td></tr>`;
+      return `<tr><td>${++bil}</td>${base}<td>${esc((S.staf.find(s => s.key === g.gantiS.key) || {}).penuh || g.gantiS.nama)}</td><td>${w.length ? esc(w.join(", ")) : "Semua"}</td></tr>`;
     });
-    if (n.c.left.length) out.push(`<tr class="gd-none"><td>${++bil}</td>${base}<td><b>BELUM DIAGIH</b></td><td>${esc(n.c.left.join(", "))}</td><td></td></tr>`);
+    if (n.c.left.length) out.push(`<tr class="gd-none"><td>${++bil}</td>${base}<td><b>BELUM DIAGIH</b></td><td>${esc(n.c.left.join(", "))}</td></tr>`);
     return out;
   });
   return `<section class="gn-doc">
@@ -305,9 +302,9 @@ function gdDayHTML(ds) {
         return `<tr><td>${i + 1}</td><td>${esc((st && st.penuh) || l.nama)}</td><td>${esc((p && p.kawasan) || "—")}</td><td>${esc(lvLabel(l))}</td><td>${esc(cutiRange(l))}</td></tr>`; }).join("")}
       </tbody></table>` : `<p class="gd-empty">Tiada staf bercuti atau bertugas luar.</p>`}
     <h3>B. Agihan tugasan gantian</h3>
-    ${rows.length ? `<table class="gd-tbl gd-main"><thead><tr><th>Bil</th><th>Staf bercuti</th><th>Slot</th><th>Tugasan hakiki / lokasi</th><th>Staf gantian</th><th>Wad diagih</th><th>Tandatangan staf gantian</th></tr></thead>
+    ${rows.length ? `<table class="gd-tbl gd-main"><thead><tr><th>Bil</th><th>Staf bercuti</th><th>Slot</th><th>Tugasan hakiki / lokasi</th><th>Staf gantian</th><th>Wad diagih</th></tr></thead>
       <tbody>${rows.join("")}</tbody></table>` : `<p class="gd-empty">Tiada tugasan gantian diperlukan pada hari ini.</p>`}
-    ${gdSign()}${gdFoot()}</section>`;
+    ${gdFoot()}</section>`;
 }
 
 function gdMonthHTML(ds) {
@@ -326,7 +323,7 @@ function gdMonthHTML(ds) {
       <td>${i.l.length || "—"}</td><td>${!i.l.length ? "Tiada gantian diperlukan" : i.ok === i.l.length ? "Lengkap" : `${i.l.length - i.ok} slot belum lengkap`}</td></tr>`).join("")}
     </tbody></table>
     <p class="gd-note">Butiran agihan bagi setiap hari yang ada staf bercuti dilampirkan pada halaman berikutnya (RTG/tarikh).</p>
-    ${gdSign()}${gdFoot()}</section>`;
+    ${gdFoot()}</section>`;
   return sum + info.filter(i => i.l.length).map(i => gdDayHTML(i.s)).join("");
 }
 

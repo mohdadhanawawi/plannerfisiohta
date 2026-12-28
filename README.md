@@ -258,10 +258,10 @@ Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
 
 **Rekod PDF untuk audit (MSQH)**
 - Butang **Rekod hari ini** dan **Rekod [bulan]** di bawah tarikh. Pelayar buka dialog cetak: pilih **Save as PDF**.
-- **Rekod harian** (A4 potret, satu halaman): No. rujukan RTG/yyyymmdd, staf tidak hadir (nama penuh, kawasan, jenis, tempoh), agihan gantian (slot, tugasan hakiki, staf gantian, wad diagih, ruang tandatangan staf gantian), slot "TIADA GANTIAN" / "BELUM DIAGIH" berlatar kuning, dan ruang tandatangan Penyelia kawasan dan Ketua Unit.
+- **Rekod harian** (A4 potret, satu halaman): No. rujukan RTG/yyyymmdd, staf tidak hadir (nama penuh, kawasan, jenis, tempoh), agihan gantian (slot, tugasan hakiki, staf gantian, wad diagih), dan slot "TIADA GANTIAN" / "BELUM DIAGIH" berlatar kuning. Kaki rekod menyatakan rekod dijana secara automatik; tiada tandatangan diperlukan.
 - **Rekod bulanan:** halaman ringkasan semua hari bekerja dalam bulan tersebut, diikuti rekod harian bagi setiap hari yang ada staf bercuti.
 - Simpan agihan dahulu: rekod tak boleh dicetak jika ada perubahan belum disimpan.
-- Cadangan: cetak rekod harian selepas agihan dimuktamadkan, tandatangan, dan failkan bersama rekod kehadiran unit.
+- Cadangan: simpan PDF rekod harian selepas agihan dimuktamadkan, dan failkan bersama rekod kehadiran unit.
 
 **Apa yang staf nampak**
 - **Staf gantian:** tugasan hakiki dan slot gantian dalam kad **Jadual rutin** (Hari Ini). Slot gantian bertanda "Gantian · Menggantikan Idayu · 8A, 8B, 8C".
