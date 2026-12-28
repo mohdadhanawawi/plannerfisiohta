@@ -202,6 +202,16 @@ Kunci kategori: `cme`, `mesy`, `kursus`, `sosial`, `kluster`, `lain`, `khas` (Tu
 ### `Tugasan Khas`
 Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
 
+### `Tugasan Gantian`
+Tab ni dicipta sendiri oleh Apps Script bila admin simpan gantian pertama. **Jangan ubah header tab ni.**
+
+| Lajur | Isi |
+|---|---|
+| Tarikh, Staf Bercuti | Hari dan staf yang bercuti / bertugas luar |
+| Slot, Masa, Aktiviti, Lokasi, Roster ID | Slot jadual rutin (daripada sheet roster) yang diganti |
+| Staf Gantian | Staf yang mengambil alih slot tersebut |
+| Catatan, Dicipta Oleh, Dicipta Pada | Untuk rujukan sahaja |
+
 ---
 
 ## 5. Tugasan khas dan panel admin
@@ -235,6 +245,20 @@ Dalam **Senarai tugasan**, tekan **Edit** pada tugasan yang nak diubah. Butang E
 - **Lampiran:** pilih fail baharu untuk **ganti** lampiran lama, atau tanda **Buang lampiran** untuk padam terus. Fail lama dalam Drive akan dipadam.
 - "Dicipta Oleh" dan "Dicipta Pada" tak berubah bila tugasan diedit.
 - Tekan **Batal edit** untuk keluar tanpa simpan.
+
+### Tugasan gantian
+Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
+- Pilih tarikh. Planner senaraikan staf yang bercuti atau bertugas luar pada hari itu, berserta setiap slot jadual rutin mereka (daripada sheet roster). Cuti separuh hari hanya papar slot yang terlibat.
+- Pilih **staf gantian** bagi setiap slot. Pilihan disimpan serta-merta. Pilih "Belum ditetapkan" untuk buang.
+- Senarai calon: staf kawasan yang sama di atas, kemudian kawasan lain. Aktiviti calon pada masa itu dipaparkan, dan calon yang sudah menggantikan staf lain pada separuh hari yang sama ditanda. Staf yang bercuti pada slot itu tidak disenaraikan.
+- Panel kanan senaraikan 20 hari bekerja akan datang yang ada staf bercuti, berserta bilangan slot yang belum ada gantian.
+
+**Apa yang staf nampak**
+- **Staf gantian:** slot gantian dalam kad **Jadual rutin** (Hari Ini), bertanda "Gantian · Menggantikan …".
+- **Staf yang bercuti:** siapa yang menggantikan setiap slot mereka.
+- **Unit:** kad Jadual rutin ikut kawasan papar aktiviti staf yang bercuti dengan "→ nama gantian", atau "Tiada gantian" dalam warna amber.
+
+> Ciri ini perlukan Apps Script versi terkini (tindakan `gantian`). Selepas kemas kini kod, deploy versi baharu (lihat `apps-script/PASANG.md`).
 
 ## 6. Paparan
 

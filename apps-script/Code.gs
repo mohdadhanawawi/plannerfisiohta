@@ -11,7 +11,7 @@
    5. Salin URL web app ke CONFIG.TUGASAN_KHAS.API_URL dalam js/config.js.
 
    Apa yang skrip ini buat:
-   - Tulis rekod ke tab "Tugasan Khas" (dicipta automatik jika tiada).
+   - Tulis rekod ke tab "Tugasan Khas" dan "Tugasan Gantian" (dicipta automatik jika tiada).
    - Simpan lampiran (PDF/JPG/PNG) dalam folder Drive peribadi anda;
      setiap fail dikongsi "Anyone with the link – Viewer" supaya staf boleh buka.
    - Semua tindakan perlu PIN admin. 5 PIN salah = dikunci 10 minit.
@@ -40,6 +40,7 @@ function doPost(e) {
       case "delete": out = withLock_(function () { return remove_(String(req.id || "")); }); break;
       case "update": out = withLock_(function () { return update_(String(req.id || ""), req.data || {}, req.file, !!req.buang); }); break;
       case "settings": out = withLock_(function () { return settings_(req.sembunyi); }); break;
+      case "gantian": out = withLock_(function () { return gantian_(req.data || {}); }); break;
       default: throw new Error("Tindakan tidak sah.");
     }
   } catch (err) {
@@ -84,6 +85,47 @@ function sheet_() {
     sh.getRange("D:D").setNumberFormat("@");          // Masa sebagai teks (elak tukar jadi jam)
   }
   return sh;
+}
+
+/* Tugasan gantian (tab "Tugasan Gantian"): satu baris = satu slot roster staf bercuti yang diganti.
+   Kunci rekod = Tarikh + Staf Bercuti + Roster ID (atau Aktiviti jika tiada ID).
+   Staf Gantian kosong = buang rekod. */
+var HEAD_G = ["ID", "Tarikh", "Staf Bercuti", "Slot", "Masa", "Aktiviti", "Lokasi", "Roster ID", "Staf Gantian", "Catatan", "Dicipta Oleh", "Dicipta Pada"];
+function sheetG_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), name = "Tugasan Gantian";
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, HEAD_G.length).setValues([HEAD_G]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+    sh.getRange("A:A").setNumberFormat("@");
+    sh.getRange("B:B").setNumberFormat("dd/mm/yyyy");
+    sh.getRange("E:E").setNumberFormat("@");
+    sh.getRange("H:H").setNumberFormat("@");
+  }
+  return sh;
+}
+function gantian_(d) {
+  var tarikh = toDate_(d.tarikh);
+  if (!tarikh) throw new Error("Tarikh tidak sah.");
+  var cuti = clean_(d.cuti, 80), akt = clean_(d.aktiviti, 200), rid = clean_(d.rid, 40), ganti = clean_(d.ganti, 80);
+  if (!cuti || !akt) throw new Error("Maklumat jadual tidak lengkap.");
+  if (ganti && ganti.toLowerCase() === cuti.toLowerCase()) throw new Error("Staf gantian sama dengan staf bercuti.");
+  var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  var sh = sheetG_(), vals = sh.getDataRange().getValues();
+  for (var i = vals.length - 1; i >= 1; i--) {
+    var v = vals[i][1], ds = v instanceof Date ? Utilities.formatDate(v, tz, "yyyy-MM-dd") : String(v);
+    var same = ds === String(d.tarikh) && String(vals[i][2]).trim().toLowerCase() === cuti.toLowerCase() &&
+      (rid ? String(vals[i][7]).trim() === rid : String(vals[i][5]).trim() === akt);
+    if (!same) continue;
+    if (!ganti) { sh.deleteRow(i + 1); return { ok: true, id: String(vals[i][0]), buang: true }; }
+    sh.getRange(i + 1, 9).setValue(ganti);
+    return { ok: true, id: String(vals[i][0]) };
+  }
+  if (!ganti) return { ok: true, buang: true };
+  var id = "G" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyMMddHHmmss") + Math.floor(Math.random() * 90 + 10);
+  sh.appendRow([id, tarikh, cuti, clean_(d.slot, 20), clean_(d.masa, 40), akt, clean_(d.lokasi, 120), rid, ganti, "", clean_(d.oleh, 80), new Date()]);
+  return { ok: true, id: id };
 }
 
 /* Tetapan planner untuk semua staf (tab "Tetapan Planner": Kunci | Nilai | Dikemas Kini).

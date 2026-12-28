@@ -24,13 +24,20 @@ const admPin = {
 };
 
 function renderAdmin(el) {
+  const mode = /[?&]t=gantian/.test(location.hash) && gantianOn() ? "gantian" : "khas";
   // Kekalkan borang yang sedang diisi bila data dimuat semula — kemas kini senarai sahaja
-  if (ADM.keep && $("#admForm", el)) { $("#admList", el).innerHTML = admListHTML(); return; }
+  if (mode === "khas" && ADM.keep && $("#admForm", el)) { $("#admList", el).innerHTML = admListHTML(); return; }
   ADM.keep = false;
 
+  const authed = admPin.get() && khasApiOn();
+  const tabs = authed && gantianOn() ? `<div class="seg adm-tabs">
+      <button type="button" data-act="adm-mode" data-v="khas" aria-pressed="${mode === "khas"}">Tugasan khas</button>
+      <button type="button" data-act="adm-mode" data-v="gantian" aria-pressed="${mode === "gantian"}">Tugasan gantian</button></div>` : "";
   const head = `<div class="page-head"><div class="ph-main"><p class="ph-eyebrow">Admin</p>
-    <h1 class="ph-title">Tugasan khas</h1><p class="ph-sub">Jemputan mesyuarat, wakil unit dan tugasan luar staf.</p></div>
-    ${admPin.get() && khasApiOn() ? `<div class="ph-actions"><button type="button" class="btn btn-ghost" data-act="adm-logout">Log keluar admin</button></div>` : ""}</div>`;
+    <h1 class="ph-title">${mode === "gantian" ? "Tugasan gantian" : "Tugasan khas"}</h1><p class="ph-sub">${mode === "gantian"
+      ? "Tentukan staf yang menggantikan jadual rutin staf yang bercuti."
+      : "Jemputan mesyuarat, wakil unit dan tugasan luar staf."}</p></div>
+    ${authed ? `<div class="ph-actions">${tabs}<button type="button" class="btn btn-ghost" data-act="adm-logout">Log keluar admin</button></div>` : ""}</div>`;
 
   if (!khasApiOn()) {
     el.innerHTML = head + `<div class="card"><div class="card-b">
@@ -44,6 +51,7 @@ function renderAdmin(el) {
     el.innerHTML = head + `<div class="card"><div class="card-b"><p class="muted">Tab <b>${esc(CONFIG.TAKWIM.TAB_STAF)}</b> diperlukan untuk memilih staf. Tambah tab tersebut dalam Google Sheet takwim dahulu.</p></div></div>`;
     return;
   }
+  if (mode === "gantian") return renderGantianAdmin(el, head);
 
   el.innerHTML = head + `
   <div class="adm">

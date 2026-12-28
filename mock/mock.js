@@ -142,6 +142,11 @@
     ["K003","24/02/2027","","2.30 ptg","Wakil unit: Mesyuarat Kluster Rehabilitasi","HKL, Bilik Seminar Rehab","Pn Siti Hajar","mock/jemputan-contoh.pdf","Memo Kluster.pdf","","En Adha",""],
     ["K004","10/03/2027","","9.00 pagi","Lawatan Penilaian Akreditasi","Unit Fisioterapi","pn. siti hajar; Cik Haziqah; Cik Tiada Nama","","","Sedia fail SOP","En Adha",""]
   ];
+  // Tab "Tugasan Gantian" (ditulis oleh Apps Script). R0030 = Amirah, Khamis pagi (roster demo).
+  const GANTI = [
+    ["ID","Tarikh","Staf Bercuti","Slot","Masa","Aktiviti","Lokasi","Roster ID","Staf Gantian","Catatan","Dicipta Oleh","Dicipta Pada"],
+    ["G001","18/02/2027","Amirah","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","PICU, 9A, 9B","R0030","Shafika","","Adha",""]
+  ];
   let pinFails = 0;
   window.MOCK_API = function (action, payload) {
     return new Promise((ok, no) => setTimeout(() => {
@@ -157,6 +162,16 @@
         if (f) url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime }));
         KHAS.push([id, dm(d.tarikh), dm(d.tamat), d.masa, d.tajuk, d.tempat, d.staf.join(", "), url, f ? f.name : "", d.catatan, d.oleh, ""]);
         return ok({ ok: true, id, lampiran: url, fail: f ? f.name : "" });
+      }
+      if (action === "gantian") {
+        const d = payload.data, dm = x => x.split("-").reverse().join("/");
+        const i = GANTI.findIndex((r, k) => k > 0 && r[1] === dm(d.tarikh) && r[2].toLowerCase() === d.cuti.toLowerCase() && (d.rid ? r[7] === d.rid : r[5] === d.aktiviti));
+        if (!d.ganti) { if (i > 0) GANTI.splice(i, 1); return ok({ ok: true, buang: true }); }
+        if (i > 0) { GANTI[i][8] = d.ganti; return ok({ ok: true, id: GANTI[i][0] }); }
+        const id = "G" + Date.now();
+        GANTI.push([id, dm(d.tarikh), d.cuti, d.slot, d.masa, d.aktiviti, d.lokasi, d.rid, d.ganti, "", d.oleh, ""]);
+        SHEETS["Tugasan Gantian"] = GANTI;
+        return ok({ ok: true, id });
       }
       if (action === "settings") {
         SHEETS["Tetapan Planner"] = [["Kunci","Nilai","Dikemas Kini"], ["sembunyi_kategori", (payload.sembunyi || []).join(","), "24/12/2026"]];
@@ -204,6 +219,7 @@
   if (SC !== "notab") { SHEETS["CME Unit 2027"] = CME; SHEETS["Cuti Umum WP KL 2027"] = CUTI; }
   if (SC !== "notab" && SC !== "nostaf") SHEETS["Staf"] = STAF;
   if (SC !== "notab" && SC !== "nokhas") SHEETS["Tugasan Khas"] = KHAS;
+  if (SC !== "notab" && SC !== "nogantian") SHEETS["Tugasan Gantian"] = GANTI;
   // Tab ONCALL: Sabtu/Ahad & cuti umum; NAMA PETUGAS ONCALL = nama penuh; CATATAN = staf pengganti
   const ONCALL = [
     ["BULAN","TARIKH","HARI","NAMA PETUGAS ONCALL","CATATAN"],
