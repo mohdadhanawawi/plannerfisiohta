@@ -256,6 +256,13 @@ Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
 - Senarai calon: staf kawasan yang sama di atas, kemudian kawasan lain. Aktiviti calon pada masa itu dipaparkan, dan calon yang sudah menggantikan staf lain pada separuh hari yang sama ditanda. Staf yang bercuti pada slot itu tidak disenaraikan.
 - Panel kanan senaraikan 20 hari bekerja akan datang yang ada staf bercuti, berserta bilangan slot yang belum ada gantian.
 
+**Rekod PDF untuk audit (MSQH)**
+- Butang **Rekod hari ini** dan **Rekod [bulan]** di bawah tarikh. Pelayar buka dialog cetak: pilih **Save as PDF**.
+- **Rekod harian** (A4 potret, satu halaman): No. rujukan RTG/yyyymmdd, staf tidak hadir (nama penuh, kawasan, jenis, tempoh), agihan gantian (slot, tugasan hakiki, staf gantian, wad diagih, ruang tandatangan staf gantian), slot "TIADA GANTIAN" / "BELUM DIAGIH" berlatar kuning, dan ruang tandatangan Penyelia kawasan dan Ketua Unit.
+- **Rekod bulanan:** halaman ringkasan semua hari bekerja dalam bulan tersebut, diikuti rekod harian bagi setiap hari yang ada staf bercuti.
+- Simpan agihan dahulu: rekod tak boleh dicetak jika ada perubahan belum disimpan.
+- Cadangan: cetak rekod harian selepas agihan dimuktamadkan, tandatangan, dan failkan bersama rekod kehadiran unit.
+
 **Apa yang staf nampak**
 - **Staf gantian:** tugasan hakiki dan slot gantian dalam kad **Jadual rutin** (Hari Ini). Slot gantian bertanda "Gantian · Menggantikan Idayu · 8A, 8B, 8C".
 - **Staf yang bercuti:** siapa yang menggantikan setiap slot mereka.

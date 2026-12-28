@@ -214,6 +214,7 @@ const ACT = {
   "gn-copy": el => gnCopy(el),
   "gn-reset": el => gnReset(el),
   "gn-save": el => gnSave(el),
+  "gn-print": el => printGantian(el.dataset.scope),
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
   "pick-clear": () => clearStaf(),
