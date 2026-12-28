@@ -247,6 +247,7 @@ function unitRosterHTML(ds) {
       <table class="rt-tbl"><thead><tr><th>Staf</th><th>Pagi</th><th>Petang</th></tr></thead><tbody>
       ${groups[k].map(g => `<tr${g.lv ? ` class="is-off"` : ""}><th><a href="#/jadual?staf=${encodeURIComponent(g.p.key)}">${esc(g.p.ringkas)}</a>${g.lv && gantianOn() ? `<br><span class="lv-tag">${g.lv.kind === "kursus" ? "Tugas luar" : "Bercuti"}${g.lv.half && g.lv.half !== "separuh" ? ` (${esc(g.lv.half)})` : ""}</span>` : ""}</th>
         ${g.lv && gantianOn() ? `<td>${g.lv.half === "petang" ? act(g.am) : unitCoverCell(ds, g.p.key, g.am)}</td><td>${g.lv.half === "pagi" ? act(g.pm) : unitCoverCell(ds, g.p.key, g.pm)}</td>`
-          : g.lv ? `<td colspan="2"><span class="lv-tag">${g.lv.kind === "kursus" ? "Berkursus / tugas luar" : "Bercuti"}</span></td>` : `<td>${act(g.am)}</td><td>${act(g.pm)}</td>`}</tr>`).join("")}
+          : g.lv ? `<td colspan="2"><span class="lv-tag">${g.lv.kind === "kursus" ? "Berkursus / tugas luar" : "Bercuti"}</span></td>`
+          : `<td>${act(g.am)}${gantianOn() ? unitGantiExtra(ds, g.p.key, true) : ""}</td><td>${act(g.pm)}${gantianOn() ? unitGantiExtra(ds, g.p.key, false) : ""}</td>`}</tr>`).join("")}
       </tbody></table></div>`).join("")}</div></section>`;
 }

@@ -101,6 +101,7 @@
     ["Cik Haziqah","Nur Haziqah binti Roslan","Pegawai Fisioterapi U41","Ya"],
     ["Cik Irdianie","Irdianie binti Sulaiman","Pegawai Fisioterapi U41","Ya"],
     ["Cik Irdina","Irdina binti Faizal","Pegawai Fisioterapi U41","Ya"],
+    ["Cik Idayu","Nur Idayu binti Rahim","Pegawai Fisioterapi U41","Ya"],
     ["Cik Shafika","Nur Shafika binti Halim","Pegawai Fisioterapi U41","Ya"],
     ["En Muen","Muhammad Mu'een bin Azhar","Pegawai Fisioterapi U41","Ya"],
     ["En Hafiz","Ahmad Hafiz bin Yusof","Juru Fisioterapi U29","Ya"],
@@ -124,6 +125,7 @@
     ["En Muen","26/02/2027","05/03/2027","Cuti Rehat","merentas hujung bulan"],
     ["Pn Faeqa","08/03/2027","12/03/2027","Cuti Rehat","merentas Hari Raya"],
     ["Cik Haziqah","01/04/2027","30/06/2027","Cuti Bersalin",""],
+    ["Cik Idayu","17/02/2027","17/02/2027","Cuti Rehat",""],
     ["Pn Nora","17/02/2027","17/02/2027","Cuti Rehat","nama tiada dalam tab Staf"],
     ["Cik Shafika","32/01/2027","02/02/2027","Cuti Rehat","tarikh salah"],
     ["En Farid","24/02/2027","22/02/2027","Cuti Rehat","tarikh terbalik"],
@@ -165,13 +167,17 @@
       }
       if (action === "gantian") {
         const d = payload.data, dm = x => x.split("-").reverse().join("/");
-        const i = GANTI.findIndex((r, k) => k > 0 && r[1] === dm(d.tarikh) && r[2].toLowerCase() === d.cuti.toLowerCase() && (d.rid ? r[7] === d.rid : r[5] === d.aktiviti));
-        if (!d.ganti) { if (i > 0) GANTI.splice(i, 1); return ok({ ok: true, buang: true }); }
-        if (i > 0) { GANTI[i][8] = d.ganti; return ok({ ok: true, id: GANTI[i][0] }); }
-        const id = "G" + Date.now();
-        GANTI.push([id, dm(d.tarikh), d.cuti, d.slot, d.masa, d.aktiviti, d.lokasi, d.rid, d.ganti, "", d.oleh, ""]);
-        SHEETS["Tugasan Gantian"] = GANTI;
-        return ok({ ok: true, id });
+        if (!Array.isArray(d.items)) return no(new Error("Tindakan tidak sah."));
+        for (let k = GANTI.length - 1; k > 0; k--) {
+          const r = GANTI[k];
+          if (r[1] === dm(d.tarikh) && r[2].toLowerCase() === d.cuti.toLowerCase() && (d.rid ? r[7] === d.rid : r[5] === d.aktiviti)) GANTI.splice(k, 1);
+        }
+        const ids = d.items.filter(it => it.ganti).map((it, k) => {
+          const id = "G" + Date.now() + k;
+          GANTI.push([id, dm(d.tarikh), d.cuti, d.slot, d.masa, d.aktiviti, it.lokasi, d.rid, it.ganti, "", d.oleh, ""]);
+          return id;
+        });
+        return ok({ ok: true, ids });
       }
       if (action === "settings") {
         SHEETS["Tetapan Planner"] = [["Kunci","Nilai","Dikemas Kini"], ["sembunyi_kategori", (payload.sembunyi || []).join(","), "24/12/2026"]];
@@ -280,7 +286,14 @@
   addR("Muen", "Pegawai Fisioterapi U41", "CDRC", wk("PENYELENGGARAAN KAWASAN & LINEN", "PENYELENGGARAAN KAWASAN & LINEN", "CDRC (HIDROTERAPI)")
     .map(x => x[0] === 5 && x[1] === "PM" ? [5, "PM", "PEMBERSIHAN PERALATAN & STOR (2.45-5.00 PM)", "CDRC (HIDROTERAPI)"] : x));
   addR("Shafika", "Pegawai Fisioterapi U41", "WHU", wk("KESIHATAN WANITA", "KLINIK STAF", "WHU 2"));
+  addR("Idayu", "Pegawai Fisioterapi U41", "WAD", wk("RAWATAN PESAKIT DALAM", "RAWATAN PESAKIT DALAM", "AICU, OHR, 10D, 7A, 7B, 7C, 7D, 8A, 8B, 8C"));
+  addR("Irdina", "Pegawai Fisioterapi U41", "WAD", wk("RAWATAN PESAKIT DALAM", "RAWATAN PESAKIT DALAM", "NICU, 11A, 11B, 11C, KK7"));
+  addR("Haziqah", "Pegawai Fisioterapi U41", "WAD", wk("RAWATAN PESAKIT DALAM", "RAWATAN PESAKIT DALAM", "PHDU, 10A, 10B, 10C"));
   addR("Pemegang Kosong", "", "WHU", [[2, "AM", "KESIHATAN WANITA"]]);   // nama tiada dalam tab Staf (ujian amaran)
+  // Contoh pecahan wad: Idayu cuti Rabu 17 Feb, slot pagi diagih kepada Irdina dan Haziqah (10D, 7A, AICU, OHR belum diagih)
+  { const rid = (ROSTER.find(r => r[6] === "Idayu" && r[10] === "3" && r[11] === "AM") || [])[0];
+    GANTI.push(["G002","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","8A, 8B, 8C",rid,"Irdina","","Adha",""],
+               ["G003","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","7B, 7C, 7D",rid,"Haziqah","","Adha",""]); }
   if (SC !== "noroster") { CONFIG.ROSTER.SHEET_ID = "DEMO-ROSTER"; CONFIG.ROSTER.RANGE = ""; }
 
   window.MOCK_GVIZ = function (sheetId, sheet, range) {

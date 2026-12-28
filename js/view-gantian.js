@@ -3,7 +3,7 @@
    Admin pilih tarikh, lihat staf bercuti yang ada jadual rutin, dan
    tentukan staf gantian bagi setiap slot. Disimpan serta-merta.
    ===================================================================== */
-const GN = { ds: null, list: [] };
+const GN = { ds: null, list: [], draft: {}, groups: [] };
 const isWorkday = ds => !isWeekend(ds) && !holsOn(ds).length;
 function gnStep(ds, dir) { let d = addDays(ds, dir); for (let i = 0; i < 14 && !isWorkday(d); i++) d = addDays(d, dir); return d; }
 function gnDefault() { const t = todayStr(); return isWorkday(t) ? t : gnStep(t, 1); }
@@ -16,39 +16,79 @@ function slotSpan(x, ds) {
 const spanTxt = (x, ds) => { const [a, b] = slotSpan(x, ds); return `${hm12(a)}–${hm12(b)}`; };
 const isAM = x => x.from < 780;
 
+/* Draf agihan setiap slot (belum disimpan). Kunci = tarikh|staf|rosterId */
+const slotKey = (ds, n) => `${ds}|${n.p.key}|${n.x.id || n.x.aktiviti}`;
+function draftOf(ds, n) {
+  const k = slotKey(ds, n);
+  if (!GN.draft[k]) GN.draft[k] = n.c.gs.length
+    ? n.c.gs.map(g => ({ key: g.gantiS.key, nama: g.gantiS.nama, wards: n.c.all.length > 1 ? wardsOfGanti(g, n.x) : [] }))
+    : [{ key: "", nama: "", wards: [] }];
+  return GN.draft[k];
+}
+const normDraft = (d, n) => JSON.stringify(d.filter(a => a.key).map(a => [a.key, n.c.all.length > 1 ? [...a.wards].sort() : []]).sort());
+const savedDraft = n => normDraft(n.c.gs.map(g => ({ key: g.gantiS.key, wards: wardsOfGanti(g, n.x) })), n);
+const isDirty = (ds, n) => !!GN.draft[slotKey(ds, n)] && normDraft(GN.draft[slotKey(ds, n)], n) !== savedDraft(n);
+
 /* Calon gantian bagi satu slot: staf aktif yang tidak bercuti pada slot tersebut */
 function gnCandidates(ds, n) {
   const lvBy = {}; cutiOnDay(ds).forEach(l => { lvBy[l.key] = l; });
-  const busy = {};   // staf yang sudah ditetapkan sebagai gantian slot lain pada separuh hari yang sama
+  const busy = {};   // staf yang juga ganti slot lain pada separuh hari yang sama
   gantiOnDay(ds).forEach(g => {
-    if (!g.gantiS || (g.cutiS && g.cutiS.key === n.p.key && (g.rid ? g.rid === n.x.id : g.aktiviti === n.x.aktiviti))) return;
+    if (!g.gantiS || sameSlot(g, n.p.key, n.x)) return;
     const rx = S.roster.find(r => r.id === g.rid), am = rx ? isAM(rx) : /pagi/i.test(g.slot);
-    if (am === isAM(n.x)) (busy[g.gantiS.key] = busy[g.gantiS.key] || []).push(g.cutiS ? g.cutiS.nama : g.cuti);
+    if (am === isAM(n.x)) (busy[g.gantiS.key] = busy[g.gantiS.key] || new Set()).add(g.cutiS ? g.cutiS.nama : g.cuti);
   });
   return S.staf.filter(s => s.aktif && s.key !== n.p.key).filter(s => {
     const l = lvBy[s.key];
     return !l || (l.half === "pagi" && !isAM(n.x)) || (l.half === "petang" && isAM(n.x));
   }).map(s => {
-    const own = rosterOnDay(s.key, ds).filter(r => r.from < n.x.to && r.to > n.x.from && r.pasti !== false).map(r => r.aktiviti);
+    const own = rosterOnDay(s.key, ds).filter(r => r.from < n.x.to && r.to > n.x.from);
     const rp = rosterStaff().find(p => p.key === s.key);
-    return { s, own, busy: busy[s.key] || [], same: !!(rp && rp.kawasan && rp.kawasan === n.p.kawasan) };
-  }).sort((a, b) => (b.same - a.same) || (a.busy.length - b.busy.length) || a.s.ringkas.localeCompare(b.s.ringkas));
+    return { s, own, busy: [...(busy[s.key] || [])], same: !!(rp && rp.kawasan && rp.kawasan === n.p.kawasan) };
+  }).sort((a, b) => (b.same - a.same) || a.s.ringkas.localeCompare(b.s.ringkas));
 }
+const titleCase = t => t.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
 
-function gnOptions(ds, n, i) {
-  const cs = gnCandidates(ds, n), cur = n.g ? n.g.gantiS.key : "";
+function gnSelect(ds, n, i, j, a, taken) {
+  const cs = gnCandidates(ds, n).filter(c => c.s.key === a.key || !taken.has(c.s.key));
   const opt = c => {
-    const t = [c.s.ringkas, c.busy.length ? `sudah ganti ${c.busy.join(", ")}` : c.own.length ? c.own[0].toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : ""].filter(Boolean).join(" · ");
-    return `<option value="${esc(c.s.key)}"${c.s.key === cur ? " selected" : ""}>${esc(t)}</option>`;
+    const own = c.own[0] ? (c.own[0].lokasi && wardsOf(c.own[0].lokasi).length > 1 ? c.own[0].lokasi : titleCase(c.own[0].aktiviti)) : "";
+    const t = [c.s.ringkas, own, c.busy.length ? `juga ganti ${c.busy.join(", ")}` : ""].filter(Boolean).join(" · ");
+    return `<option value="${esc(c.s.key)}"${c.s.key === a.key ? " selected" : ""}>${esc(t)}</option>`;
   };
   const same = cs.filter(c => c.same), other = cs.filter(c => !c.same);
-  // gantian yang telah disimpan tetapi bukan calon (cth. kini bercuti) kekal dipaparkan
-  const extra = cur && !cs.some(c => c.s.key === cur) ? `<option value="${esc(cur)}" selected>${esc(n.g.gantiS.nama)} (tidak tersedia)</option>` : "";
-  return `<select class="inp gn-sel" data-i="${i}" aria-label="Staf gantian untuk ${esc(n.p.ringkas)}, ${esc(n.x.aktiviti)}">
-    <option value="">— Belum ditetapkan —</option>${extra}
+  const extra = a.key && !cs.some(c => c.s.key === a.key) ? `<option value="${esc(a.key)}" selected>${esc(a.nama || a.key)} (tidak tersedia)</option>` : "";
+  return `<select class="inp gn-sel" data-i="${i}" data-j="${j}" aria-label="Staf gantian ${j + 1} untuk ${esc(n.p.ringkas)}, ${esc(n.x.aktiviti)}">
+    <option value="">— Pilih staf gantian —</option>${extra}
     ${same.length ? `<optgroup label="Kawasan sama${n.p.kawasan ? ` (${esc(n.p.kawasan)})` : ""}">${same.map(opt).join("")}</optgroup>` : ""}
     ${other.length ? `<optgroup label="${same.length ? "Kawasan lain" : "Staf"}">${other.map(opt).join("")}</optgroup>` : ""}
   </select>`;
+}
+
+function gnSlotHTML(ds, n, i) {
+  const d = draftOf(ds, n), multi = n.c.all.length > 1, taken = new Set(d.map(a => a.key).filter(Boolean));
+  const owner = {}; d.forEach((a, j) => a.wards.forEach(w => { owner[w] = j; }));
+  const left = multi ? n.c.all.filter(w => owner[w] === undefined) : [];
+  const anyKey = d.some(a => a.key);
+  const status = !anyKey ? `<span class="gn-st is-open">Belum ada gantian</span>`
+    : left.length ? `<span class="gn-st is-open">Belum diagih: ${esc(left.join(", "))}</span>` : `<span class="gn-st is-ok">Lengkap</span>`;
+  const rows = d.map((a, j) => `<div class="gn-a">
+      ${gnSelect(ds, n, i, j, a, taken)}
+      ${multi ? `<div class="gn-chips" role="group" aria-label="Wad untuk staf gantian ${j + 1}">${n.c.all.map(w => {
+        const on = owner[w] === j, other = owner[w] !== undefined && !on;
+        return `<button type="button" class="gn-chip${on ? " is-on" : other ? " is-other" : ""}" data-act="gn-ward" data-i="${i}" data-j="${j}" data-w="${esc(w)}" aria-pressed="${on}"${other ? ` title="Kini: ${esc(d[owner[w]].nama || "")}"` : ""}>${esc(w)}</button>`;
+      }).join("")}</div>` : ""}
+      ${d.length > 1 || a.key ? `<button type="button" class="btn btn-ghost btn-sm gn-del" data-act="gn-del" data-i="${i}" data-j="${j}" aria-label="Buang staf gantian ${j + 1}">Buang</button>` : ""}
+    </div>`).join("");
+  return `<li class="gn-slot ${jdTone(n.x.aktiviti)}${n.c.full && !isDirty(ds, n) ? " is-done" : " is-open"}">
+    <div class="gn-sh">
+      <span class="rt-t">${esc(slotName(n.x.from))}<small>${spanTxt(n.x, ds)}</small></span>
+      <span class="rt-a"><b>${esc(n.x.aktiviti)}</b>${n.x.lokasi || n.x.pasti === null ? `<small>${esc([n.x.lokasi, n.x.pasti === null ? n.x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span>
+      ${status}
+    </div>
+    <div class="gn-asg">${rows}
+      <button type="button" class="btn btn-ghost btn-sm gn-add" data-act="gn-add" data-i="${i}">+ Tambah staf gantian${multi ? " (pecah wad)" : ""}</button>
+    </div></li>`;
 }
 
 function renderGantianAdmin(el, head) {
@@ -58,9 +98,8 @@ function renderGantianAdmin(el, head) {
   GN.ds = GN.ds || gnDefault();
   const ds = GN.ds;
   GN.list = isWorkday(ds) ? gantiNeeds(ds) : [];
-  const done = GN.list.filter(n => n.g).length;
+  const done = GN.list.filter(n => n.c.full).length;
 
-  // kumpul ikut staf bercuti
   const groups = [];
   GN.list.forEach((n, i) => {
     let g = groups.find(x => x.p.key === n.p.key);
@@ -71,18 +110,25 @@ function renderGantianAdmin(el, head) {
   const body = !isWorkday(ds)
     ? `<p class="muted pad">${isWeekend(ds) ? "Hujung minggu." : "Cuti umum."} Tiada jadual rutin.</p>`
     : !groups.length ? `<p class="muted pad">Tiada staf bercuti yang ada jadual rutin pada hari ini.</p>`
-    : groups.map(g => `<div class="gn-p">
+    : groups.map((g, gi) => {
+        const dirty = g.rows.filter(({ n }) => isDirty(ds, n)).length;
+        const am = g.rows.find(({ n }) => isAM(n.x)), pm = g.rows.filter(({ n }) => !isAM(n.x));
+        const canCopy = am && pm.length && pm.some(({ n }) => n.x.lokasi === am.n.x.lokasi && n.x.aktiviti === am.n.x.aktiviti) && draftOf(ds, am.n).some(a => a.key);
+        return `<div class="gn-p">
         <div class="gn-ph"><b>${esc(g.p.ringkas)}</b>${g.p.kawasan ? `<span class="muted">${esc(g.p.kawasan)}</span>` : ""}<span class="lv-tag">${esc(lvTxt(g.lv))}</span></div>
-        <ul class="gn-rows">${g.rows.map(({ n, i }) => `<li class="${jdTone(n.x.aktiviti)}${n.g ? " is-done" : " is-open"}">
-          <span class="rt-t">${esc(slotName(n.x.from))}<small>${spanTxt(n.x, ds)}</small></span>
-          <span class="rt-a"><b>${esc(n.x.aktiviti)}</b>${n.x.lokasi || n.x.pasti === null ? `<small>${esc([n.x.lokasi, n.x.pasti === null ? n.x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span>
-          ${gnOptions(ds, n, i)}</li>`).join("")}</ul></div>`).join("");
+        <ul class="gn-rows">${g.rows.map(({ n, i }) => gnSlotHTML(ds, n, i)).join("")}</ul>
+        <div class="gn-pf">
+          ${canCopy ? `<button type="button" class="btn btn-ghost btn-sm" data-act="gn-copy" data-i="${am.i}">Guna agihan pagi untuk petang</button>` : "<span></span>"}
+          <span class="gn-pf-r">${dirty ? `<span class="gn-dirty">${dirty} slot belum disimpan</span><button type="button" class="btn btn-ghost btn-sm" data-act="gn-reset" data-g="${gi}">Batal</button>` : ""}
+          <button type="button" class="btn btn-primary btn-sm" data-act="gn-save" data-g="${gi}"${dirty ? "" : " disabled"}>Simpan gantian ${esc(g.p.ringkas)}</button></span>
+        </div></div>`;
+      }).join("");
+  GN.groups = groups;
 
-  // ringkasan hari bekerja akan datang
   let d = isWorkday(todayStr()) ? todayStr() : gnStep(todayStr(), 1);
   const up = [];
   for (let k = 0; k < 20; k++, d = gnStep(d, 1)) {
-    const l = gantiNeeds(d); if (l.length) up.push({ d, n: l.length, ok: l.filter(x => x.g).length, who: [...new Set(l.map(x => x.p.ringkas))] });
+    const l = gantiNeeds(d); if (l.length) up.push({ d, n: l.length, ok: l.filter(x => x.c.full).length, who: [...new Set(l.map(x => x.p.ringkas))] });
   }
 
   el.innerHTML = head + `<div class="adm">
@@ -93,9 +139,9 @@ function renderGantianAdmin(el, head) {
           <input type="date" class="inp gn-date" id="gnDate" value="${ds}" aria-label="Tarikh">
           <button type="button" class="btn btn-icon" data-act="gn-step" data-dir="1" aria-label="Hari bekerja seterusnya">${ICO.right}</button>
         </div></div>
-      <div class="gn-sub"><span>${esc(fmtLong(ds))}</span>${GN.list.length ? `<span class="gn-count${done < GN.list.length ? " is-open" : ""}">${done} daripada ${GN.list.length} slot ada gantian</span>` : ""}</div>
+      <div class="gn-sub"><span>${esc(fmtLong(ds))}</span>${GN.list.length ? `<span class="gn-count${done < GN.list.length ? " is-open" : ""}">${done} daripada ${GN.list.length} slot lengkap</span>` : ""}</div>
       <div class="gn-body">${body}</div>
-      <p class="hint pad">${ICO.alert}<span>Pilihan disimpan serta-merta ke tab <b>${esc(CONFIG.GANTIAN.TAB)}</b>. Staf gantian akan nampak tugasan ini dalam Hari Ini.</span></p>
+      <p class="hint pad">${ICO.alert}<span>Satu slot boleh dipecah kepada beberapa staf: tambah staf gantian, kemudian tekan wad untuk setiap staf. Staf gantian akan nampak tugasan ini (berserta wad) dalam Hari Ini, di samping tugasan hakiki mereka.</span></p>
     </section>
     <section class="card adm-listcard">
       <div class="card-h"><h2>20 hari bekerja akan datang</h2></div>
@@ -103,34 +149,79 @@ function renderGantianAdmin(el, head) {
         <button type="button" class="adm-it" data-act="gn-go" data-ds="${u.d}">
           <span class="adm-d">${esc(fmtDay(u.d))}</span>
           <span class="adm-t">${esc(u.who.join(", "))}</span>
-          <span class="adm-s ${u.ok < u.n ? "txt-amber" : ""}">${u.ok < u.n ? `${u.n - u.ok} slot belum ada gantian` : "Semua slot ada gantian"}</span>
+          <span class="adm-s ${u.ok < u.n ? "txt-amber" : ""}">${u.ok < u.n ? `${u.n - u.ok} slot belum lengkap` : "Semua slot ada gantian"}</span>
         </button></li>`).join("")}</ul>` : `<p class="muted pad">Tiada staf bercuti yang ada jadual rutin dalam tempoh ini.</p>`}
     </section></div>`;
 
   $("#gnDate").addEventListener("change", e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { GN.ds = e.target.value; render(); } });
-  $$(".gn-sel", el).forEach(s => s.addEventListener("change", () => saveGanti(s)));
+  $$(".gn-sel", el).forEach(s => s.addEventListener("change", () => gnPick(s)));
 }
 
-async function saveGanti(sel) {
-  const n = GN.list[+sel.dataset.i], ds = GN.ds; if (!n) return;
-  const st = sel.value ? S.staf.find(s => s.key === sel.value) : null;
-  const ganti = st ? st.ringkas : (sel.value && n.g ? n.g.ganti : "");
-  const data = { tarikh: ds, cuti: n.p.ringkas, slot: slotName(n.x.from), masa: spanTxt(n.x, ds), aktiviti: n.x.aktiviti,
-    lokasi: n.x.lokasi || "", rid: n.x.id || "", ganti, oleh: S.me ? S.me.ringkas : "" };
-  $$(".gn-sel").forEach(s => { s.disabled = true; });
+/* ---------- Ubah draf ---------- */
+function gnPick(sel) {
+  const n = GN.list[+sel.dataset.i], d = draftOf(GN.ds, n), a = d[+sel.dataset.j];
+  const st = S.staf.find(s => s.key === sel.value);
+  a.key = sel.value; a.nama = st ? st.ringkas : "";
+  // staf pertama dalam slot berbilang wad: ambil semua wad yang belum diagih
+  if (a.key && n.c.all.length > 1 && !a.wards.length) {
+    const used = new Set(d.flatMap(x => x.wards));
+    a.wards = n.c.all.filter(w => !used.has(w));
+  }
+  render();
+}
+function gnWard(el) {
+  const n = GN.list[+el.dataset.i], d = draftOf(GN.ds, n), j = +el.dataset.j, w = el.dataset.w;
+  if (d[j].wards.includes(w)) d[j].wards = d[j].wards.filter(x => x !== w);
+  else { d.forEach(a => { a.wards = a.wards.filter(x => x !== w); }); d[j].wards.push(w); }
+  render();
+}
+function gnAdd(el) { draftOf(GN.ds, GN.list[+el.dataset.i]).push({ key: "", nama: "", wards: [] }); render(); }
+function gnDel(el) {
+  const d = draftOf(GN.ds, GN.list[+el.dataset.i]);
+  d.splice(+el.dataset.j, 1);
+  if (!d.length) d.push({ key: "", nama: "", wards: [] });
+  render();
+}
+function gnCopy(el) {
+  const src = GN.list[+el.dataset.i], d = draftOf(GN.ds, src);
+  GN.list.forEach(n => {
+    if (n.p.key !== src.p.key || isAM(n.x) || n.x.lokasi !== src.x.lokasi || n.x.aktiviti !== src.x.aktiviti) return;
+    GN.draft[slotKey(GN.ds, n)] = d.map(a => ({ key: a.key, nama: a.nama, wards: [...a.wards] }));
+  });
+  render();
+}
+function gnReset(el) { GN.groups[+el.dataset.g].rows.forEach(({ n }) => { delete GN.draft[slotKey(GN.ds, n)]; }); render(); }
+
+async function gnSave(el) {
+  const g = GN.groups[+el.dataset.g], ds = GN.ds;
+  const todo = g.rows.map(r => r.n).filter(n => isDirty(ds, n));
+  for (const n of todo) {   // semak dahulu
+    const d = draftOf(ds, n).filter(a => a.key);
+    if (n.c.all.length > 1 && d.length > 1 && d.some(a => !a.wards.length)) {
+      return toast(`${slotName(n.x.from)}: pilih wad untuk ${d.find(a => !a.wards.length).nama}.`, true);
+    }
+  }
+  el.disabled = true; el.textContent = "Menyimpan…";
   try {
-    const r = await khasApi("gantian", { pin: admPin.get(), data });
-    S.gantian = (S.gantian || []).filter(g => !(g.tarikh === ds && g.cutiS && g.cutiS.key === n.p.key && (g.rid && n.x.id ? g.rid === n.x.id : g.aktiviti === n.x.aktiviti)));
-    if (ganti) S.gantian.push({ id: r.id || "G" + Date.now(), tarikh: ds, cuti: data.cuti, ganti, slot: data.slot, masa: data.masa, aktiviti: data.aktiviti, lokasi: data.lokasi, rid: data.rid, catatan: "" });
-    indexGantian();
-    toast(ganti ? `Gantian disimpan: ${ganti} untuk ${n.p.ringkas} (${data.slot.toLowerCase()}).` : "Gantian dibuang.");
-    render();
+    for (const n of todo) {
+      const d = draftOf(ds, n).filter(a => a.key);
+      const items = d.map(a => ({ ganti: a.nama, lokasi: n.c.all.length > 1 ? (a.wards.length ? n.c.all.filter(w => a.wards.includes(w)) : n.c.all).join(", ") : n.x.lokasi || "" }));
+      const data = { tarikh: ds, cuti: n.p.ringkas, slot: slotName(n.x.from), masa: spanTxt(n.x, ds), aktiviti: n.x.aktiviti,
+        rid: n.x.id || "", items, oleh: S.me ? S.me.ringkas : "" };
+      const r = await khasApi("gantian", { pin: admPin.get(), data });
+      S.gantian = (S.gantian || []).filter(x => !(x.tarikh === ds && sameSlot(x, n.p.key, n.x)));
+      items.forEach((it, k) => S.gantian.push({ id: (r.ids && r.ids[k]) || "G" + Date.now() + k, tarikh: ds, cuti: data.cuti, ganti: it.ganti,
+        slot: data.slot, masa: data.masa, aktiviti: data.aktiviti, lokasi: it.lokasi, rid: data.rid, catatan: "" }));
+      indexGantian();
+      delete GN.draft[slotKey(ds, n)];
+    }
+    toast(`Gantian ${g.p.ringkas} disimpan.`);
     setTimeout(load, 2500);
   } catch (e) {
     if (/PIN/.test(e.message)) { admPin.set(""); ADM.keep = false; }
-    toast(/Tindakan tidak sah/.test(e.message) ? "Apps Script perlu dikemas kini (deploy versi baharu) sebelum gantian boleh disimpan." : e.message, true);
-    render();
+    toast(/Tindakan tidak sah|items/.test(e.message) ? "Apps Script perlu dikemas kini (deploy versi baharu) sebelum gantian boleh disimpan." : e.message, true);
   }
+  render();
 }
 
 /* ---------- Paparan staf ---------- */
@@ -143,19 +234,34 @@ function myGantiItems(ds) {
     return { ganti: true, from: a, to: b, aktiviti: g.aktiviti, lokasi: g.lokasi, untuk: g.cutiS ? g.cutiS.nama : g.cuti };
   });
 }
+// Teks agihan: "Irdina (8A, 8B, 8C), Amirah (AICU, OHR)"
+function coverTxt(c, x) {
+  return c.gs.map(g => {
+    const w = c.all.length > 1 ? wardsOfGanti(g, x) : [];
+    return esc(g.gantiS.nama) + (w.length && w.length < c.all.length ? ` <small>(${esc(w.join(", "))})</small>` : "");
+  }).join(", ");
+}
 // Siapa ganti tugasan saya (bila saya bercuti)
 function myCoverHTML(ds) {
   if (!S.me || !gantianOn()) return "";
   const l = gantiNeeds(ds).filter(n => n.p.key === S.me.key);
   if (!l.length) return "";
   return `<ul class="gn-cover">${l.map(n => `<li><span>${esc(slotName(n.x.from))} · ${esc(n.x.aktiviti)}</span>
-    <b>${n.g ? `Diganti oleh ${esc(n.g.gantiS.nama)}` : `<span class="muted">Belum ada gantian</span>`}</b></li>`).join("")}</ul>`;
+    <span class="gn-cv">${n.c.gs.length ? `Diganti oleh ${coverTxt(n.c, n.x)}` : `<span class="muted">Belum ada gantian</span>`}${n.c.gs.length && n.c.left.length ? `<br><span class="gn-none">Belum diagih: ${esc(n.c.left.join(", "))}</span>` : ""}</span></li>`).join("")}</ul>`;
+}
+// Tugasan gantian staf (selain tugasan hakiki) dalam sel Pagi/Petang Unit
+function unitGantiExtra(ds, key, am) {
+  const l = gantiOnDay(ds).filter(g => g.gantiS && g.gantiS.key === key).filter(g => {
+    const rx = S.roster && S.roster.find(r => r.id === g.rid);
+    return (rx ? isAM(rx) : /pagi/i.test(g.slot)) === am;
+  });
+  return l.map(g => `<br><span class="gn-plus"><span class="gn-badge">Gantian</span> ${esc(g.cutiS ? g.cutiS.nama : g.cuti)}${g.lokasi ? `: ${esc(g.lokasi)}` : ""}</span>`).join("");
 }
 // Sel Pagi/Petang dalam Unit untuk staf bercuti: aktiviti -> staf gantian
 function unitCoverCell(ds, key, list) {
   if (!list.length) return `<span class="muted">—</span>`;
   return list.map(x => {
-    const g = gantiFor(ds, key, x);
-    return `<span class="gn-x">${esc(x.aktiviti)}</span> ${g ? `<span class="gn-to">→ ${esc(g.gantiS.nama)}</span>` : `<span class="gn-none">Tiada gantian</span>`}`;
+    const c = coverOf(ds, key, x);
+    return `<span class="gn-x">${esc(x.aktiviti)}</span> ${c.gs.length ? `<span class="gn-to">→ ${coverTxt(c, x)}</span>` : `<span class="gn-none">Tiada gantian</span>`}${c.gs.length && c.left.length ? `<br><span class="gn-none">Belum diagih: ${esc(c.left.join(", "))}</span>` : ""}`;
   }).join("<br>");
 }
