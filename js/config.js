@@ -34,7 +34,8 @@ const CONFIG = {
   ROSTER: {
     SHEET_ID: "1uAUq2N2iG2-dwvI5LLsZm9hwPjOBr-2zkbB8NSwU6ls", TAB: "JADUAL",
     TAJUK: "CARTA PENGGUNAAN MASA KAKITANGAN UNIT FISIOTERAPI, HOSPITAL TUNKU AZIZAH",
-    REHAT: [["TEA BREAK", "10:30", "11:00"], ["REHAT", "13:00", "14:00"]],
+    // [label, mula, tamat, hari (1=Isnin ... 5=Jumaat; kosong = semua hari)]
+    REHAT: [["TEA BREAK", "10:30", "10:50"], ["REHAT", "13:00", "14:00", [1, 2, 3, 4]], ["REHAT", "12:15", "14:45", [5]]],
     // Penyelia dalam carta: ikut nama staf dahulu, kemudian ikut kawasan. Nama = Nama Ringkas tab Staf.
     PENYELIA: {
       STAF: { "Siti Hajar": "Adha", "Izyan": "Siti Hajar", "Selvi": "Siti Hajar", "Amirah": "Siti Hajar", "Adha": "" },

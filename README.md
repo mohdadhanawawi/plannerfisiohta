@@ -170,7 +170,7 @@ Sheet berasingan (`CONFIG.ROSTER.SHEET_ID`), header di baris 1. Satu baris = sat
 | Catatan | Pesakit dalam & luar | Dipapar sebagai nota kaki bertanda * |
 
 - Dua aktiviti dalam slot yang sama dipaparkan bertindih (dibahagi menegak), sama macam carta asal.
-- Waktu rehat dan minum ditetapkan dalam `CONFIG.ROSTER.REHAT`. Penyelia dalam carta ditetapkan dalam `CONFIG.ROSTER.PENYELIA` (ikut nama staf dahulu, kemudian ikut kawasan).
+- Waktu rehat dan minum ditetapkan dalam `CONFIG.ROSTER.REHAT` (boleh berbeza ikut hari): Tea break 10.30–10.50 setiap hari, Rehat 1.00–2.00 Isnin hingga Khamis, Rehat Jumaat 12.15–2.45. Penyelia dalam carta ditetapkan dalam `CONFIG.ROSTER.PENYELIA` (ikut nama staf dahulu, kemudian ikut kawasan).
 - Dipaparkan di tab **Jadual** (carta penuh, boleh cetak seorang atau semua staf, A4 landskap), kad **Jadual rutin** dalam Hari Ini, dan kad **Jadual rutin ikut kawasan** dalam Unit.
 
 ### Sheet TIMEOFF: tab `Rekod Time Off` (header di **baris 4**)
