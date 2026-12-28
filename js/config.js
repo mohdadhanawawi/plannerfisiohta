@@ -19,7 +19,6 @@ const CONFIG = {
     SHEET_ID: "1d6u5yUmVVSX27pSnJHGk_Xu-GeeDZUYYOhlbIKPbkhA", TAB: "CUTI", RANGE: "A4:F",
     SEMBUNYI_JENIS: []   // kosong = semua jenis dipapar. Contoh: ["MC AWAM", "MC SWASTA", "EL"]
   },
-  TUGASAN:   { SHEET_ID: "", TAB: "" },   // jadual kawasan klinikal (KIV)
   // Tugasan khas: tab dalam sheet takwim + URL web app Apps Script (apps-script/Code.gs)
   // Kosongkan API_URL = staf masih nampak tugasan, tetapi panel admin tidak aktif.
   // Jadual oncall: tab ONCALL dalam sheet takwim, header baris 4, lajur A-E

@@ -41,7 +41,7 @@ Hanya fail ni yang perlu disentuh.
 | `CUTI_STAF.SHEET_ID` / `TAB` / `RANGE` | Rekod cuti staf: tab `CUTI` dalam sheet takwim, julat `A4:F`. Biar `SHEET_ID` kosong `""` untuk matikan modul cuti |
 | `CUTI_STAF.SEMBUNYI_JENIS` | Jenis cuti yang dipaparkan sebagai "Cuti" sahaja |
 | `TUGASAN_KHAS.API_URL` | URL web app Apps Script. Rujuk `apps-script/PASANG.md` |
-| `TUGASAN` | Jadual kawasan klinikal. **KIV**, biar kosong dulu |
+| `ROSTER` | Jadual kawasan klinikal (sheet roster, tab JADUAL): Carta Penggunaan Masa, waktu rehat dan penyelia |
 | `AMBANG_CUTI_PERATUS` | Peratus staf bercuti (default 30) yang mencetuskan amaran bila hari tu ada CME atau mesyuarat |
 | `REFRESH_MIN` | Selang masa (minit) planner semak data baharu |
 
