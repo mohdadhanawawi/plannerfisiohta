@@ -31,7 +31,7 @@ const isDirty = (ds, n) => !!GN.draft[slotKey(ds, n)] && normDraft(GN.draft[slot
 
 /* Calon gantian bagi satu slot: staf aktif yang tidak bercuti pada slot tersebut */
 function gnCandidates(ds, n) {
-  const lvBy = {}; cutiOnDay(ds).forEach(l => { lvBy[l.key] = l; });
+  const lvBy = {}; absentOn(ds).forEach(l => { (lvBy[l.key] = lvBy[l.key] || []).push(l); });
   const busy = {};   // staf yang juga ganti slot lain pada separuh hari yang sama
   gantiOnDay(ds).forEach(g => {
     if (!g.gantiS || sameSlot(g, n.p.key, n.x)) return;
@@ -39,8 +39,10 @@ function gnCandidates(ds, n) {
     if (am === isAM(n.x)) (busy[g.gantiS.key] = busy[g.gantiS.key] || new Set()).add(g.cutiS ? g.cutiS.nama : g.cuti);
   });
   return S.staf.filter(s => s.aktif && s.key !== n.p.key).filter(s => {
-    const l = lvBy[s.key];
-    return !l || (l.half === "pagi" && !isAM(n.x)) || (l.half === "petang" && isAM(n.x));
+    // tidak tersedia jika cuti / time off bertindih dengan slot ini
+    return !(lvBy[s.key] || []).some(l => l.kind === "timeoff"
+      ? (l.from == null || l.to == null || (n.x.from < l.to && n.x.to > l.from))
+      : l.half === "pagi" ? isAM(n.x) : l.half === "petang" ? !isAM(n.x) : true);
   }).map(s => {
     const own = rosterOnDay(s.key, ds).filter(r => r.from < n.x.to && r.to > n.x.from);
     const rp = rosterStaff().find(p => p.key === s.key);
@@ -106,10 +108,10 @@ function renderGantianAdmin(el, head) {
     if (!g) groups.push(g = { p: n.p, lv: n.lv, rows: [] });
     g.rows.push({ n, i });
   });
-  const lvTxt = lv => `${lv.label || (lv.kind === "kursus" ? "Kursus / tugas luar" : "Cuti")}${lv.half && lv.half !== "separuh" ? ` (${lv.half})` : ""}`;
+  const lvTxt = lv => lv.kind === "timeoff" ? `Time off ${lv.range}` : `${lv.label || (lv.kind === "kursus" ? "Kursus / tugas luar" : "Cuti")}${lv.half && lv.half !== "separuh" ? ` (${lv.half})` : ""}`;
   const body = !isWorkday(ds)
     ? `<p class="muted pad">${isWeekend(ds) ? "Hujung minggu." : "Cuti umum."} Tiada jadual rutin.</p>`
-    : !groups.length ? `<p class="muted pad">Tiada staf bercuti yang ada jadual rutin pada hari ini.</p>`
+    : !groups.length ? `<p class="muted pad">Tiada staf bercuti atau time off yang ada jadual rutin pada hari ini.</p>`
     : groups.map((g, gi) => {
         const dirty = g.rows.filter(({ n }) => isDirty(ds, n)).length;
         const am = g.rows.find(({ n }) => isAM(n.x)), pm = g.rows.filter(({ n }) => !isAM(n.x));
@@ -249,8 +251,13 @@ function myCoverHTML(ds) {
   if (!S.me || !gantianOn()) return "";
   const l = gantiNeeds(ds).filter(n => n.p.key === S.me.key);
   if (!l.length) return "";
-  return `<ul class="gn-cover">${l.map(n => `<li><span>${esc(slotName(n.x.from))} · ${esc(n.x.aktiviti)}</span>
+  return `<ul class="gn-cover">${l.map(n => `<li><span>${n.lv.kind === "timeoff" ? `Time off ${esc(n.lv.range)} · ` : ""}${esc(slotName(n.x.from))} · ${esc(n.x.aktiviti)}</span>
     <span class="gn-cv">${n.c.gs.length ? `Diganti oleh ${coverTxt(n.c, n.x)}` : `<span class="muted">Belum ada gantian</span>`}${n.c.gs.length && n.c.left.length ? `<br><span class="gn-none">Belum diagih: ${esc(n.c.left.join(", "))}</span>` : ""}</span></li>`).join("")}</ul>`;
+}
+// Staf time off (tidak bercuti): nama gantian di bawah aktiviti yang diganti
+function unitToCover(ds, key, am) {
+  return gantiNeeds(ds).filter(n => n.p.key === key && n.lv.kind === "timeoff" && isAM(n.x) === am).map(n =>
+    `<br><span class="gn-plus">Time off ${esc(n.lv.range.split(" · ")[0])}: ${n.c.gs.length ? `→ ${coverTxt(n.c, n.x)}` : `<span class="gn-none">Tiada gantian</span>`}</span>`).join("");
 }
 // Tugasan gantian staf (selain tugasan hakiki) dalam sel Pagi/Petang Unit
 function unitGantiExtra(ds, key, am) {
@@ -273,12 +280,12 @@ function unitCoverCell(ds, key, list) {
    Cetak melalui pelayar (Save as PDF). A4 potret, satu hari satu halaman.
    Bulanan: halaman ringkasan + butiran setiap hari yang ada staf bercuti. */
 const PRINTED_AT = () => { const d = new Date(); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
-const lvLabel = lv => `${lv.label || (lv.kind === "kursus" ? "Kursus / tugas luar" : "Cuti")}${lv.half && lv.half !== "separuh" ? ` (${lv.half})` : ""}`;
+const lvLabel = lv => lv.kind === "timeoff" ? "Time off" : `${lv.label || (lv.kind === "kursus" ? "Kursus / tugas luar" : "Cuti")}${lv.half && lv.half !== "separuh" ? ` (${lv.half})` : ""}`;
 const gdHead = (t, sub) => `<header class="gd-h"><div class="gd-t">${t}</div><div class="gd-s">UNIT FISIOTERAPI, HOSPITAL TUNKU AZIZAH, KUALA LUMPUR</div>${sub ? `<div class="gd-sub">${sub}</div>` : ""}</header>`;
 const gdFoot = () => `<footer class="gd-f"><b>Rekod ini dijana secara automatik oleh Planner Unit Fisioterapi HTA pada ${PRINTED_AT()}. Tiada tandatangan diperlukan.</b><br>Sumber: jadual roster (${esc(CONFIG.ROSTER.TAB)}), rekod cuti staf dan tab ${esc(CONFIG.GANTIAN.TAB)}.</footer>`;
 
 function gdDayHTML(ds) {
-  const needs = gantiNeeds(ds), lvs = cutiOnDay(ds).filter(l => l.known);
+  const needs = gantiNeeds(ds), lvs = absentOn(ds).filter(l => l.known);
   const sesi = (S.roster.find(r => (!r.mula || ds >= r.mula) && (!r.tamat || ds <= r.tamat)) || {}).sesi || "";
   const full = needs.filter(n => n.c.full).length;
   let bil = 0;
@@ -299,10 +306,10 @@ function gdDayHTML(ds) {
     <h3>A. Staf tidak hadir</h3>
     ${lvs.length ? `<table class="gd-tbl"><thead><tr><th>Bil</th><th>Nama staf</th><th>Kawasan</th><th>Jenis</th><th>Tempoh</th></tr></thead><tbody>
       ${lvs.map((l, i) => { const p = rosterStaff().find(s => s.key === l.key); const st = S.staf && S.staf.find(s => s.key === l.key);
-        return `<tr><td>${i + 1}</td><td>${esc((st && st.penuh) || l.nama)}</td><td>${esc((p && p.kawasan) || "—")}</td><td>${esc(lvLabel(l))}</td><td>${esc(cutiRange(l))}</td></tr>`; }).join("")}
-      </tbody></table>` : `<p class="gd-empty">Tiada staf bercuti atau bertugas luar.</p>`}
+        return `<tr><td>${i + 1}</td><td>${esc((st && st.penuh) || l.nama)}</td><td>${esc((p && p.kawasan) || "—")}</td><td>${esc(lvLabel(l))}</td><td>${esc(l.range)}</td></tr>`; }).join("")}
+      </tbody></table>` : `<p class="gd-empty">Tiada staf bercuti, bertugas luar atau time off.</p>`}
     <h3>B. Agihan tugasan gantian</h3>
-    ${rows.length ? `<table class="gd-tbl gd-main"><thead><tr><th>Bil</th><th>Staf bercuti</th><th>Slot</th><th>Tugasan hakiki / lokasi</th><th>Staf gantian</th><th>Wad diagih</th></tr></thead>
+    ${rows.length ? `<table class="gd-tbl gd-main"><thead><tr><th>Bil</th><th>Staf tidak hadir</th><th>Slot</th><th>Tugasan hakiki / lokasi</th><th>Staf gantian</th><th>Wad diagih</th></tr></thead>
       <tbody>${rows.join("")}</tbody></table>` : `<p class="gd-empty">Tiada tugasan gantian diperlukan pada hari ini.</p>`}
     ${gdFoot()}</section>`;
 }
@@ -318,11 +325,11 @@ function gdMonthHTML(ds) {
     <table class="gd-meta"><tr><th>Hari bekerja</th><td>${days.length}</td><th>Hari ada gantian</th><td>${info.filter(i => i.l.length).length}</td></tr>
       <tr><th>Jumlah slot</th><td>${tot}</td><th>Slot lengkap</th><td>${totOk} daripada ${tot}</td></tr></table>
     <h3>Ringkasan harian</h3>
-    <table class="gd-tbl"><thead><tr><th>Bil</th><th>Tarikh</th><th>Staf bercuti (ada jadual rutin)</th><th>Slot</th><th>Status</th></tr></thead><tbody>
+    <table class="gd-tbl"><thead><tr><th>Bil</th><th>Tarikh</th><th>Staf tidak hadir (ada jadual rutin)</th><th>Slot</th><th>Status</th></tr></thead><tbody>
     ${info.map((i, k) => `<tr${i.l.length && i.ok < i.l.length ? ` class="gd-none"` : ""}><td>${k + 1}</td><td>${esc(fmtDay(i.s))}</td><td>${i.who.length ? esc(i.who.join(", ")) : "—"}</td>
       <td>${i.l.length || "—"}</td><td>${!i.l.length ? "Tiada gantian diperlukan" : i.ok === i.l.length ? "Lengkap" : `${i.l.length - i.ok} slot belum lengkap`}</td></tr>`).join("")}
     </tbody></table>
-    <p class="gd-note">Butiran agihan bagi setiap hari yang ada staf bercuti dilampirkan pada halaman berikutnya (RTG/tarikh).</p>
+    <p class="gd-note">Butiran agihan bagi setiap hari yang ada staf tidak hadir dilampirkan pada halaman berikutnya (RTG/tarikh).</p>
     ${gdFoot()}</section>`;
   return sum + info.filter(i => i.l.length).map(i => gdDayHTML(i.s)).join("");
 }

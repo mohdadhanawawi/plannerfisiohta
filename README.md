@@ -249,7 +249,7 @@ Dalam **Senarai tugasan**, tekan **Edit** pada tugasan yang nak diubah. Butang E
 
 ### Tugasan gantian
 Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
-- Pilih tarikh. Planner senaraikan staf yang bercuti atau bertugas luar pada hari itu, berserta setiap slot jadual rutin mereka (daripada sheet roster). Cuti separuh hari hanya papar slot yang terlibat.
+- Pilih tarikh. Planner senaraikan staf yang bercuti, bertugas luar atau **time off** pada hari itu, berserta setiap slot jadual rutin mereka (daripada sheet roster). Cuti separuh hari hanya papar slot sesi itu; time off hanya papar slot yang bertindih dengan jam time off (cth. time off 14:00 – 16:30 → slot petang).
 - Pilih **staf gantian** bagi setiap slot, kemudian tekan **Simpan gantian**. Tekan **Buang** untuk keluarkan staf gantian.
 - **Pecah ikut wad:** kalau Lokasi slot ada beberapa wad (cth. "AICU, OHR, 10D, 7A, 7B"), tekan **+ Tambah staf gantian** dan pilih wad (butang) untuk setiap staf. Staf pertama ambil semua wad yang belum diagih. Satu wad hanya boleh diagih kepada seorang. Wad yang belum diagih dipaparkan "Belum diagih".
 - **Guna agihan pagi untuk petang** menyalin agihan slot pagi ke slot petang (aktiviti dan wad sama).
