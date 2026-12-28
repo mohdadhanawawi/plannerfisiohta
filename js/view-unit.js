@@ -49,10 +49,6 @@ function renderUnit(el) {
   <div class="cols">
     <div class="col-main">
       ${unitRosterHTML(ds)}
-      ${CONFIG.TUGASAN.SHEET_ID ? `<section class="card">
-        <div class="card-h"><h2>Bertugas mengikut kawasan</h2></div>
-        <div class="area-grid">${CONFIG.KAWASAN.map(k => `<div class="area"><h3>${esc(k)}</h3><p class="muted">—</p></div>`).join("")}</div>
-      </section>` : ""}
       <section class="card">
         <div class="card-h"><h2>Aktiviti unit</h2><span class="card-c">${es.length || ""}</span></div>
         <div class="card-b">${es.length || cmehtaOnDay(ds).length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}${cmehtaOnDay(ds).map(s => chRowHTML(s, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit.</p>`}</div>
