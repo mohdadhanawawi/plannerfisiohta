@@ -24,3 +24,16 @@ html, body { background: #fff !important; font-size: 10.5pt; }
 .ev-more, .dots { display: none !important; }
 .item { break-inside: avoid; border: 1px solid #cfd4da; }
 .item.is-past { opacity: 1; }
+
+/* ---- Jadual: Carta Penggunaan Masa (satu staf satu halaman) ---- */
+[data-route="jadual"] .page-head { display: none !important; }
+[data-route="jadual"] .jd-scroll { border: 0; overflow: visible; }
+[data-route="jadual"] .carta { min-width: 0; padding: 0; page-break-inside: avoid; break-inside: avoid; }
+[data-route="jadual"] .jd-grid { font-size: 8pt; }
+[data-route="jadual"] .jd-b b { font-size: 7.5pt; }
+[data-route="jadual"] .jd-b small { font-size: 6.5pt; }
+html.jd-print-all #jdOne { display: none !important; }
+html.jd-print-all .jd-all { display: block !important; }
+html.jd-print-all .jd-all .carta { page-break-after: always; break-after: page; }
+html.jd-print-all .jd-all .carta:last-child { page-break-after: auto; break-after: auto; }
+[data-route="jadual"] .jd-hint { display: none !important; }

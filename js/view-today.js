@@ -19,6 +19,7 @@ function renderToday(el) {
   <div class="cols">
     <div class="col-main">
       ${myCardHTML(ds)}
+      ${myRosterHTML(ds)}
       <section class="card">
         <div class="card-h"><h2>Aktiviti unit</h2><span class="card-c">${es.length || ""}</span></div>
         <div class="card-b">${es.length || cmehtaOnDay(ds).length ? `<div class="list">${es.map(e => itemHTML(e, { noDate: true })).join("")}${cmehtaOnDay(ds).map(s => chRowHTML(s, { noDate: true })).join("")}</div>` : `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>

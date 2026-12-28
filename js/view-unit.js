@@ -48,6 +48,7 @@ function renderUnit(el) {
   ${al ? alertHTML(al) : ""}
   <div class="cols">
     <div class="col-main">
+      ${unitRosterHTML(ds)}
       ${CONFIG.TUGASAN.SHEET_ID ? `<section class="card">
         <div class="card-h"><h2>Bertugas mengikut kawasan</h2></div>
         <div class="area-grid">${CONFIG.KAWASAN.map(k => `<div class="area"><h3>${esc(k)}</h3><p class="muted">—</p></div>`).join("")}</div>
