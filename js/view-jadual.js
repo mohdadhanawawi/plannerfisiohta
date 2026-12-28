@@ -188,9 +188,18 @@ function myRosterHTML(ds) {
     body = list.length ? `<ul class="rt-list">${list.map(x => `<li class="${jdTone(x.aktiviti)}">
         <span class="rt-t">${esc(slotName(x.from))}<small>${hm12(x.from)}–${hm12(x.to)}</small></span>
         <span class="rt-a"><b>${esc(x.aktiviti)}</b>${x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>`
-      : `<p class="muted">Tiada jadual rutin pada hari ini.</p>`;
+      : rosterOutside(own, ds);
   }
   return `<section class="card"><div class="card-h"><h2>Jadual rutin</h2>${link}</div><div class="card-b">${body}</div></section>`;
+}
+
+/* Mesej bila tarikh di luar tempoh sesi roster */
+function rosterOutside(rows, ds) {
+  const mula = rows.map(x => x.mula).filter(Boolean).sort()[0], tamat = rows.map(x => x.tamat).filter(Boolean).sort().pop();
+  const sesi = rows[0].sesi ? `Sesi ${esc(rows[0].sesi)} ` : "";
+  if (mula && ds < mula) return `<p class="muted">Jadual rutin ${sesi}bermula ${esc(fmtLong(mula))}.</p>`;
+  if (tamat && ds > tamat) return `<p class="muted">Jadual rutin ${sesi}tamat pada ${esc(fmtLong(tamat))}. Jadual sesi baharu belum dimasukkan.</p>`;
+  return `<p class="muted">Tiada jadual rutin pada hari ini.</p>`;
 }
 
 /* ---------- Kad "Jadual rutin ikut kawasan" untuk Unit ---------- */
