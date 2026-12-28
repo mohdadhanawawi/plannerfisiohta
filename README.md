@@ -208,7 +208,8 @@ Tab ni dicipta sendiri oleh Apps Script bila admin simpan gantian pertama. **Jan
 | Lajur | Isi |
 |---|---|
 | Tarikh, Staf Bercuti | Hari dan staf yang bercuti / bertugas luar |
-| Slot, Masa, Aktiviti, Lokasi, Roster ID | Slot jadual rutin (daripada sheet roster) yang diganti |
+| Slot, Masa, Aktiviti, Roster ID | Slot jadual rutin (daripada sheet roster) yang diganti |
+| Lokasi | Wad yang diagih kepada staf gantian ini (satu slot boleh ada beberapa baris) |
 | Staf Gantian | Staf yang mengambil alih slot tersebut |
 | Catatan, Dicipta Oleh, Dicipta Pada | Untuk rujukan sahaja |
 
@@ -249,14 +250,16 @@ Dalam **Senarai tugasan**, tekan **Edit** pada tugasan yang nak diubah. Butang E
 ### Tugasan gantian
 Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
 - Pilih tarikh. Planner senaraikan staf yang bercuti atau bertugas luar pada hari itu, berserta setiap slot jadual rutin mereka (daripada sheet roster). Cuti separuh hari hanya papar slot yang terlibat.
-- Pilih **staf gantian** bagi setiap slot. Pilihan disimpan serta-merta. Pilih "Belum ditetapkan" untuk buang.
+- Pilih **staf gantian** bagi setiap slot, kemudian tekan **Simpan gantian**. Tekan **Buang** untuk keluarkan staf gantian.
+- **Pecah ikut wad:** kalau Lokasi slot ada beberapa wad (cth. "AICU, OHR, 10D, 7A, 7B"), tekan **+ Tambah staf gantian** dan pilih wad (butang) untuk setiap staf. Staf pertama ambil semua wad yang belum diagih. Satu wad hanya boleh diagih kepada seorang. Wad yang belum diagih dipaparkan "Belum diagih".
+- **Guna agihan pagi untuk petang** menyalin agihan slot pagi ke slot petang (aktiviti dan wad sama).
 - Senarai calon: staf kawasan yang sama di atas, kemudian kawasan lain. Aktiviti calon pada masa itu dipaparkan, dan calon yang sudah menggantikan staf lain pada separuh hari yang sama ditanda. Staf yang bercuti pada slot itu tidak disenaraikan.
 - Panel kanan senaraikan 20 hari bekerja akan datang yang ada staf bercuti, berserta bilangan slot yang belum ada gantian.
 
 **Apa yang staf nampak**
-- **Staf gantian:** slot gantian dalam kad **Jadual rutin** (Hari Ini), bertanda "Gantian · Menggantikan …".
+- **Staf gantian:** tugasan hakiki dan slot gantian dalam kad **Jadual rutin** (Hari Ini). Slot gantian bertanda "Gantian · Menggantikan Idayu · 8A, 8B, 8C".
 - **Staf yang bercuti:** siapa yang menggantikan setiap slot mereka.
-- **Unit:** kad Jadual rutin ikut kawasan papar aktiviti staf yang bercuti dengan "→ nama gantian", atau "Tiada gantian" dalam warna amber.
+- **Unit:** kad Jadual rutin ikut kawasan papar aktiviti staf yang bercuti dengan "→ Irdina (8A, 8B, 8C), Haziqah (7B, 7C, 7D)", wad yang belum diagih, atau "Tiada gantian". Staf gantian pula ada label Gantian di bawah tugasan hakiki mereka.
 
 > Ciri ini perlukan Apps Script versi terkini (tindakan `gantian`). Selepas kemas kini kod, deploy versi baharu (lihat `apps-script/PASANG.md`).
 

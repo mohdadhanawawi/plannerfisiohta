@@ -684,3 +684,31 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 }
 .gn-rows li.is-done { background: var(--surface, #fff); }
 .adm-s.txt-amber { color: var(--amber); margin: 0; font-weight: 500; }
+/* Gantian: slot berbilang wad */
+.gn-slot { display: block !important; padding: 0 !important; }
+.gn-sh { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px 6px 14px; }
+.gn-st { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.gn-st.is-open { color: var(--amber); }
+.gn-st.is-ok { color: var(--green, #2e7d4f); }
+.gn-asg { display: grid; gap: 6px; padding: 0 10px 10px 14px; }
+.gn-a { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.gn-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.gn-chip { height: 28px; min-width: 40px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--surface, #fff); font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.gn-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.gn-chip.is-other { color: var(--ink-3); background: var(--bg, #f3f4f6); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.gn-chip:hover { border-color: var(--brand); }
+.gn-add { justify-self: start; color: var(--brand); }
+.gn-del { color: var(--red); }
+.gn-pf { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.gn-pf-r { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.gn-dirty { font-size: 12px; color: var(--amber); font-weight: 500; }
+.gn-cv { text-align: right; }
+.gn-cover li { align-items: flex-start; }
+@media (max-width: 760px) {
+  .gn-sh { grid-template-columns: 78px minmax(0, 1fr); }
+  .gn-st { grid-column: 1 / -1; }
+  .gn-a { grid-template-columns: 1fr auto; }
+  .gn-a .gn-sel { grid-column: 1 / -1; }
+  .gn-chip { height: 34px; min-width: 46px; }
+}
+.gn-plus { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--brand); }

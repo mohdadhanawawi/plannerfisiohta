@@ -87,9 +87,10 @@ function sheet_() {
   return sh;
 }
 
-/* Tugasan gantian (tab "Tugasan Gantian"): satu baris = satu slot roster staf bercuti yang diganti.
-   Kunci rekod = Tarikh + Staf Bercuti + Roster ID (atau Aktiviti jika tiada ID).
-   Staf Gantian kosong = buang rekod. */
+/* Tugasan gantian (tab "Tugasan Gantian"): satu baris = satu staf gantian bagi satu slot roster.
+   Satu slot boleh dipecah kepada beberapa staf (lajur Lokasi = wad yang diagihkan kepada staf itu).
+   Kunci slot = Tarikh + Staf Bercuti + Roster ID (atau Aktiviti jika tiada ID).
+   Setiap simpanan menggantikan SEMUA baris bagi slot tersebut dengan senarai items; items kosong = buang. */
 var HEAD_G = ["ID", "Tarikh", "Staf Bercuti", "Slot", "Masa", "Aktiviti", "Lokasi", "Roster ID", "Staf Gantian", "Catatan", "Dicipta Oleh", "Dicipta Pada"];
 function sheetG_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), name = "Tugasan Gantian";
@@ -108,24 +109,28 @@ function sheetG_() {
 function gantian_(d) {
   var tarikh = toDate_(d.tarikh);
   if (!tarikh) throw new Error("Tarikh tidak sah.");
-  var cuti = clean_(d.cuti, 80), akt = clean_(d.aktiviti, 200), rid = clean_(d.rid, 40), ganti = clean_(d.ganti, 80);
+  var cuti = clean_(d.cuti, 80), akt = clean_(d.aktiviti, 200), rid = clean_(d.rid, 40);
   if (!cuti || !akt) throw new Error("Maklumat jadual tidak lengkap.");
-  if (ganti && ganti.toLowerCase() === cuti.toLowerCase()) throw new Error("Staf gantian sama dengan staf bercuti.");
+  var items = (Array.isArray(d.items) ? d.items : []).map(function (it) {
+    return { ganti: clean_(it && it.ganti, 80), lokasi: clean_(it && it.lokasi, 200) };
+  }).filter(function (it) { return it.ganti; }).slice(0, 12);
+  items.forEach(function (it) {
+    if (it.ganti.toLowerCase() === cuti.toLowerCase()) throw new Error("Staf gantian sama dengan staf bercuti.");
+  });
   var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
   var sh = sheetG_(), vals = sh.getDataRange().getValues();
-  for (var i = vals.length - 1; i >= 1; i--) {
+  for (var i = vals.length - 1; i >= 1; i--) {   // buang semua baris lama slot ini
     var v = vals[i][1], ds = v instanceof Date ? Utilities.formatDate(v, tz, "yyyy-MM-dd") : String(v);
-    var same = ds === String(d.tarikh) && String(vals[i][2]).trim().toLowerCase() === cuti.toLowerCase() &&
-      (rid ? String(vals[i][7]).trim() === rid : String(vals[i][5]).trim() === akt);
-    if (!same) continue;
-    if (!ganti) { sh.deleteRow(i + 1); return { ok: true, id: String(vals[i][0]), buang: true }; }
-    sh.getRange(i + 1, 9).setValue(ganti);
-    return { ok: true, id: String(vals[i][0]) };
+    if (ds === String(d.tarikh) && String(vals[i][2]).trim().toLowerCase() === cuti.toLowerCase() &&
+        (rid ? String(vals[i][7]).trim() === rid : String(vals[i][5]).trim() === akt)) sh.deleteRow(i + 1);
   }
-  if (!ganti) return { ok: true, buang: true };
-  var id = "G" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyMMddHHmmss") + Math.floor(Math.random() * 90 + 10);
-  sh.appendRow([id, tarikh, cuti, clean_(d.slot, 20), clean_(d.masa, 40), akt, clean_(d.lokasi, 120), rid, ganti, "", clean_(d.oleh, 80), new Date()]);
-  return { ok: true, id: id };
+  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyMMddHHmmss"), ids = [];
+  items.forEach(function (it, k) {
+    var id = "G" + stamp + k + Math.floor(Math.random() * 90 + 10);
+    ids.push(id);
+    sh.appendRow([id, tarikh, cuti, clean_(d.slot, 20), clean_(d.masa, 40), akt, it.lokasi, rid, it.ganti, "", clean_(d.oleh, 80), new Date()]);
+  });
+  return { ok: true, ids: ids };
 }
 
 /* Tetapan planner untuk semua staf (tab "Tetapan Planner": Kunci | Nilai | Dikemas Kini).
