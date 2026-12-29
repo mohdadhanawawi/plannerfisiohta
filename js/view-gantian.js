@@ -35,7 +35,7 @@ function gnCandidates(ds, n) {
   const busy = {};   // staf yang juga ganti slot lain pada separuh hari yang sama
   gantiOnDay(ds).forEach(g => {
     if (!g.gantiS || sameSlot(g, n.p.key, n.x)) return;
-    const rx = S.roster.find(r => r.id === g.rid), am = rx ? isAM(rx) : /pagi/i.test(g.slot);
+    const rx = rosterById(g.rid), am = rx ? isAM(rx) : /pagi/i.test(g.slot);
     if (am === isAM(n.x)) (busy[g.gantiS.key] = busy[g.gantiS.key] || new Set()).add(g.cutiS ? g.cutiS.nama : g.cuti);
   });
   return S.staf.filter(s => s.aktif && s.key !== n.p.key).filter(s => {
@@ -84,7 +84,7 @@ function gnSlotHTML(ds, n, i) {
     </div>`).join("");
   return `<li class="gn-slot ${jdTone(n.x.aktiviti)}${n.c.full && !isDirty(ds, n) ? " is-done" : " is-open"}">
     <div class="gn-sh">
-      <span class="rt-t">${esc(slotName(n.x.from))}<small>${spanTxt(n.x, ds)}</small></span>
+      <span class="rt-t">${esc(slotOf(n.x))}<small>${spanTxt(n.x, ds)}</small></span>
       <span class="rt-a"><b>${esc(n.x.aktiviti)}</b>${n.x.lokasi || n.x.pasti === null ? `<small>${esc([n.x.lokasi, n.x.pasti === null ? n.x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span>
       ${status}
     </div>
@@ -203,7 +203,7 @@ async function gnSave(el) {
   for (const n of todo) {   // semak dahulu
     const d = draftOf(ds, n).filter(a => a.key);
     if (n.c.all.length > 1 && d.length > 1 && d.some(a => !a.wards.length)) {
-      return toast(`${slotName(n.x.from)}: pilih wad untuk ${d.find(a => !a.wards.length).nama}.`, true);
+      return toast(`${slotOf(n.x)}: pilih wad untuk ${d.find(a => !a.wards.length).nama}.`, true);
     }
   }
   el.disabled = true; el.textContent = "Menyimpan…";
@@ -211,7 +211,7 @@ async function gnSave(el) {
     for (const n of todo) {
       const d = draftOf(ds, n).filter(a => a.key);
       const items = d.map(a => ({ ganti: a.nama, lokasi: n.c.all.length > 1 ? (a.wards.length ? n.c.all.filter(w => a.wards.includes(w)) : n.c.all).join(", ") : n.x.lokasi || "" }));
-      const data = { tarikh: ds, cuti: n.p.ringkas, slot: slotName(n.x.from), masa: spanTxt(n.x, ds), aktiviti: n.x.aktiviti,
+      const data = { tarikh: ds, cuti: n.p.ringkas, slot: slotOf(n.x), masa: spanTxt(n.x, ds), aktiviti: n.x.aktiviti,
         rid: n.x.id || "", items, oleh: S.me ? S.me.ringkas : "" };
       const r = await khasApi("gantian", { pin: admPin.get(), data });
       S.gantian = (S.gantian || []).filter(x => !(x.tarikh === ds && sameSlot(x, n.p.key, n.x)));
@@ -233,7 +233,7 @@ async function gnSave(el) {
 // Tugasan gantian saya pada tarikh, dalam bentuk item jadual rutin
 function myGantiItems(ds) {
   return myGantiOn(ds).map(g => {
-    const rx = S.roster && S.roster.find(r => r.id === g.rid);
+    const rx = rosterById(g.rid);
     const base = rx || { from: /petang/i.test(g.slot) ? 840 : 480, to: /petang/i.test(g.slot) ? 1020 : 780 };
     const [a, b] = rx ? slotSpan(rx, ds) : [base.from, base.to];
     return { ganti: true, from: a, to: b, aktiviti: g.aktiviti, lokasi: g.lokasi, untuk: g.cutiS ? g.cutiS.nama : g.cuti };
@@ -251,7 +251,7 @@ function myCoverHTML(ds) {
   if (!S.me || !gantianOn()) return "";
   const l = gantiNeeds(ds).filter(n => n.p.key === S.me.key);
   if (!l.length) return "";
-  return `<ul class="gn-cover">${l.map(n => `<li><span>${n.lv.kind === "timeoff" ? `Time off ${esc(n.lv.range)} · ` : ""}${esc(slotName(n.x.from))} · ${esc(n.x.aktiviti)}</span>
+  return `<ul class="gn-cover">${l.map(n => `<li><span>${n.lv.kind === "timeoff" ? `Time off ${esc(n.lv.range)} · ` : ""}${esc(slotOf(n.x))} · ${esc(n.x.aktiviti)}</span>
     <span class="gn-cv">${n.c.gs.length ? `Diganti oleh ${coverTxt(n.c, n.x)}` : `<span class="muted">Belum ada gantian</span>`}${n.c.gs.length && n.c.left.length ? `<br><span class="gn-none">Belum diagih: ${esc(n.c.left.join(", "))}</span>` : ""}</span></li>`).join("")}</ul>`;
 }
 // Staf time off (tidak bercuti): nama gantian di bawah aktiviti yang diganti
@@ -262,7 +262,7 @@ function unitToCover(ds, key, am) {
 // Tugasan gantian staf (selain tugasan hakiki) dalam sel Pagi/Petang Unit
 function unitGantiExtra(ds, key, am) {
   const l = gantiOnDay(ds).filter(g => g.gantiS && g.gantiS.key === key).filter(g => {
-    const rx = S.roster && S.roster.find(r => r.id === g.rid);
+    const rx = rosterById(g.rid);
     return (rx ? isAM(rx) : /pagi/i.test(g.slot)) === am;
   });
   return l.map(g => `<br><span class="gn-plus"><span class="gn-badge">Gantian</span> ${esc(g.cutiS ? g.cutiS.nama : g.cuti)}${g.lokasi ? `: ${esc(g.lokasi)}` : ""}</span>`).join("");
@@ -290,7 +290,7 @@ function gdDayHTML(ds) {
   const full = needs.filter(n => n.c.full).length;
   let bil = 0;
   const rows = needs.flatMap(n => {
-    const base = `<td>${esc(n.p.ringkas)}</td><td>${esc(slotName(n.x.from))}<br><small>${spanTxt(n.x, ds)}</small></td><td>${esc(n.x.aktiviti)}${n.x.lokasi ? `<br><small>${esc(n.x.lokasi)}</small>` : ""}</td>`;
+    const base = `<td>${esc(n.p.ringkas)}</td><td>${esc(slotOf(n.x))}<br><small>${spanTxt(n.x, ds)}</small></td><td>${esc(n.x.aktiviti)}${n.x.lokasi ? `<br><small>${esc(n.x.lokasi)}</small>` : ""}</td>`;
     if (!n.c.gs.length) return [`<tr class="gd-none"><td>${++bil}</td>${base}<td colspan="2"><b>TIADA GANTIAN</b></td></tr>`];
     const out = n.c.gs.map(g => {
       const w = n.c.all.length > 1 ? wardsOfGanti(g, n.x) : [];

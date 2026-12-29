@@ -715,3 +715,5 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .gn-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
 .gn-tools .btn svg { width: 15px; height: 15px; margin-right: 5px; }
 .gn-printbox { display: none; }
+.jd-desp { margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid #8a6d1c; border-radius: var(--r); font-size: 12.5px; line-height: 1.55; background: #fbf8ef; }
+.jd-desp span { display: block; color: var(--ink-2); margin-top: 3px; }

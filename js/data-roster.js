@@ -64,6 +64,50 @@ function parseRoster(res) {
   return out;
 }
 
+/* ---------- Despatch PPK (giliran mingguan, sepanjang hari) ---------- */
+function parseDespatch(res) {
+  const tab = CONFIG.ROSTER.DESPATCH_TAB;
+  requireCols(res, tab, ["tarikh_mula", "tugasan"]);
+  const out = [];
+  rowsOf(res).forEach((r, i) => {
+    const row = i + 2;
+    const nama = txt(pick(r, "nama_panggilan", "nama panggilan")) || txt(pick(r, "nama_penuh", "nama penuh", "nama petugas", "nama"));
+    const mula = isoOf(pick(r, "tarikh_mula", "tarikh mula")), tamat = isoOf(pick(r, "tarikh_tamat", "tarikh tamat")) || mula;
+    if (!nama && !mula) return;
+    if (!nama || !mula) { warn(tab, `baris ${row}: nama atau tarikh kosong`); return; }
+    if (tamat < mula) { warn(tab, `baris ${row} (${nama}): tarikh tamat sebelum tarikh mula`); return; }
+    out.push({ id: "DSP" + (txt(pick(r, "bil")) || row), nama, penuh: txt(pick(r, "nama_penuh", "nama penuh")), mula, tamat,
+      aktiviti: txt(pick(r, "tugasan")) || "DESPATCH PPK", catatan: txt(pick(r, "catatan")) });
+  });
+  return out;
+}
+async function fetchDespatch() {
+  const C = CONFIG.ROSTER;
+  return parseDespatch(await gviz(C.SHEET_ID, C.DESPATCH_TAB, ""));
+}
+const despatchOn = () => !!(rosterOn() && CONFIG.ROSTER.DESPATCH_TAB);
+function indexDespatch() {
+  S.despBy = {};
+  (S.despatch || []).forEach(x => {
+    const st = matchStaf(x.nama, CONFIG.ROSTER.DESPATCH_TAB) || (x.penuh ? matchStaf(x.penuh, CONFIG.ROSTER.DESPATCH_TAB) : null);
+    x.key = st ? st.key : "?" + normName(x.nama);
+    x.ringkas = st ? st.ringkas : shortName(x.nama);
+    (S.despBy[x.key] = S.despBy[x.key] || []).push(x);
+  });
+}
+// Item despatch pada tarikh (hari bekerja dalam minggu bertugas): satu tugasan sepanjang hari
+function despatchOnDay(key, ds) {
+  const dow = parseYmd(ds).getDay();
+  if (!dow || dow === 6) return [];
+  const rows = (S.despBy && S.despBy[key]) || [];
+  const r0 = ((S.rosterBy && S.rosterBy[key]) || [])[0] || {};
+  return rows.filter(x => ds >= x.mula && ds <= x.tamat).map(x => ({ ...x, ringkas: x.ringkas, kawasan: r0.kawasan || "", sesi: r0.sesi || "",
+    dow: dow, slot: "HARI", from: 480, to: 1020, allDay: true, desp: true, lokasi: "Pigeon hole", kekerapan: `Minggu ${fmtShort(x.mula)} – ${fmtShort(x.tamat)}`, pasti: true }));
+}
+const rosterById = id => (S.roster && S.roster.find(r => r.id === id)) || (S.despatch && S.despatch.find(r => r.id === id) && { from: 480, to: 1020, allDay: true }) || null;
+const slotOf = x => x.allDay ? "Sepanjang hari" : slotName(x.from);
+const despatchOf = ds => Object.keys(S.despBy || {}).flatMap(k => despatchOnDay(k, ds));
+
 async function fetchRoster() {
   const C = CONFIG.ROSTER;
   return parseRoster(await gviz(C.SHEET_ID, C.TAB, C.RANGE || ""));
@@ -109,6 +153,7 @@ function rosterOnDay(key, ds) {
   return rows.filter(x => x.dow === dow && (!x.mula || ds >= x.mula) && (!x.tamat || ds <= x.tamat))
     .map(x => ({ ...x, pasti: freqMatch(x.kekerapan, ds) }))
     .filter(x => x.pasti !== false)
+    .concat(despatchOnDay(key, ds))
     .sort((a, b) => a.from - b.from || (b.pasti === true) - (a.pasti === true));
 }
 const myRosterOn = ds => (S.me ? rosterOnDay(S.me.key, ds) : []);

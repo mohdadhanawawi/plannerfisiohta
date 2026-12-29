@@ -247,6 +247,18 @@ Dalam **Senarai tugasan**, tekan **Edit** pada tugasan yang nak diubah. Butang E
 - "Dicipta Oleh" dan "Dicipta Pada" tak berubah bila tugasan diedit.
 - Tekan **Batal edit** untuk keluar tanpa simpan.
 
+### Despatch PPK (tab `DESPATCH`, sheet roster)
+Giliran mingguan despatch (pigeon hole) PPK. Satu baris untuk satu minggu:
+
+| Bil | Tarikh_Mula | Tarikh_Tamat | ID_Staf | Nama_Penuh | Nama_Panggilan | Tugasan | Catatan |
+|---|---|---|---|---|---|---|---|
+| 1 | 2027-01-04 | 2027-01-08 | S15 | Pn. Nurul Ashikin Binti Razali | Ashikin | DESPATCH PPK (PIGEON HOLE) | |
+
+- Tugasan dikira **sepanjang hari** (8.00 – 5.00) pada hari bekerja dalam minggu tersebut, **di samping** tugasan hakiki roster.
+- Dipaparkan dalam Hari Ini (Jadual rutin), Unit (Jadual rutin ikut kawasan) dan nota di bawah Carta Penggunaan Masa (senarai minggu bertugas dalam sesi).
+- Jika petugas despatch bercuti / time off, slot "Sepanjang hari · Despatch" keluar dalam Tugasan gantian.
+- Tahun baharu: tambah baris baharu (atau ganti tarikh), tiada perubahan kod diperlukan.
+
 ### Tugasan gantian
 Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
 - Pilih tarikh. Planner senaraikan staf yang bercuti, bertugas luar atau **time off** pada hari itu, berserta setiap slot jadual rutin mereka (daripada sheet roster). Cuti separuh hari hanya papar slot sesi itu; time off hanya papar slot yang bertindih dengan jam time off (cth. time off 14:00 – 16:30 → slot petang).

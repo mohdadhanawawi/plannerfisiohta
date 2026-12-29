@@ -70,3 +70,4 @@ html.gn-printing #gnPrint { display: block !important; }
 .gd-sign dd { margin: 0; border-bottom: 1px dotted #888; }
 .gd-f { margin-top: 6mm; font-size: 7.8pt; color: #444; border-top: 1px solid #ccc; padding-top: 1.5mm; line-height: 1.5; }
 .gd-f b { font-weight: 600; color: #222; }
+.jd-desp { font-size: 8pt; padding: 1.5mm 2.5mm; margin-top: 2mm; break-inside: avoid; }
