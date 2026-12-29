@@ -14,6 +14,7 @@ const ROUTES = {
   "kalendar": { render: el => renderCalendar(el), title: "Kalendar" },
   "unit":     { render: el => renderUnit(el),     title: "Unit" },
   "jadual":   { render: el => renderJadual(el),   title: "Jadual" },
+  "gantian":  { render: el => renderGantianStaf(el), title: "Gantian" },
   "tetapan":  { render: el => renderSettings(el), title: "Tetapan" },
   "admin":    { render: el => renderAdmin(el),    title: "Admin" }
 };
@@ -219,6 +220,9 @@ const ACT = {
   "gn-reset": el => gnReset(el),
   "gn-save": el => gnSave(el),
   "gn-print": el => printGantian(el.dataset.scope),
+  "gp-step": el => { GP.ds = gnStep(GP.ds || gnDefault(), +el.dataset.dir); render(); },
+  "gp-go": el => { GP.ds = el.dataset.ds; render(); window.scrollTo(0, 0); },
+  "gp-open": el => { GP.ds = el.dataset.ds; location.hash = "#/gantian"; },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },
   "pick-clear": () => clearStaf(),
