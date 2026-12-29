@@ -273,6 +273,10 @@ Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
 - Disimpan dalam tab Tugasan Gantian sebagai Staf Gantian = `TIADA PENGGANTIAN (sebab)`.
 - Rekod PDF: baris kelabu "TIADA PENGGANTIAN · Sebab: …". Slot yang belum diputuskan ditanda kuning "BELUM DITETAPKAN".
 
+**Paparan untuk semua staf**
+- Tab **Gantian** (selepas Jadual): jadual tugasan gantian bagi setiap hari bekerja, baca sahaja. Setiap staf tidak hadir disenaraikan dengan slot, tugasan hakiki, wad dan staf gantian (atau "Tiada penggantian · sebab" / "Belum ditetapkan"). Panel kanan: 20 hari bekerja akan datang, label **Saya** bila melibatkan staf tersebut.
+- Hari Ini: kad **Tugasan gantian hari ini** di bawah Jadual rutin, dengan pautan ke tab Gantian.
+
 **Rekod PDF untuk audit (MSQH)**
 - Butang **Rekod hari ini** dan **Rekod [bulan]** di bawah tarikh. Pelayar buka dialog cetak: pilih **Save as PDF**.
 - **Rekod harian** (A4 potret, satu halaman): No. rujukan RTG/yyyymmdd, staf tidak hadir (nama penuh, kawasan, jenis, tempoh), agihan gantian (slot, tugasan hakiki, staf gantian, wad diagih), dan slot "BELUM DITETAPKAN" / "BELUM DIAGIH" berlatar kuning. Kaki rekod menyatakan rekod dijana secara automatik; tiada tandatangan diperlukan.
