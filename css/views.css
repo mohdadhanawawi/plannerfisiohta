@@ -744,3 +744,18 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 }
 .gp-rows li.is-open { border-left-color: var(--amber, #c98a00); }
 .gp-rows li.is-ok { border-left-color: var(--green, #2c7a47); }
+
+/* Tugasan keselamatan */
+.ksl-tag { display: block; font-size: 11.5px; line-height: 1.4; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-kesel); padding: 0 2px; }
+.ksl-tag.is-mine { color: #fff; background: var(--c-kesel); border-radius: 3px; padding: 1px 5px; }
+.ml.m-ksl { color: var(--c-kesel); }
+.ml.m-ksl.is-mine { color: #fff; background: var(--c-kesel); }
+.ksl-tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c-kesel); border-radius: var(--r); }
+.ksl-tbl th, .ksl-tbl td { padding: 6px 10px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+.ksl-tbl thead th { border-top: 0; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.ksl-tbl tbody th { width: 64px; font-weight: 600; font-size: 12.5px; }
+.ksl-tbl .ksl-cat td { border-top: 0; padding-top: 0; font-size: 12px; color: var(--ink-3); }
+.ksl-me { font-weight: 600; color: var(--c-kesel); }
+.ksl-row { border-left-color: var(--c-kesel); }
+.ksl-row .hr-date, .ksl-row .hr-name { color: var(--c-kesel); }
+.ksl-row.is-mine { background: var(--c-kesel-bg); }

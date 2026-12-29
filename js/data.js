@@ -8,7 +8,7 @@ const CATS = [
 ];
 const CAT_ORDER = ["cme", "mesy", "kursus", "sosial", "kluster", "lain"];
 function catOf(s) { s = s || ""; for (const c of CATS) if (c.test.test(s)) return c.k; return "lain"; }
-const catLabel = k => k === "khas" ? "Tugasan khas" : k === "oncall" ? "Oncall" : k === "timeoff" ? "Time off" : k === "cmehta" ? "CME HTA" : (CATS.find(c => c.k === k) || { label: "Lain-lain" }).label;
+const catLabel = k => k === "khas" ? "Tugasan khas" : k === "oncall" ? "Oncall" : k === "timeoff" ? "Time off" : k === "cmehta" ? "CME HTA" : k === "kesel" ? "Keselamatan" : (CATS.find(c => c.k === k) || { label: "Lain-lain" }).label;
 const cv  = k => `var(--c-${k})`;
 const cbg = k => `var(--c-${k}-bg)`;
 
@@ -151,7 +151,7 @@ function parseTetapan(res) {
 async function fetchTakwim() {
   const C = CONFIG.TAKWIM;
   const soft = tab => err => { warn(tab, `tak dapat dibaca (${err.message})`); return null; };
-  const [tk, cme, cuti, stf, khs, onc, chs, tet, gnt] = await Promise.all([
+  const [tk, cme, cuti, stf, khs, onc, chs, tet, gnt, ksl] = await Promise.all([
     gviz(C.SHEET_ID, C.TAB),
     gviz(C.SHEET_ID, C.TAB_CME, C.CME_RANGE).catch(soft(C.TAB_CME)),
     gviz(C.SHEET_ID, C.TAB_CUTI_UMUM).catch(soft(C.TAB_CUTI_UMUM)),
@@ -160,7 +160,8 @@ async function fetchTakwim() {
     oncallOn() ? gviz(C.SHEET_ID, CONFIG.ONCALL.TAB, CONFIG.ONCALL.RANGE || "").catch(soft(CONFIG.ONCALL.TAB)) : null,
     cmehtaOn() ? gviz(C.SHEET_ID, CONFIG.CME_HTA.TAB, CONFIG.CME_HTA.RANGE || "").catch(soft(CONFIG.CME_HTA.TAB)) : null,
     CONFIG.TETAPAN ? gviz(C.SHEET_ID, CONFIG.TETAPAN.TAB).catch(() => null) : null,
-    gantianOn() ? gviz(C.SHEET_ID, CONFIG.GANTIAN.TAB).catch(() => null) : null
+    gantianOn() ? gviz(C.SHEET_ID, CONFIG.GANTIAN.TAB).catch(() => null) : null,
+    keselOn() ? gviz(C.SHEET_ID, CONFIG.KESELAMATAN.TAB, CONFIG.KESELAMATAN.RANGE || "").catch(soft(CONFIG.KESELAMATAN.TAB)) : null
   ]);
   // Nota: gviz memulangkan tab PERTAMA jika nama tab tiada — semakan header mengesan kes ini
   const safe = (fn, res, tab, fb) => { if (!res) return fb; try { return fn(res); } catch (e) { if (tab !== CONFIG.TUGASAN_KHAS.TAB) warn(tab, e.message); return fb; } };
@@ -173,6 +174,7 @@ async function fetchTakwim() {
     oncall: oncallOn() ? safe(parseOncall, onc, CONFIG.ONCALL.TAB, null) : null,
     cmehta: cmehtaOn() ? safe(parseCmeHta, chs, CONFIG.CME_HTA.TAB, null) : null,
     tetapan: tet ? (() => { try { return parseTetapan(tet); } catch (e) { return null; } })() : null,  // null = tab belum wujud
+    kesel: keselOn() ? safe(parseKesel, ksl, CONFIG.KESELAMATAN.TAB, null) : null,
     gantian: gnt ? (() => { try { return parseGantian(gnt); } catch (e) { return null; } })() : null   // null = tab belum wujud
   };
 }

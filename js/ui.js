@@ -54,12 +54,21 @@ function ocRowHTML(o, opt = {}) {
   </div>`;
 }
 
-function mergedHTML(ev, hl, kh, oc, to, ch) {
+function kslRowHTML(x, opt = {}) {
+  const d = parseYmd(x.date);
+  return `<div class="ocrow ksl-row is-mine">
+    ${opt.noDate ? "" : `<span class="hr-date"><b>${d.getDate()}</b><span>${HARI3[d.getDay()]}</span></span>`}
+    <span class="hr-body"><span class="hr-name">Tugasan keselamatan · ${x.slot === "pagi" ? "Pagi" : "Petang"} ${esc(x.kawasan)}</span>
+    <span class="hr-lbl">${x.slot === "pagi" ? "8.00 – 1.00" : "2.00 – 5.00"}${x.catatan ? " · " + esc(x.catatan) : ""}</span></span>
+  </div>`;
+}
+function mergedHTML(ev, hl, kh, oc, to, ch, ks) {
   const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 })),
     ...(kh || []).map(x => ({ d: x.d, h: khasItemHTML(x.k, { all: true, dateOf: x.d }) })),
     ...(oc || []).map(o => ({ d: o.date, h: ocRowHTML(o), oc: 1 })),
     ...(to || []).map(t => ({ d: t.date, h: toRowHTML(t) })),
-    ...(ch || []).map(s => ({ d: s.date, h: chRowHTML(s) }))];
+    ...(ch || []).map(s => ({ d: s.date, h: chRowHTML(s) })),
+    ...(ks || []).map(x => ({ d: x.date, h: kslRowHTML(x) }))];
   rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0) || (b.oc || 0) - (a.oc || 0));
   return rows.map(x => x.h).join("");
 }

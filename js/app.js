@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false, despatch: null, despBy: {},
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false, despatch: null, despBy: {}, kesel: null, kselBy: {}, kselKey: {},
   year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
@@ -99,7 +99,7 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian, data.despatch]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian, data.despatch, data.kesel]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
@@ -116,6 +116,8 @@ function apply(data, at, online) {
   syncOff();
   S.cmehta = data.cmehta && Array.isArray(data.cmehta.list) ? data.cmehta : null;
   indexCmeHta();
+  S.kesel = keselOn() && Array.isArray(data.kesel) ? data.kesel : null;
+  indexKesel();
   S.roster = rosterOn() && Array.isArray(data.roster) ? data.roster : null;
   indexRoster();
   S.despatch = despatchOn() && Array.isArray(data.despatch) ? data.despatch : null;

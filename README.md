@@ -199,6 +199,18 @@ Tab ni simpan kategori yang admin sembunyikan untuk **semua staf**. Admin tak pe
 
 Kunci kategori: `cme`, `mesy`, `kursus`, `sosial`, `kluster`, `lain`, `khas` (Tugasan khas), `oncall`, `timeoff`, `cmehta`. Staf tak boleh ubah penapis. Kalau tab ni dipadam, semua kategori dipaparkan semula.
 
+### `KESELAMATAN` (tugasan keselamatan)
+Tab dalam sheet takwim. Header dua baris (baris 4–5), data bermula baris 6. Dibaca ikut kedudukan lajur:
+
+| A | B | C | D | E | F | G | H | I |
+|---|---|---|---|---|---|---|---|---|
+| Bulan | Tarikh | Hari | Pagi CDRC | Pagi WHU | Catatan pagi | Petang CDRC | Petang WHU | Catatan petang |
+
+- Nama dipadankan dengan tab Staf (nama penuh atau ringkas). Hari cuti umum diabaikan walaupun ada nama.
+- Dipaparkan sebagai item **TUGASAN KESELAMATAN** dalam Jadual rutin (Hari Ini, Unit), dan masuk dalam tugasan gantian jika petugas bercuti.
+- Kalendar: kotak tarikh tunjuk tugasan keselamatan staf sendiri; panel hari tunjuk keempat-empat petugas. Penapis **Keselamatan**.
+- Jangan ubah susunan lajur A–I tanpa kemas kini kod.
+
 ### `Tugasan Khas`
 Tab ni dicipta sendiri oleh Apps Script. **Jangan ubah header tab ni.** Tugasan khas diurus melalui **Tetapan → Panel admin** dalam planner.
 

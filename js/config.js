@@ -23,6 +23,8 @@ const CONFIG = {
   // Kosongkan API_URL = staf masih nampak tugasan, tetapi panel admin tidak aktif.
   // Jadual oncall: tab ONCALL dalam sheet takwim, header baris 4, lajur A-E
   ONCALL: { TAB: "ONCALL", RANGE: "A4:E" },
+  // Tugasan keselamatan: tab KESELAMATAN, header baris 5 (data dari baris 6), lajur A-I ikut kedudukan
+  KESELAMATAN: { TAB: "KESELAMATAN", RANGE: "A5:I" },
   // CME HTA (peringkat hospital): satu baris = seorang peserta. Julat A-E (lajur Catatan tak dibaca)
   CME_HTA: { TAB: "CME HTA 2027", RANGE: "A4:E" },
   // Tetapan untuk semua staf (dicipta oleh Apps Script bila admin simpan kali pertama)
