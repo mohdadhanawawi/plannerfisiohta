@@ -184,6 +184,7 @@ function cartaHTML(p) {
     <div class="jd-grid" style="grid-template-columns:minmax(78px,.9fr) repeat(${Q}, minmax(3px,1fr));grid-template-rows:${tpl.join(" ")}">
       ${hdr}${cells}
     </div>
+    ${despNote(p, r)}
     ${notes.length || rows.some(x => !/setiap/i.test(x.kekerapan)) ? `<div class="jd-notes">
       ${notes.map((n, i) => `<p>${"*".repeat(i + 1)} ${esc(n.a)}: ${esc(n.t)}</p>`).join("")}
       ${rows.some(x => !/setiap/i.test(x.kekerapan)) ? `<p>Aktiviti bertanda (Minggu …) atau (1 kali sebulan) dijalankan mengikut kekerapan tersebut sahaja.</p>` : ""}
@@ -191,10 +192,18 @@ function cartaHTML(p) {
   </section>`;
 }
 
+/* Nota despatch PPK dalam carta: minggu bertugas dalam tempoh sesi */
+function despNote(p, r) {
+  const l = ((S.despBy && S.despBy[p.key]) || []).filter(x => (!r.tamat || x.mula <= r.tamat) && (!r.mula || x.tamat >= r.mula));
+  if (!l.length) return "";
+  return `<div class="jd-desp"><b>${esc(l[0].aktiviti)}</b> · sepanjang hari (8.00 pagi – 5.00 petang) pada minggu bertugas, di samping tugasan hakiki di atas:
+    <span>${l.map(x => esc(`${fmtShort(x.mula)} – ${fmtShort(x.tamat)}`)).join(" · ")}</span></div>`;
+}
+
 /* ---------- Kad "Jadual rutin" untuk Hari Ini ---------- */
 function myRosterHTML(ds) {
   if (!rosterOn() || !S.me || !S.roster) return "";
-  const own = S.rosterBy[S.me.key] || [];
+  const own = (S.rosterBy[S.me.key] || []).concat((S.despBy && S.despBy[S.me.key]) || []);
   const gi = gantianOn() ? myGantiItems(ds) : [];
   if (!own.length && !gi.length) return "";
   const d = parseYmd(ds), wk = d.getDay() === 0 || d.getDay() === 6;
@@ -209,7 +218,7 @@ function myRosterHTML(ds) {
       .map(x => { const sg = splitBreaks(x.from, x.to, dw); return sg.length ? { ...x, from: sg[0][0], to: sg[sg.length - 1][1] } : x; })
       .concat(gi).sort((a, b) => a.from - b.from || (a.ganti ? 1 : 0) - (b.ganti ? 1 : 0));
     body = list.length ? `<ul class="rt-list">${list.map(x => `<li class="${jdTone(x.aktiviti)}${x.ganti ? " is-ganti" : ""}">
-        <span class="rt-t">${esc(slotName(x.from))}<small>${hm12(x.from)}–${hm12(x.to)}</small></span>
+        <span class="rt-t">${esc(slotOf(x))}<small>${hm12(x.from)}–${hm12(x.to)}</small></span>
         <span class="rt-a"><b>${x.ganti ? `<span class="gn-badge">Gantian</span> ` : ""}${esc(x.aktiviti)}</b>${x.ganti
           ? `<small>${esc([`Menggantikan ${x.untuk}`, x.lokasi].filter(Boolean).join(" · "))}</small>`
           : x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>${lv || (typeof myTimeoffOn === "function" && myTimeoffOn(ds).length) ? myCoverHTML(ds) : ""}`
@@ -241,7 +250,7 @@ function unitRosterHTML(ds) {
   });
   const ks = Object.keys(groups);
   if (!ks.length) return "";
-  const act = l => l.length ? l.map(x => esc(x.aktiviti) + (x.pasti === null ? ` <small>(${esc(x.kekerapan)})</small>` : "")).join("<br>") : `<span class="muted">—</span>`;
+  const act = l => l.length ? l.map(x => esc(x.aktiviti) + (x.allDay ? ` <small>(sepanjang hari)</small>` : x.pasti === null ? ` <small>(${esc(x.kekerapan)})</small>` : "")).join("<br>") : `<span class="muted">—</span>`;
   return `<section class="card"><div class="card-h"><h2>Jadual rutin ikut kawasan</h2><a class="card-link" href="#/jadual">Carta</a></div>
     <div class="rt-areas">${ks.map(k => `<div class="rt-area"><h3>${esc(k)}</h3>
       <table class="rt-tbl"><thead><tr><th>Staf</th><th>Pagi</th><th>Petang</th></tr></thead><tbody>

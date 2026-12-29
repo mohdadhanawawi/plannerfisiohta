@@ -70,7 +70,7 @@ function renderSettings(el) {
           ${mod("Jadual oncall", !!S.oncall, !oncallOn() ? "" : S.oncall ? (S.oncall.list.length ? `${S.oncall.list.length} daripada ${S.oncall.slots} tarikh diisi` : `${S.oncall.slots} tarikh, nama petugas belum diisi`) : `Tab "${esc(CONFIG.ONCALL.TAB)}" tiada atau header tidak sepadan`)}
           ${mod("Rekod time off", !!S.timeoff && !S.toErr, !timeoffOn() ? "" : S.toErr ? "Sambungan gagal — paparan guna data terakhir" : S.timeoff ? `${S.timeoff.length} rekod` : "")}
           ${gantianOn() ? mod("Tugasan gantian", !!S.gantian, S.gantian ? `${S.gantian.length} rekod` : `Tab "${esc(CONFIG.GANTIAN.TAB)}" akan dicipta automatik selepas gantian pertama disimpan`) : ""}
-          ${mod("Jadual kawasan klinikal (roster)", !!S.roster && !S.rosterErr, !rosterOn() ? "" : S.rosterErr ? "Sambungan gagal — paparan guna data terakhir" : S.roster ? `${S.roster.length} rekod, ${rosterStaff().length} staf${S.roster[0] && S.roster[0].sesi ? ` · Sesi ${esc(S.roster[0].sesi)}` : ""}` : "")}
+          ${mod("Jadual kawasan klinikal (roster)", !!S.roster && !S.rosterErr, !rosterOn() ? "" : S.rosterErr ? "Sambungan gagal — paparan guna data terakhir" : S.roster ? `${S.roster.length} rekod, ${rosterStaff().length} staf${S.roster[0] && S.roster[0].sesi ? ` · Sesi ${esc(S.roster[0].sesi)}` : ""}${S.despatch ? ` · despatch ${S.despatch.length} minggu` : ""}` : "")}
         </ul>
         <div class="btn-row">
           <button type="button" class="btn" data-act="refresh">${ICO.refresh}Muat semula data</button>

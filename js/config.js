@@ -35,6 +35,7 @@ const CONFIG = {
   // Jadual roster (Carta Penggunaan Masa): sheet roster berasingan, tab JADUAL (satu baris = satu aktiviti)
   ROSTER: {
     SHEET_ID: "1uAUq2N2iG2-dwvI5LLsZm9hwPjOBr-2zkbB8NSwU6ls", TAB: "JADUAL",
+    DESPATCH_TAB: "DESPATCH",   // giliran mingguan despatch PPK (Tarikh_Mula, Tarikh_Tamat, Nama, Tugasan)
     TAJUK: "CARTA PENGGUNAAN MASA KAKITANGAN UNIT FISIOTERAPI, HOSPITAL TUNKU AZIZAH",
     // [label, mula, tamat, hari (1=Isnin ... 5=Jumaat; kosong = semua hari)]
     REHAT: [["TEA BREAK", "10:30", "10:50"], ["REHAT", "13:00", "14:00", [1, 2, 3, 4]], ["REHAT", "12:15", "14:45", [5]]],

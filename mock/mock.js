@@ -294,6 +294,10 @@
   { const rid = (ROSTER.find(r => r[6] === "Idayu" && r[10] === "3" && r[11] === "AM") || [])[0];
     GANTI.push(["G002","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","8A, 8B, 8C",rid,"Irdina","","Adha",""],
                ["G003","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","7B, 7C, 7D",rid,"Haziqah","","Adha",""]); }
+  // Giliran despatch PPK (tab DESPATCH dalam sheet roster)
+  const DESP = [["Bil","Tarikh_Mula","Tarikh_Tamat","ID_Staf","Nama_Penuh","Nama_Panggilan","Tugasan","Catatan"],
+    ["7","2027-02-15","2027-02-19","","Muen","Muen","DESPATCH PPK (PIGEON HOLE)",""],
+    ["8","2027-02-22","2027-02-26","","Muen","Muen","DESPATCH PPK (PIGEON HOLE)",""]];
   if (SC !== "noroster") { CONFIG.ROSTER.SHEET_ID = "DEMO-ROSTER"; CONFIG.ROSTER.RANGE = ""; }
 
   window.MOCK_GVIZ = function (sheetId, sheet, range) {
@@ -301,6 +305,7 @@
       setTimeout(() => {
         if (SC === "fail") return reject(new Error("network"));
         if (sheetId === "DEMO-TIMEOFF") return resolve(table(TIMEOFF));
+        if (sheetId === "DEMO-ROSTER" && sheet === "DESPATCH") return resolve(table(DESP));
         if (sheetId === "DEMO-ROSTER") return SC === "rosterfail" ? reject(new Error("network")) : resolve(table(ROSTER));
         if (sheetId === "DEMO-CUTI") return SC === "cutifail" ? reject(new Error("network")) : resolve(table(CUTI_STAF));
         // gviz sebenar: tab tiada -> pulangkan tab PERTAMA (bukan ralat)

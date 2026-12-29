@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false,
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false, despatch: null, despBy: {},
   year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
@@ -59,12 +59,14 @@ async function load() {
   if (S.loading) return; S.loading = true;
   $("#btnRef").classList.add("is-spin");
   try {
-    const [data, cuti, to, ros] = await Promise.all([
+    const [data, cuti, to, ros, dsp] = await Promise.all([
       fetchTakwim(),
       cutiOn() ? fetchCuti().catch(e => { warn(CONFIG.CUTI_STAF.TAB || "Cuti Staf", `tak dapat dibaca (${e.message})`); return undefined; }) : null,
       timeoffOn() ? fetchTimeoff().catch(e => { warn(CONFIG.TIMEOFF.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null,
-      rosterOn() ? fetchRoster().catch(e => { warn(CONFIG.ROSTER.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null
+      rosterOn() ? fetchRoster().catch(e => { warn(CONFIG.ROSTER.TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null,
+      despatchOn() ? fetchDespatch().catch(e => { warn(CONFIG.ROSTER.DESPATCH_TAB, `tak dapat dibaca (${e.message})`); return undefined; }) : null
     ]);
+    data.despatch = dsp === undefined ? S.despatch : dsp;
     S.rosterErr = ros === undefined;
     data.roster = ros === undefined ? S.roster : ros;
     S.cutiErr = cuti === undefined;
@@ -96,7 +98,7 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian, data.despatch]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
@@ -115,6 +117,8 @@ function apply(data, at, online) {
   indexCmeHta();
   S.roster = rosterOn() && Array.isArray(data.roster) ? data.roster : null;
   indexRoster();
+  S.despatch = despatchOn() && Array.isArray(data.despatch) ? data.despatch : null;
+  indexDespatch();
   S.gantian = gantianOn() && Array.isArray(data.gantian) ? data.gantian : null;
   indexGantian();
   if (S.year === null) {
