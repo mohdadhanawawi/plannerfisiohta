@@ -746,10 +746,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .gp-rows li.is-ok { border-left-color: var(--green, #2c7a47); }
 
 /* Tugasan keselamatan */
-.ksl-tag { display: block; font-size: 11.5px; line-height: 1.4; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-kesel); padding: 0 2px; }
-.ksl-tag.is-mine { color: #fff; background: var(--c-kesel); border-radius: 3px; padding: 1px 5px; }
+.ksl-tag { display: flex; align-items: center; gap: 3px; font-size: 10.5px; line-height: 1.35; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-kesel); padding: 0 2px; opacity: .9; }
+.ksl-tag svg { width: 11px; height: 11px; flex: none; }
 .ml.m-ksl { color: var(--c-kesel); }
-.ml.m-ksl.is-mine { color: #fff; background: var(--c-kesel); }
+.ml.m-ksl.is-mine { color: var(--c-kesel); background: var(--c-kesel-bg); font-size: 10px; }
 .ksl-tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c-kesel); border-radius: var(--r); }
 .ksl-tbl th, .ksl-tbl td { padding: 6px 10px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
 .ksl-tbl thead th { border-top: 0; font-size: 12px; color: var(--ink-3); font-weight: 600; }

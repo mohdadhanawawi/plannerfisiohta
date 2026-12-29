@@ -149,7 +149,7 @@ function gridHTML(ev, hl) {
       ${hs.map(h => `<span class="hol-tag" title="${esc(h.nama)}${h.tentative ? " (belum disahkan)" : ""}">${esc(h.nama)}</span>`).join("")}
       ${ch.map(s => `<span class="ev ev-ch${isMyCh(s) ? " is-mine" : ""}" title="CME HTA${s.masa ? " · " + esc(s.masa) : ""}: ${esc(chTitle(s))} — ${esc(s.peserta.map(p => p.nama).join(", "))}">CME HTA · ${s.peserta.length} staf</span>`).join("")}
       ${oc.map(o => `<span class="oc-tag${isMyOncall(o) ? " is-mine" : ""}" title="Oncall: ${esc(oncallName(o))}">${ICO.phone}${esc(o.ringkas)}</span>`).join("")}
-      ${ks.map(x => `<span class="ksl-tag is-mine" title="Tugasan keselamatan anda: ${x.slot} · ${esc(x.kawasan)}">Keselamatan · ${x.slot === "pagi" ? "Pagi" : "Ptg"} ${esc(x.kawasan)}</span>`).join("")}
+      ${ks.map(x => `<span class="ksl-tag" title="Tugasan keselamatan anda: ${x.slot} · ${esc(x.kawasan)}">${ICO.shield}${x.slot === "pagi" ? "Pagi" : "Ptg"} ${esc(x.kawasan)}</span>`).join("")}
       ${to.slice(0, 2).map(t => `<span class="to-tag${isMyTo(t) ? " is-mine" : ""}" title="Time off: ${esc(t.ringkas)} ${esc(toWhen(t))}">${ICO.clock}${esc(t.ringkas)}</span>`).join("")}${to.length > 2 ? `<span class="to-tag is-more">+${to.length - 2} time off</span>` : ""}
       ${kh.map(k => `<span class="ev ev-khas${isMine(k) ? " is-mine" : ""}" data-act="open-khas" data-id="${esc(k.id)}" title="${isMine(k) ? "Tugasan anda" : "Tugasan khas"}: ${esc(k.tajuk)} (${esc((k.staf || []).map(x => x.nama).join(", "))})">${esc(k.tajuk)}</span>`).join("")}
       ${es.map((e, i) => `<span class="ev${i >= 3 ? " ev-x" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
@@ -183,7 +183,7 @@ function mobileLabelsHTML(hs, es, kh, oc, to, ch = [], ks = []) {
     ...ch.map(s => ({ t: "CME HTA", c: "m-ch" + (isMyCh(s) ? " is-mine" : "") })),
     ...kh.map(k => ({ t: k.tajuk, c: "m-khas" + (isMine(k) ? " is-mine" : "") })),
     ...oc.map(o => ({ t: o.ringkas, c: "m-oc" + (isMyOncall(o) ? " is-mine" : "") })),
-    ...(ks.length ? [{ t: "Keselamatan", c: "m-ksl is-mine" }] : []),
+    ...(ks.length ? [{ t: "Kslmtn", c: "m-ksl is-mine" }] : []),
     ...(to.length ? [{ t: to.length > 1 ? `${to.length} time off` : to[0].ringkas, c: "m-to" + (to.some(isMyTo) ? " is-mine" : "") }] : [])
   ];
   if (!it.length) return "";
