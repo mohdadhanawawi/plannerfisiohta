@@ -268,9 +268,14 @@ Dalam Panel admin, tekan **Tugasan gantian** (sebelah Tugasan khas).
 - Senarai calon: staf kawasan yang sama di atas, kemudian kawasan lain. Aktiviti calon pada masa itu dipaparkan, dan calon yang sudah menggantikan staf lain pada separuh hari yang sama ditanda. Staf yang bercuti pada slot itu tidak disenaraikan.
 - Panel kanan senaraikan 20 hari bekerja akan datang yang ada staf bercuti, berserta bilangan slot yang belum ada gantian.
 
+**Tiada penggantian**
+- Dalam senarai staf gantian, pilih **Tiada penggantian** berserta sebab: Tiada pesakit, Tiada temujanji, Klinik tutup atau Tiada pengganti. Slot dikira selesai (tidak lagi "Belum ada gantian").
+- Disimpan dalam tab Tugasan Gantian sebagai Staf Gantian = `TIADA PENGGANTIAN (sebab)`.
+- Rekod PDF: baris kelabu "TIADA PENGGANTIAN · Sebab: …". Slot yang belum diputuskan ditanda kuning "BELUM DITETAPKAN".
+
 **Rekod PDF untuk audit (MSQH)**
 - Butang **Rekod hari ini** dan **Rekod [bulan]** di bawah tarikh. Pelayar buka dialog cetak: pilih **Save as PDF**.
-- **Rekod harian** (A4 potret, satu halaman): No. rujukan RTG/yyyymmdd, staf tidak hadir (nama penuh, kawasan, jenis, tempoh), agihan gantian (slot, tugasan hakiki, staf gantian, wad diagih), dan slot "TIADA GANTIAN" / "BELUM DIAGIH" berlatar kuning. Kaki rekod menyatakan rekod dijana secara automatik; tiada tandatangan diperlukan.
+- **Rekod harian** (A4 potret, satu halaman): No. rujukan RTG/yyyymmdd, staf tidak hadir (nama penuh, kawasan, jenis, tempoh), agihan gantian (slot, tugasan hakiki, staf gantian, wad diagih), dan slot "BELUM DITETAPKAN" / "BELUM DIAGIH" berlatar kuning. Kaki rekod menyatakan rekod dijana secara automatik; tiada tandatangan diperlukan.
 - **Rekod bulanan:** halaman ringkasan semua hari bekerja dalam bulan tersebut, diikuti rekod harian bagi setiap hari yang ada staf bercuti.
 - Simpan agihan dahulu: rekod tak boleh dicetak jika ada perubahan belum disimpan.
 - Cadangan: simpan PDF rekod harian selepas agihan dimuktamadkan, dan failkan bersama rekod kehadiran unit.

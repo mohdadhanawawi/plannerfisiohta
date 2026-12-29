@@ -25,12 +25,21 @@ function parseGantian(res) {
   return out.sort((a, b) => a.tarikh.localeCompare(b.tarikh));
 }
 
+/* Tiada penggantian: dipilih admin dengan sebab */
+const GN_SEBAB = ["Tiada pesakit", "Tiada temujanji", "Klinik tutup", "Tiada pengganti"];
+const noneTxt = sebab => `TIADA PENGGANTIAN${sebab ? ` (${sebab})` : ""}`;
+
 /* Padankan nama dengan tab Staf */
 function indexGantian() {
   if (!S.gantian) return;
   const tab = CONFIG.GANTIAN.TAB;
   const who = n => { const m = matchStaf(n, tab); return m ? { key: m.key, nama: m.ringkas } : { key: "?" + normName(n), nama: shortName(n) }; };
-  S.gantian.forEach(g => { g.cutiS = who(g.cuti); g.gantiS = who(g.ganti); });
+  S.gantian.forEach(g => {
+    g.cutiS = who(g.cuti);
+    const m = g.ganti.match(/^tiada penggantian\s*(?:\((.*)\))?/i);   // "TIADA PENGGANTIAN (Tiada pesakit)"
+    g.none = !!m; g.sebab = m ? (m[1] || "").trim() : "";
+    g.gantiS = m ? { key: "__none", nama: "Tiada penggantian" } : who(g.ganti);
+  });
 }
 
 const gantiOnDay = ds => (S.gantian || []).filter(g => g.tarikh === ds);
