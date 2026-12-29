@@ -153,7 +153,7 @@ function rosterOnDay(key, ds) {
   return rows.filter(x => x.dow === dow && (!x.mula || ds >= x.mula) && (!x.tamat || ds <= x.tamat))
     .map(x => ({ ...x, pasti: freqMatch(x.kekerapan, ds) }))
     .filter(x => x.pasti !== false)
-    .concat(despatchOnDay(key, ds))
+    .concat(despatchOnDay(key, ds), typeof keselRosterOnDay === "function" ? keselRosterOnDay(key, ds) : [])
     .sort((a, b) => a.from - b.from || (b.pasti === true) - (a.pasti === true));
 }
 const myRosterOn = ds => (S.me ? rosterOnDay(S.me.key, ds) : []);

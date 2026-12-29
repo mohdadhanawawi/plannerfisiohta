@@ -254,6 +254,11 @@
     [6,"","8:00 - 9:00 pagi","",""]
   ];
   if (SC !== "notab") SHEETS["CME HTA 2027"] = CMEHTA;
+  const HARI_NM = ["Isnin","Selasa","Rabu","Khamis","Jumaat"];
+  // Tugasan keselamatan (baris 5 = header CDRC/WHU/CATATAN; gviz headers=1 dengan julat A5:I)
+  const KSL = [["","","","CDRC","WHU","CATATAN","CDRC","WHU","CATATAN"]];
+  ["15","16","17","18","19"].forEach((d, i) => KSL.push(["Februari", `${d}/02/2027`, HARI_NM[i], "Muen", "Farid bin Ismail", "", i < 2 ? "Irdina" : "Shafika", "Siti Hajar", i === 4 ? "Latihan kebakaran 3 ptg" : ""]));
+  if (SC !== "notab") SHEETS["KESELAMATAN"] = KSL;
   CONFIG.CME_HTA.RANGE = "";
 
   // Sheet TIMEOFF (berasingan): nama penuh, masa sebagai teks hh:mm
