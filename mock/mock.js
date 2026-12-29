@@ -293,7 +293,8 @@
   // Contoh pecahan wad: Idayu cuti Rabu 17 Feb, slot pagi diagih kepada Irdina dan Haziqah (10D, 7A, AICU, OHR belum diagih)
   { const rid = (ROSTER.find(r => r[6] === "Idayu" && r[10] === "3" && r[11] === "AM") || [])[0];
     GANTI.push(["G002","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","8A, 8B, 8C",rid,"Irdina","","Adha",""],
-               ["G003","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","7B, 7C, 7D",rid,"Haziqah","","Adha",""]); }
+               ["G003","17/02/2027","Idayu","Pagi","8.00–1.00","RAWATAN PESAKIT DALAM","7B, 7C, 7D",rid,"Haziqah","","Adha",""],
+               ["G004","16/02/2027","Izyan","Pagi","8.00–1.00","PEDIATRIK HIDROTERAPI","","","TIADA PENGGANTIAN (Tiada temujanji)","","Adha",""]); }
   // Giliran despatch PPK (tab DESPATCH dalam sheet roster)
   const DESP = [["Bil","Tarikh_Mula","Tarikh_Tamat","ID_Staf","Nama_Penuh","Nama_Panggilan","Tugasan","Catatan"],
     ["7","2027-02-15","2027-02-19","","Muen","Muen","DESPATCH PPK (PIGEON HOLE)",""],
