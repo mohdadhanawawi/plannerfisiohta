@@ -118,6 +118,10 @@ function filtersHTML0() {
     const on = !S.off.has("kesel");
     return `<button type="button" class="fchip${on ? "" : " is-off"}" data-act="toggle-cat" data-c="kesel" aria-pressed="${on}" style="--cc:var(--c-kesel)">
       <span class="fbox" aria-hidden="true"></span>Keselamatan</button>`;
+  })() : "") + (S.despatch && S.despatch.length ? (() => {
+    const on = !S.off.has("despatch");
+    return `<button type="button" class="fchip${on ? "" : " is-off"}" data-act="toggle-cat" data-c="despatch" aria-pressed="${on}" style="--cc:var(--c-desp)">
+      <span class="fbox" aria-hidden="true"></span>Despatch</button>`;
   })() : "") + (S.cmehta && S.cmehta.list.length ? (() => {
     const on = !S.off.has("cmehta");
     return `<button type="button" class="fchip${on ? "" : " is-off"}" data-act="toggle-cat" data-c="cmehta" aria-pressed="${on}" style="--cc:var(--c-cmehta)">
@@ -138,7 +142,8 @@ function gridHTML(ev, hl) {
     const to = timeoffShown() ? [...timeoffOnDay(ds)].sort((a, b) => isMyTo(b) - isMyTo(a)) : [];
     const ch = cmehtaShown() ? [...cmehtaOnDay(ds)].sort((a, b) => isMyCh(b) - isMyCh(a)) : [];
     const lv = cutiOnDay(ds), al = lv.length ? cutiAlert(ds) : null;
-    const ks = keselShown() ? myKeselOn(ds) : [];   // grid: tugasan keselamatan saya sahaja (semua petugas dalam panel hari)
+    const ks = keselShown() ? myKeselOn(ds) : [];
+    const dp = despOnDay(ds).filter(isMyDesp);   // grid: despatch saya sahaja   // grid: tugasan keselamatan saya sahaja (semua petugas dalam panel hari)
     const cls = ["day", al ? "is-alert" : "",
       isWeekend(ds) ? "is-we" : "", ds === t ? "is-today" : "", ds < t ? "is-past" : "",
       hs.length ? "is-hol" : "", hs.some(h => h.tentative) ? "is-tent" : "", S.sel === ds ? "is-sel" : ""
@@ -149,12 +154,13 @@ function gridHTML(ev, hl) {
       ${hs.map(h => `<span class="hol-tag" title="${esc(h.nama)}${h.tentative ? " (belum disahkan)" : ""}">${esc(h.nama)}</span>`).join("")}
       ${ch.map(s => `<span class="ev ev-ch${isMyCh(s) ? " is-mine" : ""}" title="CME HTA${s.masa ? " · " + esc(s.masa) : ""}: ${esc(chTitle(s))} — ${esc(s.peserta.map(p => p.nama).join(", "))}">CME HTA · ${s.peserta.length} staf</span>`).join("")}
       ${oc.map(o => `<span class="oc-tag${isMyOncall(o) ? " is-mine" : ""}" title="Oncall: ${esc(oncallName(o))}">${ICO.phone}${esc(o.ringkas)}</span>`).join("")}
+      ${dp.map(() => `<span class="ksl-tag dsp-tag" title="Despatch PPK anda (sepanjang hari, pigeon hole)">${ICO.mail}Despatch</span>`).join("")}
       ${ks.map(x => `<span class="ksl-tag" title="Tugasan keselamatan anda: ${x.slot} · ${esc(x.kawasan)}">${ICO.shield}${x.slot === "pagi" ? "Pagi" : "Ptg"} ${esc(x.kawasan)}</span>`).join("")}
       ${to.slice(0, 2).map(t => `<span class="to-tag${isMyTo(t) ? " is-mine" : ""}" title="Time off: ${esc(t.ringkas)} ${esc(toWhen(t))}">${ICO.clock}${esc(t.ringkas)}</span>`).join("")}${to.length > 2 ? `<span class="to-tag is-more">+${to.length - 2} time off</span>` : ""}
       ${kh.map(k => `<span class="ev ev-khas${isMine(k) ? " is-mine" : ""}" data-act="open-khas" data-id="${esc(k.id)}" title="${isMine(k) ? "Tugasan anda" : "Tugasan khas"}: ${esc(k.tajuk)} (${esc((k.staf || []).map(x => x.nama).join(", "))})">${esc(k.tajuk)}</span>`).join("")}
       ${es.map((e, i) => `<span class="ev${i >= 3 ? " ev-x" : ""}" data-act="open" data-id="${e.id}" style="--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}" title="${esc(e.aktiviti)}">${esc(e.aktiviti)}</span>`).join("")}
       ${es.length > 3 ? `<span class="ev-more">+${es.length - 3} lagi</span>` : ""}
-      ${mobileLabelsHTML(hs, es, kh, oc, to, ch, ks)}
+      ${mobileLabelsHTML(hs, es, kh, oc, to, ch, ks, dp)}
       <span class="dots" aria-hidden="true">${oc.map(o => `<i class="dot-oc${isMyOncall(o) ? " is-mine" : ""}"></i>`).join("")}${to.length ? `<i class="dot-to${to.some(isMyTo) ? " is-mine" : ""}"></i>` : ""}${kh.map(() => `<i class="dot-khas"></i>`).join("")}${es.map(e => `<i style="background:${cv(e.cat)}"></i>`).join("")}</span>
     </button>`;
   }
@@ -169,14 +175,14 @@ function gridHTML(ev, hl) {
     panel = `<div class="daypanel only-sm" id="daypanel"><h2 class="sec-t">${fmtDay(S.sel)}</h2>${dayListHTML(S.sel, ev)}</div>`;
   } else {
     panel = `<div class="daypanel only-sm"><h2 class="sec-t">Semua aktiviti bulan ini</h2>
-      <div class="list">${mergedHTML(ev, hl, khasInMonth(S.year, S.month), ocInMonth(), toInMonth(), cmehtaInMonth(), kslInMonth()) || emptyHTML("Tiada aktiviti bulan ini.")}</div></div>`;
+      <div class="list">${mergedHTML(ev, hl, khasInMonth(S.year, S.month), ocInMonth(), toInMonth(), cmehtaInMonth(), kslInMonth(), dspInMonth()) || emptyHTML("Tiada aktiviti bulan ini.")}</div></div>`;
   }
   return `<div class="cal"><div class="dow">${dow}</div><div class="grid">${cells}</div></div>${panel}`;
 }
 
 /* Label ringkas dalam kotak kalendar phone (desktop guna cip penuh di atas).
    Keutamaan: cuti umum, aktiviti unit, tugasan khas, oncall, time off. Maksimum 3 baris. */
-function mobileLabelsHTML(hs, es, kh, oc, to, ch = [], ks = []) {
+function mobileLabelsHTML(hs, es, kh, oc, to, ch = [], ks = [], dp = []) {
   const it = [
     ...hs.map(h => ({ t: h.nama, c: "m-hol" })),
     ...es.map(e => ({ t: e.aktiviti, s: `--cc:${cv(e.cat)};--ccbg:${cbg(e.cat)}` })),
@@ -184,6 +190,7 @@ function mobileLabelsHTML(hs, es, kh, oc, to, ch = [], ks = []) {
     ...kh.map(k => ({ t: k.tajuk, c: "m-khas" + (isMine(k) ? " is-mine" : "") })),
     ...oc.map(o => ({ t: o.ringkas, c: "m-oc" + (isMyOncall(o) ? " is-mine" : "") })),
     ...(ks.length ? [{ t: "Kslmtn", c: "m-ksl is-mine" }] : []),
+    ...(dp.length ? [{ t: "Despatch", c: "m-ksl m-dsp is-mine" }] : []),
     ...(to.length ? [{ t: to.length > 1 ? `${to.length} time off` : to[0].ringkas, c: "m-to" + (to.some(isMyTo) ? " is-mine" : "") }] : [])
   ];
   if (!it.length) return "";
@@ -211,11 +218,16 @@ function dayListHTML(ds, ev) {
   const chs = cmehtaShown() ? cmehtaOnDay(ds) : [];
   const chh = chs.length ? `<h3 class="sub-t">CME HTA</h3><div class="list">${chs.map(s => chRowHTML(s, { noDate: true })).join("")}</div>` : "";
   const och = oc.length ? `<h3 class="sub-t">Oncall</h3><div class="list">${oc.map(o => ocRowHTML(o, { noDate: true })).join("")}</div>` : "";
-  return `<div class="list">${body || `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>${chh}${och}${keselDayHTML(ds)}${khh}${lvh}${toh}`;
+  return `<div class="list">${body || `<p class="muted">Tiada aktiviti unit pada hari ini.</p>`}</div>${chh}${och}${keselDayHTML(ds)}${despDayHTML(ds)}${khh}${lvh}${toh}`;
 }
 
 function toInMonth() {
   return timeoffShown() ? S.timeoff.filter(t => yOf(t.date) === S.year && mOf(t.date) === S.month) : [];
+}
+function dspInMonth() {   // senarai: despatch saya, satu baris setiap minggu
+  if (!despShown() || !S.me) return [];
+  const m0 = ymd(new Date(S.year, S.month, 1)), m1 = ymd(new Date(S.year, S.month + 1, 0));
+  return S.despatch.filter(x => isMyDesp(x) && x.tamat >= m0 && x.mula <= m1).map(x => ({ ...x, date: x.mula < m0 ? m0 : x.mula }));
 }
 function kslInMonth() {   // senarai: tugasan keselamatan staf sendiri sahaja
   return keselShown() && S.me ? S.kesel.filter(x => isMyKsl(x) && yOf(x.date) === S.year && mOf(x.date) === S.month && !holsOn(x.date).length) : [];
@@ -225,13 +237,13 @@ function ocInMonth() {
 }
 
 function listViewHTML(ev, hl, total) {
-  const kh = khasInMonth(S.year, S.month), oc = ocInMonth(), to = toInMonth(), ch = cmehtaInMonth(), ks = kslInMonth();
-  if (!ev.length && !hl.length && !kh.length && !oc.length && !to.length && !ch.length && !ks.length) {
+  const kh = khasInMonth(S.year, S.month), oc = ocInMonth(), to = toInMonth(), ch = cmehtaInMonth(), ks = kslInMonth(), dp = dspInMonth();
+  if (!ev.length && !hl.length && !kh.length && !oc.length && !to.length && !ch.length && !ks.length && !dp.length) {
     return total
       ? emptyHTML("Tiada aktiviti untuk kategori dipilih.", "Aktifkan semula penapis kategori di atas.")
       : emptyHTML("Tiada aktiviti dirancang.", `Takwim untuk bulan ${BULAN[S.month]} masih kosong.`);
   }
-  return `<div class="list">${mergedHTML(ev, hl, kh, oc, to, ch, ks)}</div>`;
+  return `<div class="list">${mergedHTML(ev, hl, kh, oc, to, ch, ks, dp)}</div>`;
 }
 
 function sideHTML(ev) {

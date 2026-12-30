@@ -209,6 +209,7 @@ Tab dalam sheet takwim. Header dua baris (baris 4–5), data bermula baris 6. Di
 - Nama dipadankan dengan tab Staf (nama penuh atau ringkas). Hari cuti umum diabaikan walaupun ada nama.
 - Dipaparkan sebagai item **TUGASAN KESELAMATAN** dalam Jadual rutin (Hari Ini, Unit), dan masuk dalam tugasan gantian jika petugas bercuti.
 - Kalendar: kotak tarikh tunjuk tugasan keselamatan staf sendiri; panel hari tunjuk keempat-empat petugas. Penapis **Keselamatan**.
+- Despatch PPK dipaparkan sama: kotak tarikh tunjuk "Despatch" untuk staf sendiri, panel hari tunjuk petugas despatch minggu itu. Penapis **Despatch**.
 - Jangan ubah susunan lajur A–I tanpa kemas kini kod.
 
 ### `Tugasan Khas`
