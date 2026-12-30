@@ -4,7 +4,7 @@ const S = {
   ready: false, loading: false, online: false, demo: false,
   events: [], hols: [], cats: [], last: null, sig: null,
   staf: null, me: null, pickerDismissed: false,
-  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false, despatch: null, despBy: {}, kesel: null, kselBy: {}, kselKey: {},
+  cuti: null, cutiDays: {}, cutiErr: false, khas: null, oncall: null, oncallBy: {}, timeoff: null, toBy: {}, toErr: false, cmehta: null, chBy: {}, hidden: [], roster: null, rosterBy: {}, rosterErr: false, despatch: null, despBy: {}, kesel: null, kselBy: {}, kselKey: {}, latihan: null,
   year: null, month: null, sel: null, day: null, unitDay: null,
   calView: null, route: null, off: new Set()
 };
@@ -15,6 +15,7 @@ const ROUTES = {
   "unit":     { render: el => renderUnit(el),     title: "Unit" },
   "jadual":   { render: el => renderJadual(el),   title: "Jadual" },
   "gantian":  { render: el => renderGantianStaf(el), title: "Gantian" },
+  "latihan":  { render: el => renderLatihan(el), title: "Latihan" },
   "tetapan":  { render: el => renderSettings(el), title: "Tetapan" },
   "admin":    { render: el => renderAdmin(el),    title: "Admin" }
 };
@@ -99,11 +100,13 @@ async function load() {
 }
 
 function apply(data, at, online) {
-  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian, data.despatch, data.kesel]);
+  const sig = JSON.stringify([data.events, data.hols, data.staf, data.cuti, S.cutiErr, data.khas, data.oncall, data.timeoff, S.toErr, data.cmehta, data.tetapan, data.roster, S.rosterErr, data.gantian, data.despatch, data.kesel, data.latihan]);
   const changed = sig !== S.sig || !S.ready; S.sig = sig;
   S.events = data.events || []; S.hols = data.hols || []; S.last = at; S.online = online;
   S.staf = Array.isArray(data.staf) ? data.staf : null;
   S.me = resolveMe();
+  S.latihan = Array.isArray(data.latihan) ? data.latihan : null;
+  indexLatihan();
   S.cuti = cutiOn() && Array.isArray(data.cuti) ? data.cuti : null;
   indexCuti();
   S.khas = Array.isArray(data.khas) ? data.khas : null;
@@ -224,6 +227,11 @@ const ACT = {
   "gn-print": el => printGantian(el.dataset.scope),
   "gp-step": el => { GP.ds = gnStep(GP.ds || gnDefault(), +el.dataset.dir); render(); },
   "gp-go": el => { GP.ds = el.dataset.ds; render(); window.scrollTo(0, 0); },
+  "lt-print": () => printLatihan(false),
+  "lt-print-all": () => printLatihan(true),
+  "lt-edit": el => ltEdit(el.dataset.id),
+  "lt-del": el => ltDelete(el.dataset.id),
+  "lt-cancel": () => { LT.editId = ""; LT.keep = false; render(); },
   "gp-open": el => { GP.ds = el.dataset.ds; location.hash = "#/gantian"; },
   "pick-staf":  el => pickStaf(el.dataset.k),
   "pick-skip":  () => { store.set("staf-skip", true); closeSheet(); },

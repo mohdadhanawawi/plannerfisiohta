@@ -25,6 +25,8 @@ const CONFIG = {
   ONCALL: { TAB: "ONCALL", RANGE: "A4:E" },
   // Tugasan keselamatan: tab KESELAMATAN, header baris 5 (data dari baris 6), lajur A-I ikut kedudukan
   KESELAMATAN: { TAB: "KESELAMATAN", RANGE: "A5:I" },
+  // Rekod latihan staf (kursus/bengkel/conference/CME luar): dicipta oleh Apps Script bila rekod pertama dihantar
+  LATIHAN: { TAB: "Rekod Latihan" },
   // CME HTA (peringkat hospital): satu baris = seorang peserta. Julat A-E (lajur Catatan tak dibaca)
   CME_HTA: { TAB: "CME HTA 2027", RANGE: "A4:E" },
   // Tetapan untuk semua staf (dicipta oleh Apps Script bila admin simpan kali pertama)

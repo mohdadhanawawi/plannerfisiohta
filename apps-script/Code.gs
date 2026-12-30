@@ -15,6 +15,8 @@
    - Simpan lampiran (PDF/JPG/PNG) dalam folder Drive peribadi anda;
      setiap fail dikongsi "Anyone with the link – Viewer" supaya staf boleh buka.
    - Semua tindakan perlu PIN admin. 5 PIN salah = dikunci 10 minit.
+   - Kecuali rekod latihan staf (tab "Rekod Latihan"): staf hantar tanpa PIN;
+     edit/padam perlu PIN admin atau kod rekod yang disimpan di peranti staf yang menghantar.
    ===================================================================== */
 
 var CFG = {
@@ -33,6 +35,8 @@ function doPost(e) {
   var out;
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    // Rekod latihan: staf boleh hantar tanpa PIN; edit/padam perlu PIN admin ATAU kod rekod (disimpan di peranti staf)
+    if (/^latihan_/.test(String(req.action || ""))) return json_(latihanRoute_(req));
     checkPin_(req.pin);
     switch (req.action) {
       case "ping":   out = { ok: true }; break;
@@ -190,14 +194,14 @@ function fields_(d) {
 }
 
 // Muat naik lampiran ke folder Drive; pulangkan { url, fname }
-function upload_(file, mula) {
+function upload_(file, mula, prefix) {
   var mime = String(file.mime || "");
   if (CFG.MIME_OK.indexOf(mime) < 0) throw new Error("Jenis fail tidak dibenarkan. Guna PDF, JPG atau PNG.");
   var bytes = Utilities.base64Decode(file.b64);
   if (bytes.length > CFG.MAX_MB * 1024 * 1024) throw new Error("Fail melebihi " + CFG.MAX_MB + " MB.");
   var fname = clean_(file.name, 120).replace(/[\\/:*?"<>|]/g, "_") || "lampiran";
   var stamp = Utilities.formatDate(mula, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), "yyyyMMdd");
-  var f = folder_().createFile(Utilities.newBlob(bytes, mime, stamp + " - " + fname));
+  var f = folder_().createFile(Utilities.newBlob(bytes, mime, (prefix ? prefix + " " : "") + stamp + " - " + fname));
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { url: f.getUrl(), fname: fname };
 }
@@ -249,4 +253,100 @@ function remove_(id) {
     }
   }
   throw new Error("Rekod tidak dijumpai (mungkin sudah dipadam).");
+}
+
+
+/* =====================================================================
+   REKOD LATIHAN STAF (tab "Rekod Latihan")
+   Kursus / bengkel / conference / CME luar. Sijil (PDF/JPG/PNG) disimpan dalam folder Drive yang sama.
+   Lajur Kod = cincangan SHA-256 kod rekod (kod sebenar hanya ada di peranti staf).
+   ===================================================================== */
+var HEAD_L = ["ID", "Nama Staf", "Jenis", "Tajuk", "Penganjur", "Tempat", "Tarikh Mula", "Tarikh Tamat",
+              "Masa Mula", "Masa Tamat", "Jam CPD", "Sijil", "Nama Fail", "Kod", "Dihantar Pada"];
+var JENIS_L = ["Kursus", "Bengkel", "Conference", "Seminar", "CME", "Lain-lain"];
+
+function latihanRoute_(req) {
+  try {
+    var a = req.action;
+    if (a === "latihan_add") return withLock_(function () { rateLimit_(); return latihanAdd_(req.data || {}, req.file); });
+    if (a !== "latihan_update" && a !== "latihan_delete") throw new Error("Tindakan tidak sah.");
+    var id = String(req.id || "");
+    return withLock_(function () {
+      var sh = sheetL_(), vals = sh.getDataRange().getValues();
+      for (var i = 1; i < vals.length; i++) {
+        if (String(vals[i][0]) !== id) continue;
+        if (req.pin) checkPin_(req.pin);
+        else if (!req.kod || hash_(req.kod) !== String(vals[i][13])) throw new Error("Rekod ini hanya boleh diubah oleh staf yang menghantarnya (peranti sama) atau admin.");
+        if (a === "latihan_delete") { trashFile_(vals[i][11]); sh.deleteRow(i + 1); return { ok: true }; }
+        var v = latihanFields_(req.data || {}), url = String(vals[i][11] || ""), fname = String(vals[i][12] || "");
+        if (req.file && req.file.b64) { var up = upload_(req.file, v.mula, "Sijil"); trashFile_(url); url = up.url; fname = up.fname; }
+        else if (req.buang) { trashFile_(url); url = ""; fname = ""; }
+        sh.getRange(i + 1, 2, 1, 12).setValues([[v.nama, v.jenis, v.tajuk, v.penganjur, v.tempat, v.mula, v.tamat || "",
+          v.masaMula, v.masaTamat, v.jam, url, fname]]);
+        return { ok: true, id: id, sijil: url, fail: fname };
+      }
+      throw new Error("Rekod tidak dijumpai (mungkin sudah dipadam).");
+    });
+  } catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
+}
+
+function sheetL_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), name = "Rekod Latihan";
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, HEAD_L.length).setValues([HEAD_L]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+    sh.getRange("A:A").setNumberFormat("@");
+    sh.getRange("G:H").setNumberFormat("dd/mm/yyyy");
+    sh.getRange("I:J").setNumberFormat("@");
+    sh.getRange("N:N").setNumberFormat("@");
+  }
+  return sh;
+}
+
+// Had 30 hantaran setiap 10 minit (elak spam kerana tindakan ini tanpa PIN)
+function rateLimit_() {
+  var c = CacheService.getScriptCache(), n = Number(c.get("lt_n") || 0);
+  if (n >= 30) throw new Error("Terlalu banyak hantaran. Cuba lagi selepas 10 minit.");
+  c.put("lt_n", String(n + 1), 600);
+}
+function hash_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8)
+    .map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("");
+}
+// Nama mesti wujud dalam tab Staf (Nama Ringkas atau Nama Penuh)
+function stafOk_(nama) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Staf");
+  if (!sh) return true;
+  var norm = function (x) { return String(x).toLowerCase().replace(/[.,]/g, " ").replace(/\s+/g, " ").trim().replace(/^((pn|puan|en|encik|cik|dr|hj|hjh|tn|tuan)\s+)+/, ""); };
+  var n = norm(nama), vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) for (var j = 0; j < Math.min(2, vals[i].length); j++)
+    if (norm(vals[i][j]) === n) return true;
+  return false;
+}
+function hhmm_(s) { var m = String(s || "").match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? ("0" + m[1]).slice(-2) + ":" + m[2] : ""; }
+function latihanFields_(d) {
+  var nama = clean_(d.nama, 80), tajuk = clean_(d.tajuk, 200), jenis = clean_(d.jenis, 30);
+  var mula = toDate_(d.mula), tamat = d.tamat ? toDate_(d.tamat) : null;
+  if (!nama || !stafOk_(nama)) throw new Error("Nama staf tidak dijumpai dalam tab Staf.");
+  if (JENIS_L.indexOf(jenis) < 0) throw new Error("Jenis latihan tidak sah.");
+  if (!tajuk) throw new Error("Tajuk wajib diisi.");
+  if (!mula) throw new Error("Tarikh mula tidak sah.");
+  if (tamat && tamat < mula) throw new Error("Tarikh tamat sebelum tarikh mula.");
+  var mm = hhmm_(d.masaMula), mt = hhmm_(d.masaTamat);
+  if (mm && mt && mt <= mm) throw new Error("Masa tamat mesti selepas masa mula.");
+  var jam = String(d.jam == null ? "" : d.jam).trim();
+  if (jam && !/^\d{1,3}(\.\d{1,2})?$/.test(jam)) throw new Error("Jam CPD mesti nombor.");
+  return { nama: nama, jenis: jenis, tajuk: tajuk, penganjur: clean_(d.penganjur, 200), tempat: clean_(d.tempat, 200),
+           mula: mula, tamat: tamat, masaMula: mm, masaTamat: mt, jam: jam };
+}
+function latihanAdd_(d, file) {
+  var v = latihanFields_(d);
+  var up = file && file.b64 ? upload_(file, v.mula, "Sijil") : { url: "", fname: "" };
+  var id = "L" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyMMddHHmmss") + Math.floor(Math.random() * 90 + 10);
+  var kod = Utilities.getUuid();
+  sheetL_().appendRow([id, v.nama, v.jenis, v.tajuk, v.penganjur, v.tempat, v.mula, v.tamat || "", v.masaMula, v.masaTamat, v.jam,
+                       up.url, up.fname, hash_(kod), new Date()]);
+  return { ok: true, id: id, kod: kod, sijil: up.url, fail: up.fname };
 }

@@ -151,7 +151,7 @@ function parseTetapan(res) {
 async function fetchTakwim() {
   const C = CONFIG.TAKWIM;
   const soft = tab => err => { warn(tab, `tak dapat dibaca (${err.message})`); return null; };
-  const [tk, cme, cuti, stf, khs, onc, chs, tet, gnt, ksl] = await Promise.all([
+  const [tk, cme, cuti, stf, khs, onc, chs, tet, gnt, ksl, lat] = await Promise.all([
     gviz(C.SHEET_ID, C.TAB),
     gviz(C.SHEET_ID, C.TAB_CME, C.CME_RANGE).catch(soft(C.TAB_CME)),
     gviz(C.SHEET_ID, C.TAB_CUTI_UMUM).catch(soft(C.TAB_CUTI_UMUM)),
@@ -161,7 +161,8 @@ async function fetchTakwim() {
     cmehtaOn() ? gviz(C.SHEET_ID, CONFIG.CME_HTA.TAB, CONFIG.CME_HTA.RANGE || "").catch(soft(CONFIG.CME_HTA.TAB)) : null,
     CONFIG.TETAPAN ? gviz(C.SHEET_ID, CONFIG.TETAPAN.TAB).catch(() => null) : null,
     gantianOn() ? gviz(C.SHEET_ID, CONFIG.GANTIAN.TAB).catch(() => null) : null,
-    keselOn() ? gviz(C.SHEET_ID, CONFIG.KESELAMATAN.TAB, CONFIG.KESELAMATAN.RANGE || "").catch(soft(CONFIG.KESELAMATAN.TAB)) : null
+    keselOn() ? gviz(C.SHEET_ID, CONFIG.KESELAMATAN.TAB, CONFIG.KESELAMATAN.RANGE || "").catch(soft(CONFIG.KESELAMATAN.TAB)) : null,
+    latihanOn() ? gviz(C.SHEET_ID, CONFIG.LATIHAN.TAB).catch(() => null) : null
   ]);
   // Nota: gviz memulangkan tab PERTAMA jika nama tab tiada — semakan header mengesan kes ini
   const safe = (fn, res, tab, fb) => { if (!res) return fb; try { return fn(res); } catch (e) { if (tab !== CONFIG.TUGASAN_KHAS.TAB) warn(tab, e.message); return fb; } };
@@ -174,6 +175,7 @@ async function fetchTakwim() {
     oncall: oncallOn() ? safe(parseOncall, onc, CONFIG.ONCALL.TAB, null) : null,
     cmehta: cmehtaOn() ? safe(parseCmeHta, chs, CONFIG.CME_HTA.TAB, null) : null,
     tetapan: tet ? (() => { try { return parseTetapan(tet); } catch (e) { return null; } })() : null,  // null = tab belum wujud
+    latihan: lat ? (() => { try { return parseLatihan(lat); } catch (e) { return null; } })() : null,   // null = tab belum wujud
     kesel: keselOn() ? safe(parseKesel, ksl, CONFIG.KESELAMATAN.TAB, null) : null,
     gantian: gnt ? (() => { try { return parseGantian(gnt); } catch (e) { return null; } })() : null   // null = tab belum wujud
   };

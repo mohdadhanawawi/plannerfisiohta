@@ -199,6 +199,19 @@ Tab ni simpan kategori yang admin sembunyikan untuk **semua staf**. Admin tak pe
 
 Kunci kategori: `cme`, `mesy`, `kursus`, `sosial`, `kluster`, `lain`, `khas` (Tugasan khas), `oncall`, `timeoff`, `cmehta`. Staf tak boleh ubah penapis. Kalau tab ni dipadam, semua kategori dipaparkan semula.
 
+### `Rekod Latihan` (dicipta sendiri oleh Apps Script)
+Rekod kursus, bengkel, conference, seminar dan CME luar. **Staf isi sendiri** dalam tab **Latihan** planner (tanpa PIN).
+
+| ID | Nama Staf | Jenis | Tajuk | Penganjur | Tempat | Tarikh Mula | Tarikh Tamat | Masa Mula | Masa Tamat | Jam CPD | Sijil | Nama Fail | Kod | Dihantar Pada |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+- **Sijil** (PDF/JPG/PNG, maks 10 MB) disimpan dalam folder Drive lampiran, dikongsi "Anyone with the link – Viewer". Jangan muat naik dokumen TERHAD/SULIT.
+- **Edit / padam**: hanya dari peranti yang menghantar (kod rekod disimpan dalam pelayar; lajur Kod dalam sheet ialah cincangan, bukan kod sebenar) atau oleh admin (PIN). Jika staf tukar telefon / kosongkan data pelayar, minta admin edit.
+- Nama mesti wujud dalam tab Staf. Had 30 hantaran setiap 10 minit.
+- **Tugasan gantian**: setiap rekod dikira sebagai "berkursus" pada hari bekerja dalam julat tarikh. Masa tamat ≤ 1.00 tgh = sesi pagi sahaja; masa mula ≥ 2.00 ptg = sesi petang sahaja; selain itu sepanjang hari. Slot jadual rutin yang terjejas keluar dalam Panel admin → Tugasan gantian.
+- **CME**: isi hanya CME luar. CME HTA (tab CME HTA, sebagai peserta) dan CME Unit (sebagai penceramah) dimasukkan automatik dalam rekod latihan staf, tanpa tugasan gantian.
+- **Cetak**: tab Latihan → pilih staf dan tahun → **Cetak rekod** (A4 potret). Admin: **Cetak semua staf** (satu staf satu muka surat).
+
 ### `KESELAMATAN` (tugasan keselamatan)
 Tab dalam sheet takwim. Header dua baris (baris 4–5), data bermula baris 6. Dibaca ikut kedudukan lajur:
 
