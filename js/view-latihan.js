@@ -18,12 +18,30 @@ function ltRows(key, year) {
   (S.cmehta && S.cmehta.list || []).filter(s => s.date.slice(0, 4) === y && s.peserta.some(p => p.key === key))
     .forEach(s => rows.push({ src: "auto", mula: s.date, tamat: s.date, jenis: "CME HTA", tajuk: chTitle(s), tempat: "Hospital Tunku Azizah",
       masa: s.masa || "", hari: 0, jam: "", sijil: "", nota: "Direkod daripada tab CME HTA" }));
-  (S.events || []).filter(e => e.cme && e.cme.penceramah && e.date.slice(0, 4) === y).forEach(e => {
-    const m = matchStaf(e.cme.penceramah, CONFIG.TAKWIM.TAB_CME);
-    if (m && m.key === key) rows.push({ src: "auto", mula: e.date, tamat: e.date, jenis: "CME Unit (penceramah)", tajuk: e.cme.tajuk || "CME Unit",
-      tempat: "Unit Fisioterapi HTA", masa: e.masa && !isTBC(e.masa) ? e.masa : "", hari: 0, jam: "", sijil: "", nota: "Direkod daripada tab CME Unit" });
+  // CME Unit: penceramah = staf dalam lajur Nama Penceramah; peserta = staf aktif lain yang tidak bercuti / time off pada masa CME.
+  // Dikira hanya bagi sesi yang sudah berlangsung (tarikh <= hari ini).
+  const t = todayStr();
+  (S.events || []).filter(e => e.cme && e.date.slice(0, 4) === y && e.date <= t).forEach(e => {
+    const m = e.cme.penceramah ? matchStaf(e.cme.penceramah, CONFIG.TAKWIM.TAB_CME) : null;
+    const base = { src: "auto", mula: e.date, tamat: e.date, tajuk: e.cme.tajuk || "CME Unit", tempat: "Unit Fisioterapi HTA",
+      masa: e.masa && !isTBC(e.masa) ? e.masa : "", hari: 0, jam: "", sijil: "" };
+    if (m && m.key === key) rows.push({ ...base, jenis: "CME Unit (penceramah)", nota: "Direkod daripada tab CME Unit" });
+    else if (cmeUnitHadir(key, e)) rows.push({ ...base, jenis: "CME Unit (peserta)", nota: (m ? `Penceramah: ${m.ringkas} · ` : "") + "dikira hadir (tidak bercuti pada hari CME)" });
   });
   return rows.sort((a, b) => a.mula.localeCompare(b.mula));
+}
+// Staf dikira hadir CME Unit jika aktif dan tidak bercuti / berkursus / time off yang bertindih dengan masa CME
+function cmeUnitHadir(key, e) {
+  const st = ltStaf(key);
+  if (!st || !st.aktif || holsOn(e.date).length) return false;
+  const pm = (() => { const m = String(e.masa || "").match(/(\d{1,2})[:.](\d{2})/); if (!m) return true; const h = +m[1]; return h < 8 || h >= 12 || /ptg|petang/i.test(e.masa); })();
+  const lv = cutiOnDay(e.date).find(x => x.key === key);
+  if (lv && !(lv.half === "pagi" && pm) && !(lv.half === "petang" && !pm)) return false;
+  const span = (() => { const m = String(e.masa || "").match(/(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/); if (!m) return null;
+    const f = h => (pm && h < 8 ? h + 12 : h); return [f(+m[1]) * 60 + +m[2], f(+m[3]) * 60 + +m[4]]; })();
+  const to = (typeof timeoffOnDay === "function" ? timeoffOnDay(e.date) : []).filter(x => x.key === key);
+  if (to.some(x => { const a = toMin(x.mula), b = toMin(x.akhir); return !span || a == null || b == null || (a < span[1] && b > span[0]); })) return false;
+  return true;
 }
 const ltRange = r => r.mula === r.tamat ? fmtShort(r.mula) : `${fmtShort(r.mula)} – ${fmtShort(r.tamat)}`;
 
@@ -37,7 +55,7 @@ function renderLatihan(el) {
   const years = [...new Set([cy - 1, cy, cy + 1, ...(S.latihan || []).map(x => +x.mula.slice(0, 4))])].sort();
   el.innerHTML = `
   <div class="page-head"><div class="ph-main"><p class="ph-eyebrow">Rekod latihan</p><h1 class="ph-title">Latihan staf</h1>
-    <p class="ph-sub">Kursus, bengkel, conference, seminar dan CME luar. CME HTA dan CME Unit (penceramah) direkod automatik.</p></div>
+    <p class="ph-sub">Kursus, bengkel, conference, seminar dan CME luar. CME HTA dan CME Unit (penceramah / peserta) direkod automatik.</p></div>
     <div class="ph-actions lt-tools">
       <select class="inp" id="ltKey" aria-label="Staf">${ltStaffList().map(s => `<option value="${esc(s.key)}"${s.key === key ? " selected" : ""}>${esc(s.ringkas)}</option>`).join("")}</select>
       <select class="inp" id="ltYear" aria-label="Tahun">${years.map(y => `<option${y === year ? " selected" : ""}>${y}</option>`).join("")}</select>
