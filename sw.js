@@ -1,7 +1,7 @@
 /* Service worker: cache app shell sahaja (network-first).
    Data Google Sheet & Apps Script TIDAK pernah dicache di sini —
    data terakhir disimpan oleh app sendiri dalam localStorage. */
-const VERSION = "v29-2026-12-30";
+const VERSION = "v30-2026-12-30";
 const SHELL = "planner-shell-" + VERSION;
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
@@ -13,7 +13,7 @@ const FILES = [
   "./js/data-oncall.js",
   "./js/data-cmehta.js",
   "./js/data-timeoff.js",
-  "./js/data-roster.js", "./js/data-kesel.js",
+  "./js/data-roster.js", "./js/data-kesel.js", "./js/data-latihan.js",
   "./js/data-gantian.js",
   "./js/data.js",
   "./js/gviz.js",
@@ -26,7 +26,7 @@ const FILES = [
   "./js/view-today.js",
   "./js/view-unit.js",
   "./js/view-jadual.js",
-  "./js/view-gantian.js", "./js/view-gantian-staf.js",
+  "./js/view-gantian.js", "./js/view-gantian-staf.js", "./js/view-latihan.js",
   "./icons/favicon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"
 ];
 const NEVER = /(^|\.)(docs\.google\.com|script\.google\.com|script\.googleusercontent\.com|googleusercontent\.com)$/;

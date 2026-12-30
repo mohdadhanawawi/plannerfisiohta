@@ -59,11 +59,12 @@ async function fetchCuti() {
 function indexCuti() {
   const byDay = {};
   S.cutiDays = byDay;
-  if (!S.cuti) return;
+  if (!S.cuti && !(S.latihan && S.latihan.length)) return;
   const holSet = new Set(S.hols.map(h => h.date));
   const tab = CONFIG.CUTI_STAF.TAB || "Cuti Staf";
-  S.cuti.forEach(rec => {
-    const st = matchStaf(rec.nama, tab);
+  // rekod tab cuti dahulu, kemudian rekod latihan (jika bertindih, rekod cuti diutamakan)
+  [...(S.cuti || []), ...(typeof latihanAsCuti === "function" ? latihanAsCuti() : [])].forEach(rec => {
+    const st = matchStaf(rec.nama, rec.latihan ? CONFIG.LATIHAN.TAB : tab);
     let ds = rec.mula, n = 0;
     while (ds <= rec.tamat && n < 400) {
       if (!isWeekend(ds) && !holSet.has(ds)) {
@@ -71,12 +72,12 @@ function indexCuti() {
           key: st ? st.key : "?" + normName(rec.nama),
           nama: st ? st.ringkas : shortName(rec.nama),
           known: !!st, kind: rec.kind, label: rec.label, half: rec.half, kawasan: rec.kawasan,
-          mula: rec.mula, tamat: rec.tamat
+          mula: rec.mula, tamat: rec.tamat, latihan: rec.latihan || ""
         });
       }
       ds = addDays(ds, 1); n++;
     }
-    if (n >= 400) warn(tab, `baris ${rec.row} (${rec.nama}): julat terlalu panjang — dipotong`);
+    if (n >= 400 && !rec.latihan) warn(tab, `baris ${rec.row} (${rec.nama}): julat terlalu panjang — dipotong`);
   });
   // seorang hanya dikira sekali sehari (rekod bertindih)
   Object.keys(byDay).forEach(d => {

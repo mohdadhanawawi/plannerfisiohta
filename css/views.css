@@ -766,3 +766,25 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .dsp-row .hr-date, .dsp-row .hr-name { color: var(--c-desp); }
 .dsp-row .hr-name svg { width: 14px; height: 14px; flex: none; }
 .dsp-row.is-mine { background: var(--c-desp-bg); }
+
+/* Rekod latihan */
+.lt-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lt-tools .inp { width: auto; min-width: 120px; }
+.lt-list { list-style: none; margin: 0; padding: 0; }
+.lt-it { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 14px; padding: 12px 18px; border-top: 1px solid var(--line); align-items: start; }
+.lt-it:first-child { border-top: 0; }
+.lt-it.is-edit { background: var(--brand-tint, #eef3f8); }
+.lt-it.is-auto .lt-j { color: var(--c-cmehta, #3b44a8); }
+.lt-d b { display: block; font-size: 13px; font-weight: 600; }
+.lt-d small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.lt-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lt-j { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--brand); text-transform: uppercase; }
+.lt-t { font-size: 14px; font-weight: 600; color: var(--ink); }
+.lt-s { font-size: 12.5px; color: var(--ink-3); }
+.lt-s:empty { display: none; }
+.lt-a { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 720px) {
+  .lt-it { grid-template-columns: 1fr; gap: 6px; padding: 12px 14px; }
+  .lt-a { justify-content: flex-start; }
+  .lt-tools .inp { flex: 1 1 40%; }
+}

@@ -153,6 +153,25 @@
   window.MOCK_API = function (action, payload) {
     return new Promise((ok, no) => setTimeout(() => {
       if (SC === "apifail") return no(new Error("Tak dapat sambung ke pelayan. Semak internet atau URL Apps Script."));
+      if (/^latihan_/.test(action)) {     // tanpa PIN; edit/padam perlu kod rekod atau PIN admin
+        const L = SHEETS["Rekod Latihan"] || (SHEETS["Rekod Latihan"] = [LATIH[0]]), dm = x => x ? x.split("-").reverse().join("/") : "";
+        const d = payload.data || {}, f = payload.file;
+        const url = f ? URL.createObjectURL(new Blob([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], { type: f.mime })) : "";
+        if (action === "latihan_add") {
+          if (!d.nama || !d.tajuk || !d.mula) return no(new Error("Maklumat tidak lengkap."));
+          const id = "L" + Date.now(), kod = "k" + Date.now();
+          L.push([id, d.nama, d.jenis, d.tajuk, d.penganjur, d.tempat, dm(d.mula), dm(d.tamat), d.masaMula, d.masaTamat, d.jam, url, f ? f.name : "", "#" + kod, ""]);
+          return ok({ ok: true, id, kod, sijil: url, fail: f ? f.name : "" });
+        }
+        const i = L.findIndex(r => r[0] === payload.id);
+        if (i < 1) return no(new Error("Rekod tidak dijumpai (mungkin sudah dipadam)."));
+        if (payload.pin ? payload.pin !== "1234" : "#" + payload.kod !== L[i][13]) return no(new Error("Rekod ini hanya boleh diubah oleh staf yang menghantarnya (peranti sama) atau admin."));
+        if (action === "latihan_delete") { L.splice(i, 1); return ok({ ok: true }); }
+        let su = L[i][11], sf = L[i][12];
+        if (f) { su = url; sf = f.name; } else if (payload.buang) { su = ""; sf = ""; }
+        L[i] = [payload.id, d.nama, d.jenis, d.tajuk, d.penganjur, d.tempat, dm(d.mula), dm(d.tamat), d.masaMula, d.masaTamat, d.jam, su, sf, L[i][13], L[i][14]];
+        return ok({ ok: true, id: payload.id, sijil: su, fail: sf });
+      }
       if (pinFails >= 5) return no(new Error("Terlalu banyak cubaan PIN. Cuba lagi selepas 10 minit."));
       if (payload.pin !== "1234") { pinFails++; return no(new Error("PIN tidak sah.")); }
       pinFails = 0;
@@ -259,6 +278,12 @@
   const KSL = [["","","","CDRC","WHU","CATATAN","CDRC","WHU","CATATAN"]];
   ["15","16","17","18","19"].forEach((d, i) => KSL.push(["Februari", `${d}/02/2027`, HARI_NM[i], "Muen", "Farid bin Ismail", "", i < 2 ? "Irdina" : "Shafika", "Siti Hajar", i === 4 ? "Latihan kebakaran 3 ptg" : ""]));
   if (SC !== "notab") SHEETS["KESELAMATAN"] = KSL;
+  // Rekod latihan (tab dicipta oleh Apps Script)
+  const LATIH = [["ID","Nama Staf","Jenis","Tajuk","Penganjur","Tempat","Tarikh Mula","Tarikh Tamat","Masa Mula","Masa Tamat","Jam CPD","Sijil","Nama Fail","Kod","Dihantar Pada"],
+    ["L001", "Irdina", "Kursus", "Kursus Fisioterapi Kardiorespiratori Pediatrik", "Hospital Kuala Lumpur", "Dewan Kuliah HKL", "22/02/2027", "23/02/2027", "08:00", "17:00", "14", "mock/contoh-lampiran.pdf", "sijil-kardio.pdf", "x", ""],
+    ["L002", "Siti Hajar", "Bengkel", "Bengkel Audit Klinikal", "JKWPKL", "Bilik Seminar CDC", "26/02/2027", "", "08:00", "13:00", "4", "", "", "x", ""],
+    ["L003", "Irdina", "CME", "CME Luar: Neonatal Chest Physiotherapy", "Hospital Selayang", "Auditorium", "10/03/2027", "", "14:00", "16:30", "2.5", "", "", "x", ""]];
+  if (SC !== "notab") SHEETS["Rekod Latihan"] = LATIH;
   CONFIG.CME_HTA.RANGE = "";
 
   // Sheet TIMEOFF (berasingan): nama penuh, masa sebagai teks hh:mm
