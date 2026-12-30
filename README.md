@@ -209,7 +209,7 @@ Rekod kursus, bengkel, conference, seminar dan CME luar. **Staf isi sendiri** da
 - **Edit / padam**: hanya dari peranti yang menghantar (kod rekod disimpan dalam pelayar; lajur Kod dalam sheet ialah cincangan, bukan kod sebenar) atau oleh admin (PIN). Jika staf tukar telefon / kosongkan data pelayar, minta admin edit.
 - Nama mesti wujud dalam tab Staf. Had 30 hantaran setiap 10 minit.
 - **Tugasan gantian**: setiap rekod dikira sebagai "berkursus" pada hari bekerja dalam julat tarikh. Masa tamat ≤ 1.00 tgh = sesi pagi sahaja; masa mula ≥ 2.00 ptg = sesi petang sahaja; selain itu sepanjang hari. Slot jadual rutin yang terjejas keluar dalam Panel admin → Tugasan gantian.
-- **CME**: isi hanya CME luar. CME HTA (tab CME HTA, sebagai peserta) dan CME Unit (sebagai penceramah) dimasukkan automatik dalam rekod latihan staf, tanpa tugasan gantian.
+- **CME**: isi hanya CME luar. CME HTA (tab CME HTA, sebagai peserta) dan CME Unit dimasukkan automatik dalam rekod latihan staf, tanpa tugasan gantian. CME Unit: staf dalam lajur Nama Penceramah = **penceramah**; staf aktif lain = **peserta**, kecuali yang bercuti, berkursus atau time off pada masa CME. Hanya sesi yang sudah berlangsung dikira.
 - **Cetak**: tab Latihan → pilih staf dan tahun → **Cetak rekod** (A4 potret). Admin: **Cetak semua staf** (satu staf satu muka surat).
 
 ### `KESELAMATAN` (tugasan keselamatan)
