@@ -759,3 +759,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .ksl-row { border-left-color: var(--c-kesel); }
 .ksl-row .hr-date, .ksl-row .hr-name { color: var(--c-kesel); }
 .ksl-row.is-mine { background: var(--c-kesel-bg); }
+/* Despatch PPK */
+.dsp-tag { color: var(--c-desp); }
+.ml.m-dsp.is-mine { color: var(--c-desp); background: var(--c-desp-bg); }
+.dsp-row { border-left-color: var(--c-desp); }
+.dsp-row .hr-date, .dsp-row .hr-name { color: var(--c-desp); }
+.dsp-row .hr-name svg { width: 14px; height: 14px; flex: none; }
+.dsp-row.is-mine { background: var(--c-desp-bg); }

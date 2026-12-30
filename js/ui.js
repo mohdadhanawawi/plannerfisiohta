@@ -62,13 +62,15 @@ function kslRowHTML(x, opt = {}) {
     <span class="hr-lbl">${x.slot === "pagi" ? "8.00 – 1.00" : "2.00 – 5.00"}${x.catatan ? " · " + esc(x.catatan) : ""}</span></span>
   </div>`;
 }
-function mergedHTML(ev, hl, kh, oc, to, ch, ks) {
+function mergedHTML(ev, hl, kh, oc, to, ch, ks, dp) {
   const rows = [...ev.map(e => ({ d: e.date, h: itemHTML(e) })), ...hl.map(h => ({ d: h.date, h: holHTML(h), hol: 1 })),
     ...(kh || []).map(x => ({ d: x.d, h: khasItemHTML(x.k, { all: true, dateOf: x.d }) })),
     ...(oc || []).map(o => ({ d: o.date, h: ocRowHTML(o), oc: 1 })),
     ...(to || []).map(t => ({ d: t.date, h: toRowHTML(t) })),
     ...(ch || []).map(s => ({ d: s.date, h: chRowHTML(s) })),
-    ...(ks || []).map(x => ({ d: x.date, h: kslRowHTML(x) }))];
+    ...(ks || []).map(x => ({ d: x.date, h: kslRowHTML(x) })),
+    ...(dp || []).map(x => ({ d: x.date, h: `<div class="ocrow dsp-row is-mine"><span class="hr-date"><b>${parseYmd(x.date).getDate()}</b><span>${HARI3[parseYmd(x.date).getDay()]}</span></span>
+      <span class="hr-body"><span class="hr-name">${ICO.mail}Despatch PPK</span><span class="hr-lbl">Minggu ${esc(fmtShort(x.mula))} – ${esc(fmtShort(x.tamat))} · sepanjang hari · pigeon hole</span></span></div>` }))];
   rows.sort((a, b) => a.d.localeCompare(b.d) || (b.hol || 0) - (a.hol || 0) || (b.oc || 0) - (a.oc || 0));
   return rows.map(x => x.h).join("");
 }

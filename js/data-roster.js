@@ -173,3 +173,19 @@ function penyeliaOf(p) {
   const st = matchStaf(nm, "Penyelia (config)");
   return st ? (st.penuh || st.ringkas) : nm;
 }
+
+/* Kalendar: petugas despatch pada satu hari (hari bekerja, bukan cuti umum) */
+const despShown = () => !!(S.despatch && S.despatch.length && !S.off.has("despatch"));
+function despOnDay(ds) {
+  const dow = parseYmd(ds).getDay();
+  if (!despShown() || !dow || dow === 6 || holsOn(ds).length) return [];
+  return S.despatch.filter(x => ds >= x.mula && ds <= x.tamat);
+}
+const isMyDesp = x => !!(S.me && x.key === S.me.key);
+function despDayHTML(ds) {
+  const l = despOnDay(ds);
+  if (!l.length) return "";
+  return `<h3 class="sub-t">Despatch PPK</h3><div class="list">${l.map(x => `<div class="ocrow dsp-row${isMyDesp(x) ? " is-mine" : ""}">
+    <span class="hr-body"><span class="hr-name">${ICO.mail}${esc(x.ringkas)}${isMyDesp(x) ? ` <span class="muted">(anda)</span>` : ""}</span>
+    <span class="hr-lbl">Sepanjang hari · Pigeon hole · minggu ${esc(fmtShort(x.mula))} – ${esc(fmtShort(x.tamat))}</span></span></div>`).join("")}</div>`;
+}
