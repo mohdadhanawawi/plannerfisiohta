@@ -45,7 +45,7 @@ const CONFIG = {
     REHAT: [["TEA BREAK", "10:30", "10:50"], ["REHAT", "13:00", "14:00", [1, 2, 3, 4]], ["REHAT", "12:15", "14:45", [5]]],
     // Penyelia dalam carta: ikut nama staf dahulu, kemudian ikut kawasan. Nama = Nama Ringkas tab Staf.
     PENYELIA: {
-      STAF: { "Siti Hajar": "Adha", "Lily": "Adha", "Izyan": "Siti Hajar", "Selvi": "Siti Hajar", "Amirah": "Siti Hajar", "Adha": "" },
+      STAF: { "Siti Hajar": "Adha", "Lily": "Adha", "Ashikin": "Amirah", "Faiqa": "Amirah", "Muin": "Amirah", "Izyan": "Siti Hajar", "Selvi": "Siti Hajar", "Amirah": "Siti Hajar", "Adha": "" },
       KAWASAN: { "CDRC": "Izyan", "WHU": "Selvi", "WAD": "Amirah" }
     }
   },
