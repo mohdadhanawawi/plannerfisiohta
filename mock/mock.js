@@ -193,7 +193,7 @@
         }
         const ids = d.items.filter(it => it.ganti).map((it, k) => {
           const id = "G" + Date.now() + k;
-          GANTI.push([id, dm(d.tarikh), d.cuti, d.slot, d.masa, d.aktiviti, it.lokasi, d.rid, it.ganti, "", d.oleh, ""]);
+          GANTI.push([id, dm(d.tarikh), d.cuti, d.slot, d.masa, d.aktiviti, it.lokasi, d.rid, it.ganti, d.catatan || "", d.oleh, ""]);
           return id;
         });
         return ok({ ok: true, ids });

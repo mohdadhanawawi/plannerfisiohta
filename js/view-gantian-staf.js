@@ -13,7 +13,7 @@ function gpCover(n) {
   const mine = n.c.gs.some(g => S.me && g.gantiS.key === S.me.key);
   return `<span class="gp-to${mine ? " is-me" : ""}">${coverTxt(n.c, n.x)}</span>${n.c.left.length ? `<br><span class="gp-st is-open">Belum diagih: ${esc(n.c.left.join(", "))}</span>` : ""}`;
 }
-const gpMine = n => !!S.me && (n.p.key === S.me.key || n.c.gs.some(g => g.gantiS && g.gantiS.key === S.me.key));
+const gpMine = n => !!S.me && (n.p.key === S.me.key || (n.ns ? n.ns : [n]).some(m => m.c.gs.some(g => g.gantiS && g.gantiS.key === S.me.key)));
 const gpLv = lv => lv.kind === "timeoff" ? `Time off ${lv.range.split(" · ")[0]}` : lv.kind === "kursus" ? "Tugas luar" : (lv.label || "Cuti") + (lv.half && lv.half !== "separuh" ? ` (${lv.half})` : "");
 
 // Senarai slot satu hari, dikumpul ikut staf tidak hadir
@@ -21,13 +21,13 @@ function gpDayHTML(ds, opt = {}) {
   const needs = gantiNeeds(ds);
   if (!needs.length) return `<p class="muted${opt.pad ? " pad" : ""}">Tiada tugasan gantian diperlukan pada hari ini.</p>`;
   const by = [];
-  needs.forEach(n => { let g = by.find(x => x.p.key === n.p.key); if (!g) by.push(g = { p: n.p, lv: n.lv, l: [] }); g.l.push(n); });
+  gnUnits(needs).forEach(u => { let g = by.find(x => x.p.key === u.p.key); if (!g) by.push(g = { p: u.p, lv: u.lv, l: [] }); g.l.push(u); });
   return `<div class="gp-list">${by.map(g => `<div class="gp-p${g.l.some(gpMine) ? " is-me" : ""}">
     <div class="gp-ph"><b>${esc(g.p.ringkas)}</b>${g.p.kawasan ? `<span class="muted">${esc(g.p.kawasan)}</span>` : ""}<span class="gn-lv">${esc(gpLv(g.lv))}</span></div>
-    <ul class="gp-rows">${g.l.map(n => `<li class="${n.c.full ? "is-ok" : "is-open"}">
-      <span class="rt-t">${esc(slotOf(n.x))}<small>${spanTxt(n.x, ds)}</small></span>
+    <ul class="gp-rows">${g.l.map(u => { const n = u.ns[0], note = unitNote(u); return `<li class="${u.ns.every(m => m.c.full) ? "is-ok" : "is-open"}">
+      <span class="rt-t">${esc(unitSlot(u))}<small>${unitSpan(u, ds)}</small></span>
       <span class="rt-a"><b>${esc(n.x.aktiviti)}</b>${n.x.lokasi ? `<small>${esc(n.x.lokasi)}</small>` : ""}</span>
-      <span class="gp-cv">${gpCover(n)}</span></li>`).join("")}</ul></div>`).join("")}</div>`;
+      <span class="gp-cv">${gpCover(n)}${note ? `<br><span class="gp-note">Catatan: ${esc(note)}</span>` : ""}</span></li>`; }).join("")}</ul></div>`).join("")}</div>`;
 }
 
 function renderGantianStaf(el) {

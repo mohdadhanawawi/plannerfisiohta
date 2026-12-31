@@ -96,3 +96,27 @@ function gantiNeeds(ds) {
   });
   return out.sort((a, b) => a.p.kawasan.localeCompare(b.p.kawasan) || a.p.ringkas.localeCompare(b.p.ringkas) || a.x.from - b.x.from);
 }
+
+/* Gabung slot Pagi + Petang yang tugasannya sama (aktiviti & lokasi sama, cth. wad pesakit dalam)
+   menjadi satu unit agihan, jika agihan yang disimpan bagi kedua-dua slot sama.
+   loose (borang admin): juga digabung jika satu slot belum diisi, supaya admin simpan sekali untuk kedua-dua.
+   Pulangkan [{ p, lv, ns: [n...], x, merged }] mengikut susunan asal. */
+const gnSig = n => JSON.stringify([n.c.gs.map(g => [g.none ? "~" + g.sebab : g.gantiS.key, n.c.all.length > 1 ? wardsOfGanti(g, n.x).slice().sort() : []]).sort(), (n.c.gs[0] || {}).catatan || ""]);
+function gnUnits(needs, loose) {
+  const out = [], used = new Set();
+  needs.forEach((n, i) => {
+    if (used.has(i)) return;
+    used.add(i);
+    const u = { p: n.p, lv: n.lv, ns: [n], idx: [i], x: n.x, merged: false };
+    if (!n.x.allDay && isAM(n.x)) {
+      const j = needs.findIndex((m, k) => !used.has(k) && m.p.key === n.p.key && !m.x.allDay && !isAM(m.x) &&
+        m.x.aktiviti === n.x.aktiviti && (m.x.lokasi || "") === (n.x.lokasi || "") && (gnSig(m) === gnSig(n) || (loose && (!m.c.gs.length || !n.c.gs.length))));
+      if (j >= 0) { used.add(j); u.ns.push(needs[j]); u.idx.push(j); u.merged = true; }
+    }
+    out.push(u);
+  });
+  return out;
+}
+const unitSlot = u => u.merged ? "Pagi & Petang" : slotOf(u.x);
+const unitSpan = (u, ds) => u.merged ? `${spanTxt(u.ns[0].x, ds).split("–")[0]}–${spanTxt(u.ns[1].x, ds).split("–")[1]}` : spanTxt(u.x, ds);
+const unitNote = u => (u.ns[0].c.gs[0] || {}).catatan || "";
