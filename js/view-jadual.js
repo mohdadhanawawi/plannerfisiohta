@@ -220,7 +220,7 @@ function myRosterHTML(ds) {
     body = list.length ? `<ul class="rt-list">${list.map(x => `<li class="${jdTone(x.aktiviti)}${x.ganti ? " is-ganti" : ""}">
         <span class="rt-t">${esc(slotOf(x))}<small>${hm12(x.from)}–${hm12(x.to)}</small></span>
         <span class="rt-a"><b>${x.ganti ? `<span class="gn-badge">Gantian</span> ` : ""}${esc(x.aktiviti)}</b>${x.ganti
-          ? `<small>${esc([`Menggantikan ${x.untuk}`, x.lokasi].filter(Boolean).join(" · "))}</small>`
+          ? `<small>${esc([`Menggantikan ${x.untuk}`, x.lokasi].filter(Boolean).join(" · "))}</small>${x.catatan ? `<small class="gp-note">Catatan: ${esc(x.catatan)}</small>` : ""}`
           : x.lokasi || x.pasti === null ? `<small>${esc([x.lokasi, x.pasti === null ? x.kekerapan : ""].filter(Boolean).join(" · "))}</small>` : ""}</span></li>`).join("")}</ul>${lv || (typeof myTimeoffOn === "function" && myTimeoffOn(ds).length) ? myCoverHTML(ds) : ""}`
       : own.length ? rosterOutside(own, ds) : `<p class="muted">Tiada jadual rutin pada hari ini.</p>`;
   }

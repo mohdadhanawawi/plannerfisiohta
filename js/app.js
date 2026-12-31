@@ -221,7 +221,6 @@ const ACT = {
   "gn-ward": el => gnWard(el),
   "gn-add": el => gnAdd(el),
   "gn-del": el => gnDel(el),
-  "gn-copy": el => gnCopy(el),
   "gn-reset": el => gnReset(el),
   "gn-save": el => gnSave(el),
   "gn-print": el => printGantian(el.dataset.scope),

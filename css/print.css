@@ -58,7 +58,10 @@ html.gn-printing #gnPrint { display: block !important; }
 .gd-tbl td:first-child, .gd-tbl th:first-child { width: 7mm; text-align: center; }
 .gd-tbl tr { page-break-inside: avoid; break-inside: avoid; }
 .gd-tbl small { font-size: 7.8pt; color: #444; }
-.gd-main th:last-child, .gd-main td:last-child { width: 32mm; }
+.gd-main th:last-child, .gd-main td:last-child { width: 30mm; }
+.gd-main td.gd-who { width: 18mm; }
+.gd-main tr.gd-grp > td { border-top: 1.4px solid #4a545e; }
+.gd-main .gd-none td, .gd-main .gd-nr td { }
 .gd-none td { background: #fff5dc; }
 .gd-empty { border: 1px solid #9aa3ad; padding: 2.5mm; font-style: italic; }
 .gd-note { font-size: 8.5pt; font-style: italic; margin-top: 2mm; }

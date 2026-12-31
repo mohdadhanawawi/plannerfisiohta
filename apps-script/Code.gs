@@ -132,7 +132,7 @@ function gantian_(d) {
   items.forEach(function (it, k) {
     var id = "G" + stamp + k + Math.floor(Math.random() * 90 + 10);
     ids.push(id);
-    sh.appendRow([id, tarikh, cuti, clean_(d.slot, 20), clean_(d.masa, 40), akt, it.lokasi, rid, it.ganti, "", clean_(d.oleh, 80), new Date()]);
+    sh.appendRow([id, tarikh, cuti, clean_(d.slot, 20), clean_(d.masa, 40), akt, it.lokasi, rid, it.ganti, clean_(d.catatan, 300), clean_(d.oleh, 80), new Date()]);
   });
   return { ok: true, ids: ids };
 }
